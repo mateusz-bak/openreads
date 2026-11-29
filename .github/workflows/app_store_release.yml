@@ -1,0 +1,124 @@
+name: App Store release
+
+on:
+  # from Publish release, builds and submits for review
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      submit:
+        type: boolean
+        default: true
+  # manual run only builds and signs the ipa, to check the signing secrets
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  DO_NOT_TRACK: '1'
+  APP_IDENTIFIER: software.mdev.bookstracker
+  TEAM_ID: 9LL87RQMCY
+
+jobs:
+  build_app_store:
+    name: Build ipa and submit to the App Store
+    runs-on: macos-26
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup_flutter
+        with:
+          cache: 'false'
+
+      - name: Import distribution certificate
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "$DISTRIBUTION_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/distribution.p12" -P "$DISTRIBUTION_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          # adds the keychain to the search list, keeping the existing ones
+          # shellcheck disable=SC2046
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/distribution.p12"
+
+          CERTIFICATE="$(security find-certificate -c "Apple Distribution" -p "$KEYCHAIN")"
+          EXPIRES="$(openssl x509 -enddate -noout <<< "$CERTIFICATE" | cut -d '=' -f2)"
+          RENEW="Create a new Apple Distribution certificate in Xcode > Settings > Accounts > Manage Certificates, export it from Keychain Access as .p12 and update the APPLE_DISTRIBUTION_CERTIFICATE (base64 of the .p12) and APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD secrets"
+          if ! openssl x509 -checkend 0 -noout <<< "$CERTIFICATE" > /dev/null; then
+            echo "::error::Apple Distribution certificate expired on $EXPIRES. $RENEW"
+            exit 1
+          elif ! openssl x509 -checkend 2592000 -noout <<< "$CERTIFICATE" > /dev/null; then
+            echo "::warning::Apple Distribution certificate expires on $EXPIRES. $RENEW"
+          fi
+        env:
+          DISTRIBUTION_CERTIFICATE: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE }}
+          DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+
+      - name: Configure App Store Connect API key
+        run: |
+          jq -n --arg key_id "$KEY_ID" --arg issuer_id "$ISSUER_ID" \
+            --arg key "$(echo "$KEY" | base64 --decode)" \
+            '{key_id: $key_id, issuer_id: $issuer_id, key: $key, in_house: false}' > "$RUNNER_TEMP/api_key.json"
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+
+      - name: Set up provisioning profile
+        run: |
+          # downloads the App Store profile for the certificate, or creates one
+          fastlane run get_provisioning_profile api_key_path:"$RUNNER_TEMP/api_key.json" \
+            app_identifier:"$APP_IDENTIFIER" output_path:"$RUNNER_TEMP" filename:appstore.mobileprovision
+          PROFILE_NAME="$(security cms -D -i "$RUNNER_TEMP/appstore.mobileprovision" | plutil -extract Name raw -)"
+
+          # the project signs automatically with a development certificate in Xcode
+          fastlane run update_code_signing_settings path:ios/Runner.xcodeproj targets:Runner \
+            build_configurations:Release use_automatic_signing:false team_id:"$TEAM_ID" \
+            code_sign_identity:"Apple Distribution" profile_name:"$PROFILE_NAME"
+
+          plutil -create xml1 "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert signingStyle -string manual "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert teamID -string "$TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert provisioningProfiles -dictionary "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert "provisioningProfiles.$APP_IDENTIFIER" -string "$PROFILE_NAME" "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Build ipa
+        run: flutter build ipa --release --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Create release notes
+        if: inputs.submit
+        run: |
+          BUILD="$(grep '^version:' pubspec.yaml | cut -d '+' -f2)"
+          mkdir -p "$RUNNER_TEMP/metadata/en-US"
+          .github/scripts/app_store_notes.sh "fastlane/metadata/android/en-US/changelogs/$BUILD.txt" \
+            > "$RUNNER_TEMP/metadata/en-US/release_notes.txt"
+          cat "$RUNNER_TEMP/metadata/en-US/release_notes.txt"
+
+      - name: Upload to App Store Connect and submit for review
+        if: inputs.submit
+        run: |
+          # a new version keeps the other metadata and screenshots of the previous one
+          fastlane deliver \
+            --api_key_path "$RUNNER_TEMP/api_key.json" \
+            --app_identifier "$APP_IDENTIFIER" \
+            --ipa "$(ls build/ios/ipa/*.ipa)" \
+            --metadata_path "$RUNNER_TEMP/metadata" \
+            --skip_screenshots true \
+            --precheck_include_in_app_purchases false \
+            --submit_for_review true \
+            --automatic_release true \
+            --force true

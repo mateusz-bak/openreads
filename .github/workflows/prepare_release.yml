@@ -29,8 +29,12 @@ jobs:
         git add pubspec.yaml "fastlane/metadata/android/en-US/changelogs/$BUILD.txt"
         git commit -m "build: Upgraded app to $VERSION ($BUILD)"
         git push origin "release/$TAG"
-        gh pr create --base master --title "build: Upgraded app to $VERSION ($BUILD)" \
-          --body "Merging publishes the draft release $TAG and uploads the app to Google Play."
+        BODY="Merging publishes the draft release $TAG and uploads the app to Google Play and the App Store."
+        DROPPED="$(.github/scripts/app_store_notes.sh --dropped "fastlane/metadata/android/en-US/changelogs/$BUILD.txt")"
+        if [ -n "$DROPPED" ]; then
+          BODY+=$'\n\nLeft out of the App Store notes (other platforms):\n'"$DROPPED"
+        fi
+        gh pr create --base master --title "build: Upgraded app to $VERSION ($BUILD)" --body "$BODY"
       env:
         GH_TOKEN: ${{ github.token }}
 
