@@ -1,0 +1,29 @@
+name: Translations
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - assets/translations/**
+      - .github/scripts/check_translations.py
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check_translations:
+    name: Check translations
+    runs-on: ubuntu-26.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Check translations against en-US.json
+      run: python3 .github/scripts/check_translations.py
