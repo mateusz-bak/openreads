@@ -226,3 +226,11 @@ jobs:
           whatsNewDirectory: whatsnew
           mappingFile: build/app/outputs/mapping/release/mapping.txt
           debugSymbols: build/app/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib
+
+  build_app_store:
+    name: App Store
+    needs: publish_github_release
+    uses: ./.github/workflows/app_store_release.yml
+    with:
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+    secrets: inherit
