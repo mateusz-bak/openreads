@@ -1,0 +1,34 @@
+name: Set up Android signing
+description: Writes the upload keystore and key.properties for release builds
+
+inputs:
+  upload-key:
+    description: Base64 of the upload keystore
+    required: true
+  key-alias:
+    description: Upload key alias
+    required: true
+  key-password:
+    description: Upload key password
+    required: true
+  store-password:
+    description: Keystore password
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Configure Keystore for Android
+      shell: bash
+      run: |
+        echo "$PLAY_STORE_UPLOAD_KEY" | base64 --decode > app/upload-keystore.jks
+        echo "storeFile=upload-keystore.jks" >> key.properties
+        echo "keyAlias=$KEYSTORE_KEY_ALIAS" >> key.properties
+        echo "storePassword=$KEYSTORE_STORE_PASSWORD" >> key.properties
+        echo "keyPassword=$KEYSTORE_KEY_PASSWORD" >> key.properties
+      env:
+        PLAY_STORE_UPLOAD_KEY: ${{ inputs.upload-key }}
+        KEYSTORE_KEY_ALIAS: ${{ inputs.key-alias }}
+        KEYSTORE_KEY_PASSWORD: ${{ inputs.key-password }}
+        KEYSTORE_STORE_PASSWORD: ${{ inputs.store-password }}
+      working-directory: android
