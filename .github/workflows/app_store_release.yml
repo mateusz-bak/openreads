@@ -10,6 +10,18 @@ on:
       submit:
         type: boolean
         default: true
+    # missing secrets won't fail the whole release
+    secrets:
+      APP_STORE_CONNECT_KEY_ID:
+        required: false
+      APP_STORE_CONNECT_ISSUER_ID:
+        required: false
+      APP_STORE_CONNECT_KEY:
+        required: false
+      APPLE_DISTRIBUTION_CERTIFICATE:
+        required: false
+      APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD:
+        required: false
   # manual run only builds and signs the ipa, to check the signing secrets
   workflow_dispatch:
 
@@ -25,6 +37,7 @@ env:
 jobs:
   build_app_store:
     name: Build ipa and submit to the App Store
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/master'
     runs-on: macos-26
 
     steps:
@@ -32,6 +45,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: ./.github/actions/setup_flutter
@@ -67,21 +81,14 @@ jobs:
           DISTRIBUTION_CERTIFICATE: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE }}
           DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
 
-      - name: Configure App Store Connect API key
-        run: |
-          jq -n --arg key_id "$KEY_ID" --arg issuer_id "$ISSUER_ID" \
-            --arg key "$(echo "$KEY" | base64 --decode)" \
-            '{key_id: $key_id, issuer_id: $issuer_id, key: $key, in_house: false}' > "$RUNNER_TEMP/api_key.json"
-        env:
-          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
-
       - name: Set up provisioning profile
         run: |
+          .github/scripts/app_store_api_key.sh "$RUNNER_TEMP/api_key.json"
           # downloads the App Store profile for the certificate, or creates one
           fastlane run get_provisioning_profile api_key_path:"$RUNNER_TEMP/api_key.json" \
             app_identifier:"$APP_IDENTIFIER" output_path:"$RUNNER_TEMP" filename:appstore.mobileprovision
+          # dependencies' build scripts run in the build step, so the key is not kept on disk
+          rm "$RUNNER_TEMP/api_key.json"
           PROFILE_NAME="$(security cms -D -i "$RUNNER_TEMP/appstore.mobileprovision" | plutil -extract Name raw -)"
 
           # the project signs automatically with a development certificate in Xcode
@@ -95,6 +102,10 @@ jobs:
           plutil -insert teamID -string "$TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
           plutil -insert provisioningProfiles -dictionary "$RUNNER_TEMP/ExportOptions.plist"
           plutil -insert "provisioningProfiles.$APP_IDENTIFIER" -string "$PROFILE_NAME" "$RUNNER_TEMP/ExportOptions.plist"
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
 
       - name: Build ipa
         run: flutter build ipa --release --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
@@ -111,6 +122,7 @@ jobs:
       - name: Upload to App Store Connect and submit for review
         if: inputs.submit
         run: |
+          .github/scripts/app_store_api_key.sh "$RUNNER_TEMP/api_key.json"
           # a new version keeps the other metadata and screenshots of the previous one
           fastlane deliver \
             --api_key_path "$RUNNER_TEMP/api_key.json" \
@@ -122,3 +134,8 @@ jobs:
             --submit_for_review true \
             --automatic_release true \
             --force true
+          rm "$RUNNER_TEMP/api_key.json"
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
