@@ -287,5 +287,11 @@
     "show_number_of_books": "Mostrar número de livros no topo da lista",
     "show_book_format": "Mostrar formato do livro",
     "grid_size": "Tamanho da grelha",
-    "show_title_over_cover": "Mostrar título acima da capa"
+    "show_title_over_cover": "Mostrar título acima da capa",
+    "change_books_publisher": "Alterar a editora dos livros",
+    "share_year_in_books": "Partilhe as suas leituras deste ano",
+    "publisher": "Editora",
+    "enter_publisher": "Insira a editora",
+    "my_year_in_books": "As minhas leituras do ano",
+    "share": "Partilhar"
 }
