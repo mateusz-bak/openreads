@@ -276,5 +276,16 @@
     "duck_duck_go_warning": "Kaanepiltide otsimisel võrgust kasutame DuckDuckGo otsingut. Tegemist on mitteavatud teenusega, seega palun arvesta sinu privaatsusega seotud asjaolusid",
     "create_discussion": "Alusta keskustelu GitHubis",
     "set_default_tags": "Määra uute raamatute vaikimisi sildid",
-    "add_new_default_tag": "Lisa uus vaikimisi silt:"
+    "add_new_default_tag": "Lisa uus vaikimisi silt:",
+    "show_book_format": "Näita raamatu vormingut",
+    "book_format": "Raamatu vorming",
+    "detailed_grid": "Üksikasjalik ruudustik",
+    "compact_list": "Kompaktne loend",
+    "display": "Ekraanivaade",
+    "show_title_over_cover": "Näita kaanepildil raamatu pealkirja",
+    "show_number_of_books": "Näita loendi alguses raamatute arvu",
+    "list": "Loend",
+    "grid_size": "Ruudustiku suurus",
+    "grid": "Ruudustik",
+    "show_sort_attributes": "Näita järjestuse võimalusi"
 }

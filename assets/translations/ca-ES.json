@@ -275,5 +275,7 @@
     "warning_no": "Torna enrere",
     "warning_yes_and_dont_show": "Hi estic d'acord. No em tornis a ensenyar aquest missatge.",
     "create_discussion": "Creeu una discussió a GitHub",
-    "set_default_tags": "Etiquetes per defecte per a llibres nous"
+    "set_default_tags": "Etiquetes per defecte per a llibres nous",
+    "add_new_default_tag": "Afegeix una nova etiqueta predeterminada:",
+    "book_format": "Format del llibre"
 }

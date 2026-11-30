@@ -58,7 +58,7 @@
     "only_favourite": "Alleen favorieten",
     "filter_by_finish_year": "Filteren op eindjaar",
     "filter_by_tags": "Filteren op labels",
-    "display_tags": "Labels weergeven",
+    "display_tags": "Trefwoorden weergeven",
     "only_books_with_all_tags": "Alleen boeken met alle geselecteerde labels",
     "sort_filter": "Sorteer / filter",
     "statistics": "Statistieken",
@@ -175,7 +175,7 @@
     "welcome_2_description_1": "Voortgang van jouw lezen dankzij geweldige en gedetailleerde statistieken.",
     "welcome_2_description_2": "Daag jezelf uit om een betere lezer te zijn.",
     "welcome_3_description_1": "Openreads is volledig open-source!",
-    "welcome_3_description_2": "Het betekent dat je zelf de code van de app kunt inspecteren en aan de ontwikkeling ervan kunt bijdragen.",
+    "welcome_3_description_2": "Het betekent, dat je zelf de code van de app kunt inspecteren en aan de ontwikkeling ervan kunt bijdragen.",
     "welcome_3_description_3": "Als bonus krijg je nul advertenties en helemaal geen tracking!",
     "start_button": "START",
     "migration_v1_to_v2_1": "Uw boeken worden gemigreerd naar de nieuwe versie",
@@ -280,5 +280,10 @@
     "compact_list": "Compacte lijst",
     "book_format": "Boekformaat",
     "display": "Weergave",
-    "grid": "Raster"
+    "grid": "Raster",
+    "add_new_default_tag": "Nieuw standaardlabel toevoegen:",
+    "set_default_tags": "Standaardlabels voor nieuwe boeken",
+    "show_book_format": "Boek formaat weergeven",
+    "detailed_grid": "Gedetailleerd raster",
+    "show_sort_attributes": "Toon sorteerkenmerken"
 }

@@ -273,5 +273,19 @@
     "duck_duck_go_warning": "Pretraživanje naslovnica na mreži olakšano je DuckDuckGoom, njihovom vlastitom uslugom. Budite oprezni u pogledu implikacija na privatnost",
     "warning_yes": "Slažem se s tim",
     "warning_no": "Vrati me nazad",
-    "warning_yes_and_dont_show": "Slažem se s tim i nemoj ovo više prikazivati"
+    "warning_yes_and_dont_show": "Slažem se s tim i nemoj ovo više prikazivati",
+    "show_book_format": "Prikaži format knjige",
+    "book_format": "Format knjige",
+    "add_new_default_tag": "Dodaj novu zadanu oznaku:",
+    "detailed_grid": "Detaljna mreža",
+    "compact_list": "Kompaktni popis",
+    "set_default_tags": "Zadane oznake za nove knjige",
+    "display": "Prikaz",
+    "show_title_over_cover": "Prikaži naslov preko naslovnice",
+    "show_number_of_books": "Prikaži broj knjiga na vrhu liste",
+    "list": "Popis",
+    "grid_size": "Veličina mreže",
+    "grid": "Mreža",
+    "create_discussion": "Stvori raspravu na GitHubu",
+    "show_sort_attributes": "Prikaži atribute sortiranja"
 }

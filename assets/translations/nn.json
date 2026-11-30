@@ -185,5 +185,19 @@
     "longest_book": "Lengste bok",
     "books_challenge": "«Fullførte bøker»-utfordring",
     "all_years": "Alle",
-    "all_books_by_status": "Alle bøker etter status"
+    "all_books_by_status": "Alle bøker etter status",
+    "rate_app": "Vurder appen",
+    "finished_pages": "Lesne sider",
+    "finished_books": "Fullførte bøker",
+    "warning_no": "Gå tilbake",
+    "duck_duck_go_warning": "Henting av omslag skjer gjennom den proprietære tenesta DuckDuckGo, noko som kan ha følgjer for personvernet",
+    "join_community_description": "Hald deg oppdatert med Openreads-prosjektet",
+    "unfinished_books": "Ufullførte bøker",
+    "raise_github_issue": "Meld frå om feil på GitHub",
+    "no_deleted_books": "Du har ikkje fjerna nokon bøker",
+    "warning_yes": "Det er greitt",
+    "rating_as_number": "Talkarakterar",
+    "rating_as_bar": "Stjernekarakterar",
+    "warning_yes_and_dont_show": "Det er greitt – ikkje vis denne meldinga igjen",
+    "join_community": "Vert med i fellesskapet"
 }

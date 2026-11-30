@@ -273,5 +273,13 @@
     "warning_yes": "Я в порядку з цим",
     "warning_no": "Відвези мене назад",
     "cover_still_downloaded": "Обкладинка ще завантажується",
-    "wait_for_downloading_to_finish": "Дочекайтеся закінчення завантаження"
+    "wait_for_downloading_to_finish": "Дочекайтеся закінчення завантаження",
+    "book_format": "Формат книги",
+    "add_new_default_tag": "Додати новий тег за замовчуванням",
+    "set_default_tags": "Теги за замовчуванням для нових книжок",
+    "display": "Відображення",
+    "show_number_of_books": "Показувати кількість книг вгорі списку",
+    "create_discussion": "Створити дискусію на Github",
+    "show_sort_attributes": "Показувати атрибути сортування",
+    "show_book_format": "Показувати формат книги"
 }

@@ -273,5 +273,16 @@
     "date_modified": "Datum ändrad",
     "default_books_format": "Standardbokformat",
     "duplicate_book": "Duplicera bok",
-    "duck_duck_go_warning": "Sökning av omslag på nätet möjliggörs av DuckDuckGo, en tredjepartstjänst. Tänk på att det kan ha integritetskonsekvenser"
+    "duck_duck_go_warning": "Sökning av omslag på nätet möjliggörs av DuckDuckGo, en tredjepartstjänst. Tänk på att det kan ha integritetskonsekvenser",
+    "only_books_with_covers": "Visa endast böcker med omslag",
+    "book_format": "Bokformat",
+    "customize": "Anpassa",
+    "enter_publisher": "Lägg till förlag",
+    "all_ratings": "Alla",
+    "hide_rereads": "Dölj upprepade läsningar",
+    "my_year_in_books": "Mitt bokår",
+    "share": "Dela",
+    "show_book_format": "Visa bokformat",
+    "show_number_of_books": "Visa antal böcker i listans början",
+    "create_discussion": "Skapa en diskussion på GitHub"
 }

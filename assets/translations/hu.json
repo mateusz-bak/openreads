@@ -1,1 +1,7 @@
-{}
+{
+    "books_for_later": "Későbbre",
+    "books_in_progress": "Folyamatban",
+    "books_unfinished": "Befejezetlen",
+    "books_finished": "Befejezve",
+    "book_status_finished": "Befejezett"
+}

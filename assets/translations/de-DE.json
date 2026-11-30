@@ -287,5 +287,10 @@
     "show_book_format": "Buchformat anzeigen",
     "show_sort_attributes": "Sortierattribute anzeigen",
     "grid_size": "Rastergröße",
-    "show_title_over_cover": "Titel über dem Titelbild anzeigen"
+    "show_title_over_cover": "Titel über dem Titelbild anzeigen",
+    "change_books_publisher": "Verlag ändern",
+    "publisher": "Verlag",
+    "enter_publisher": "Verlag angeben",
+    "internal_error": "Es ist ein interner Fehler aufgetreten. Bitte versuchen Sie es erneut und melden Sie den Fehler.",
+    "action_not_supported_on_platform_error": "Diese Aktion wird auf der aktuellen Plattform nicht unterstützt."
 }
