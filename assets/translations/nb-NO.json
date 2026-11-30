@@ -285,5 +285,7 @@
     "detailed_grid": "Detaljert rutenett",
     "show_number_of_books": "Vis antall bøker på toppen av listen",
     "show_book_format": "Vis bokformat",
-    "show_title_over_cover": "Vis tittel over omslag"
+    "show_title_over_cover": "Vis tittel over omslag",
+    "grid_size": "Størrelse på rutenett",
+    "show_sort_attributes": "Vis sorteringsdata"
 }
