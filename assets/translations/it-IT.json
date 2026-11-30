@@ -287,5 +287,19 @@
     "compact_list": "Lista compatta",
     "grid_size": "Dimensione griglia",
     "show_book_format": "Mostra il formato del libro",
-    "display": "Visualizzazione"
+    "display": "Visualizzazione",
+    "only_books_with_covers": "Mostra solo libri con copertine",
+    "change_books_publisher": "Modifica l'editore del libro",
+    "share_year_in_books": "Condividi il tuo anno in libri",
+    "customize": "Personalizza",
+    "publisher": "Editore",
+    "enter_publisher": "Inserisci l'editore",
+    "all_ratings": "Tutti",
+    "internal_error": "Si è verificato un errore. Prova di nuovo e invia una segnalazione",
+    "hide_rereads": "Nascondi riletture",
+    "camera_error": "Impossibile aprire la fotocamera. Controlla i permessi dell'app nelle impostazioni.",
+    "ignore_leading_articles": "Ignora gli articoli iniziali (The, Der, Il...)",
+    "my_year_in_books": "Il mio anno in libri",
+    "action_not_supported_on_platform_error": "Questa azione non è supportata sulla piattaforma attuale",
+    "share": "Condividi"
 }
