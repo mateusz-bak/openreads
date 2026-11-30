@@ -33,7 +33,7 @@
     "rate_book": "Classifique esse livro",
     "save": "Salvar",
     "enter_publication_year": "Ano de publicação",
-    "display_tags": "Mostrar tags",
+    "display_tags": "Mostrar etiquetas",
     "title": "Título",
     "finish_date": "Data de finalização",
     "title_cannot_be_empty": "O título não pode ficar vazio",
@@ -285,5 +285,13 @@
     "grid_size": "Tamanho da grade",
     "list": "Lista",
     "show_title_over_cover": "Exibir o título na capa",
-    "display": "Tela"
+    "display": "Tela",
+    "cover_search_error": "Não foi possível carregar as capas. A busca on-line pode estar limitada por alguns minutos. Tente novamente mais tarde.",
+    "reading_goal_change_warning": "Sua meta atual será alterada.",
+    "books_lowercase": "livros",
+    "change_books_publisher": "Alterar editora de livros",
+    "publisher": "Editora",
+    "enter_publisher": "Insira a editora",
+    "add_new_default_tag": "Adicionar uma nova tag padrão:",
+    "show_sort_attributes": "Mostrar atributos de ordenação"
 }
