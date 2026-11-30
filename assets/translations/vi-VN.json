@@ -43,5 +43,36 @@
     "book_format_ebook": "Sách điện tử",
     "book_format_audiobook": "Sách nói",
     "book_format_paper_plural": "Sách giấy",
-    "book_format_all": "Tất cả các định dạng sách"
+    "book_format_all": "Tất cả các định dạng sách",
+    "book_format_paperback_plural": "Sách bìa mềm",
+    "book_format_hardcover_plural": "Sách bìa cứng",
+    "book_format_ebook_plural": "Sách điện tử",
+    "book_format_audiobook_plural": "Sách nói",
+    "add_manually": "Thêm thủ công",
+    "add_scan": "Scan mã vạch",
+    "add_book": "Thêm",
+    "your_rating": "Đánh giá của tôi",
+    "edit_book": "Chỉnh sửa sách",
+    "delete_book": "Xóa sách",
+    "yes": "Đồng ý",
+    "no": "Không",
+    "delete_book_question": "Xóa quyển sách này?",
+    "delete_books_question": "Xóa các quyển sách đã chọn?",
+    "start_reading": "Bắt đầu đọc",
+    "rate_book": "Đánh giá quyển sách này",
+    "skip": "Bỏ qua",
+    "pages_uppercase": "Số trang",
+    "pages_lowercase": "trang",
+    "click_to_add_cover": "Nhấn vào để thêm bìa sách",
+    "start_date": "Ngày bắt đầu",
+    "cancel": "Hủy",
+    "hour": {
+        "other": "{} giờ"
+    },
+    "minute": {
+        "set_custom_time_title": "Phút",
+        "one": "{} phút",
+        "other": "{} phút"
+    },
+    "select_all": "Chọn tất cả"
 }
