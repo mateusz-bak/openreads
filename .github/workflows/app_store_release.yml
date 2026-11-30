@@ -100,8 +100,10 @@ jobs:
           plutil -insert method -string app-store-connect "$RUNNER_TEMP/ExportOptions.plist"
           plutil -insert signingStyle -string manual "$RUNNER_TEMP/ExportOptions.plist"
           plutil -insert teamID -string "$TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
-          plutil -insert provisioningProfiles -dictionary "$RUNNER_TEMP/ExportOptions.plist"
-          plutil -insert "provisioningProfiles.$APP_IDENTIFIER" -string "$PROFILE_NAME" "$RUNNER_TEMP/ExportOptions.plist"
+          # plutil key paths split on dots, so the bundle id key is inserted as json
+          plutil -insert provisioningProfiles -json \
+            "$(jq -cn --arg id "$APP_IDENTIFIER" --arg name "$PROFILE_NAME" '{($id): $name}')" \
+            "$RUNNER_TEMP/ExportOptions.plist"
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
