@@ -17,7 +17,8 @@ def report(level, file, key, message):
     global failed
     if level == 'error':
         failed = True
-    print(f'::{level} file={file}::{key}: {message}')
+    # the log shows only the text after ::, so it names the file too
+    print(f'::{level} file={file}::{Path(file).name}: {key}: {message}')
 
 
 def placeholders(text):
