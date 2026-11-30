@@ -275,5 +275,17 @@
     "save_without_cover": "不带封面保存",
     "duplicate_book": "重复书籍",
     "create_discussion": "在GitHub上创建一个讨论",
-    "set_default_tags": "新书的默认标签"
+    "set_default_tags": "新书的默认标签",
+    "show_title_over_cover": "在封面上显示标题",
+    "show_book_format": "显示书籍格式",
+    "book_format": "书籍格式",
+    "add_new_default_tag": "添加新的默认标签：",
+    "detailed_grid": "详细栅格",
+    "compact_list": "紧凑列表",
+    "display": "显示",
+    "show_number_of_books": "在列表顶部显示书籍数量",
+    "list": "列表",
+    "grid_size": "栅格尺寸",
+    "grid": "栅格",
+    "show_sort_attributes": "显示排序属性"
 }
