@@ -107,25 +107,67 @@ Not for now; see https://github.com/mateusz-bak/openreads/issues/85
 
 ## 🏗️ Build Process
 
-1. Clone or download this repository
+1. Clone this repository, with the Flutter submodule
 
    ```sh
-   git clone https://github.com/mateusz-bak/openreads.git
+   git clone --recurse-submodules https://github.com/mateusz-bak/openreads.git
    cd openreads
    ```
 
-2. Download dependencies
+   `git pull` does not update the Flutter submodule. After pulling, or if you cloned without `--recurse-submodules`, run:
 
    ```sh
-   flutter pub get
+   git submodule update --init
    ```
 
-2. Build and install the app on your device<br/>
-⚠️⚠️⚠️<br/>
-WARNING: If you already have the Openreads app installed on your device, this step will uninstall it before installing the debug version.
-This deletes all app data, to keep your books please make a backup first.<br/>
-⚠️⚠️⚠️<br/>
+2. Use the pinned Flutter version
+
+   `submodules/flutter` is Flutter at the version the app is built with (same as in `.flutter-version`). Use it so the build matches the releases:
 
    ```sh
-   flutter run
+   ./submodules/flutter/bin/flutter --version
    ```
+
+   To type just `flutter`, add the submodule to `PATH`. It lasts only for the current terminal:
+
+   ```sh
+   export PATH="$PWD/submodules/flutter/bin:$PATH"
+   ```
+
+3. Build and run the app on your device
+
+   ```sh
+   ./submodules/flutter/bin/flutter run
+   ```
+
+   On Android, debug builds install as a separate app, **Openreads Debug** with an orange icon. Your books in the main app are not touched.
+
+> [!CAUTION]
+> On iOS and Linux the debug build uses the same app data as the installed app. Make a backup first.
+
+4. Run with release performance
+
+   To test the real performance use profile mode, which is compiled like a release build:
+
+   ```sh
+   ./submodules/flutter/bin/flutter run --profile
+   ```
+
+   On Android it installs as the orange **Openreads Debug** app too. On iOS and Linux it uses the same app data as the installed app. On mobile it runs on a physical device only.
+
+   To build an Android APK without running it:
+
+   ```sh
+   ./submodules/flutter/bin/flutter build apk --profile
+   ```
+
+   The APK is in `build/app/outputs/flutter-apk/app-profile.apk`.
+
+5. Build a release
+
+   ```sh
+   ./submodules/flutter/bin/flutter build apk --release
+   ./submodules/flutter/bin/flutter build linux --release
+   ```
+
+   A release APK uses the official app id, so it replaces the installed app. It is signed only when `android/key.properties` exists; without it the APK is unsigned and cannot be installed. For a release-like build on your phone, use the profile build from step 4.
