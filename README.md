@@ -53,7 +53,7 @@ You can use custom tags and filter through them.
 
 ## Linux
 Download `openreads-<version>-linux-x64.tar.gz` from the [latest release](https://github.com/mateusz-bak/openreads/releases/latest), unpack it and run `openreads/openreads`.
-It needs GTK 3 and SQLite: `libgtk-3-0` and `libsqlite3-dev` on Debian/Ubuntu, `gtk3` and `sqlite-devel` on Fedora, `gtk3` and `sqlite` on Arch.
+It needs GTK 3, SQLite, libsecret and WebKitGTK: `libgtk-3-0`, `libsqlite3-dev`, `libsecret-1-0` and `libwebkit2gtk-4.1-0` on Debian/Ubuntu, `gtk3`, `sqlite-devel`, `libsecret` and `webkit2gtk4.1` on Fedora, `gtk3`, `sqlite`, `libsecret` and `webkit2gtk-4.1` on Arch.
 
 ## 🤝 Contributing
 
