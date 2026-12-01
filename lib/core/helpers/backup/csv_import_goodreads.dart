@@ -269,9 +269,9 @@ class CSVImportGoodreads {
     // 5
     // 3.75
     final rating = (double.parse(
-          csv[i][headers.indexOf('My Rating')].toString(),
-        ) *
-        10)
+              csv[i][headers.indexOf('My Rating')].toString(),
+            ) *
+            10)
         .round();
 
     return rating != 0 ? rating : null;
