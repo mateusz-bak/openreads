@@ -306,5 +306,7 @@
     "csv_not_valid": "Tento soubor CSV nesouhlasí s vybraným importem",
     "reading_goal": "Cíl čtení",
     "books_lowercase": "knížky",
-    "reading_goal_change_warning": "Váš aktuální cíl se změní."
+    "reading_goal_change_warning": "Váš aktuální cíl se změní.",
+    "cover_search_error": "Nebylo možné načíst obálky. Online vyhledávání může být nedostupné, zkuste to prosím později.",
+    "try_again": "Zkuste to znovu"
 }
