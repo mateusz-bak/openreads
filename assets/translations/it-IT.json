@@ -301,5 +301,11 @@
     "ignore_leading_articles": "Ignora gli articoli iniziali (The, Der, Il...)",
     "my_year_in_books": "Il mio anno in libri",
     "action_not_supported_on_platform_error": "Questa azione non è supportata sulla piattaforma attuale",
-    "share": "Condividi"
+    "share": "Condividi",
+    "import_storygraph_csv": "Importa StoryGraph CSV",
+    "reading_goal": "Obiettivo di lettura",
+    "books_lowercase": "libri",
+    "reading_goal_change_warning": "Il tuo obiettivo attuale verrà cambiato",
+    "cover_search_error": "Caricamento delle copertine fallito. La ricerca online potrebbe essere limitata per qualche minuto. Per piacere, riprova più tardi.",
+    "try_again": "Riprova"
 }
