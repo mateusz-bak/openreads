@@ -267,10 +267,12 @@ class CSVImportGoodreads {
     // Example My Rating fields:
     // 0
     // 5
-    final rating = int.parse(
+    // 3.75
+    final rating = (double.parse(
           csv[i][headers.indexOf('My Rating')].toString(),
         ) *
-        10;
+        10)
+        .round();
 
     return rating != 0 ? rating : null;
   }
