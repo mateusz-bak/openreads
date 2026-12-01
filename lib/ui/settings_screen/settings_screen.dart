@@ -22,6 +22,7 @@ import 'package:openreads/ui/settings_screen/download_missing_covers_screen.dart
 import 'package:openreads/ui/settings_screen/set_book_lists_order_screen.dart';
 import 'package:openreads/ui/settings_screen/set_default_book_tags_screen.dart';
 import 'package:openreads/ui/settings_screen/settings_backup_screen.dart';
+import 'package:openreads/ui/settings_screen/settings_bookwyrm_screen.dart';
 import 'package:openreads/ui/settings_screen/settings_apperance_screen.dart';
 import 'package:openreads/ui/settings_screen/widgets/widgets.dart';
 import 'package:openreads/ui/trash_screen/trash_screen.dart';
@@ -682,6 +683,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  SettingsTile _buildBookwyrmSetting(BuildContext context) {
+    return SettingsTile.navigation(
+      title: Text(
+        LocaleKeys.bookwyrm_sync.tr(),
+        style: const TextStyle(fontSize: 16),
+      ),
+      leading: const Icon(Icons.sync_rounded),
+      onPressed: (context) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (context) => const SettingsBookwyrmScreen()),
+        );
+      },
+    );
+  }
+
   SettingsTile _buildAppearanceSetting(BuildContext context) {
     return SettingsTile.navigation(
       title: Text(
@@ -847,6 +865,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         tiles: <SettingsTile>[
                           _buildBackupSetting(context),
+                          _buildBookwyrmSetting(context),
                           _buildAppearanceSetting(context),
                           _buildLanguageSetting(context),
                         ],

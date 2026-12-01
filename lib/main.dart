@@ -30,6 +30,7 @@ import 'package:openreads/logic/bloc/welcome_bloc/welcome_bloc.dart';
 import 'package:openreads/logic/cubit/book_cubit.dart';
 import 'package:openreads/logic/cubit/book_lists_order_cubit.dart';
 import 'package:openreads/logic/cubit/books_tab_index_cubit.dart';
+import 'package:openreads/logic/cubit/bookwyrm_sync_cubit.dart';
 import 'package:openreads/logic/cubit/current_book_cubit.dart';
 import 'package:openreads/logic/cubit/default_book_status_cubit.dart';
 import 'package:openreads/logic/cubit/default_book_tags_cubit.dart';
@@ -116,6 +117,12 @@ class App extends StatelessWidget {
       BlocProvider(create: (_) => RatingTypeBloc()),
       BlocProvider(create: (_) => MigrationV1ToV2Bloc()),
       BlocProvider(create: (_) => DeveloperModeCubit()),
+      // Optional; makes no network calls unless the user signed in and
+      // turned on sync at start-up.
+      BlocProvider(
+        lazy: false,
+        create: (_) => BookwyrmSyncCubit()..syncOnStartIfEnabled(),
+      ),
     ];
 
     final sortProviders = [
