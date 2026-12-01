@@ -139,6 +139,33 @@ class DatabaseController {
     return await db.delete("booksTable");
   }
 
+  Future<List<int>> createBooks(List<Book> books) async {
+    final db = await dbClient.db;
+    var batch = db.batch();
+
+    for (final book in books) {
+      batch.insert("booksTable", book.toJSON());
+    }
+
+    final results = await batch.commit();
+    return results.cast<int>();
+  }
+
+  Future<List<Object?>> deleteBooks(Set<int> ids) async {
+    final db = await dbClient.db;
+    var batch = db.batch();
+
+    for (int id in ids) {
+      batch.delete("booksTable", where: "id = ?", whereArgs: [id]);
+    }
+    return await batch.commit();
+  }
+
+  Future<int> getDatabaseVersion() async {
+    final db = await dbClient.db;
+    return await db.getVersion();
+  }
+
   Future<List<Object?>> bulkUpdateBookFormat(
     Set<int> ids,
     BookFormat bookFormat,

@@ -105,11 +105,13 @@ class BookCubit extends Cubit {
     }
   }
 
-  removeAllBooks() async {
-    await repository.removeAllBooks();
+  Future<int> removeAllBooks() async {
+    final count = await repository.removeAllBooks();
 
     await getAllBooks();
     await getAllBooksByStatus();
+
+    return count;
   }
 
   Future<void> getAllBooksByStatus() async {
@@ -183,6 +185,37 @@ class BookCubit extends Cubit {
     getAllBooks();
 
     return importedBookIDs;
+  }
+
+  Future<List<Book>> getAllBooksIncludingDeleted() => repository.getAllBooks();
+
+  Future<int> getDatabaseVersion() => repository.getDatabaseVersion();
+
+  // lists are not refreshed, call refreshAllBooks() after saving covers
+  Future<List<int>> insertBooks(List<Book> books) =>
+      repository.insertBooks(books);
+
+  Future<void> saveCovers(Map<int, Uint8List> covers) async {
+    for (final cover in covers.entries) {
+      await _saveCoverToStorage(cover.key, cover.value);
+    }
+  }
+
+  Future<void> deleteBooks(Set<int> ids) async {
+    await repository.deleteBooks(ids);
+
+    for (final id in ids) {
+      final coverFile = File('${appDocumentsDirectory.path}/$id.jpg');
+      if (coverFile.existsSync()) await coverFile.delete();
+    }
+
+    await refreshAllBooks();
+  }
+
+  Future<void> refreshAllBooks() async {
+    await getAllBooksByStatus();
+    await getAllBooks();
+    await getDeletedBooks();
   }
 
   Future _saveCoverToStorage(int? bookID, Uint8List? cover) async {

@@ -39,6 +39,14 @@ class Repository {
 
   Future<int> removeAllBooks() => dbController.removeAllBooks();
 
+  Future<List<int>> insertBooks(List<Book> books) =>
+      dbController.createBooks(books);
+
+  Future<List<Object?>> deleteBooks(Set<int> ids) =>
+      dbController.deleteBooks(ids);
+
+  Future<int> getDatabaseVersion() => dbController.getDatabaseVersion();
+
   Future<List<Book>> getBooksWithSameTag(String tag) =>
       dbController.getBooksWithSameTag(tag);
 
