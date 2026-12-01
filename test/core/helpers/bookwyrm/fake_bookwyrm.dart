@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_api.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_models.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_sync.dart';
@@ -8,6 +10,7 @@ class FakeEdition {
   String title;
   List<String> authors;
   String? isbn13;
+  String? cover;
   String? shelf;
   DateTime? shelvedDate;
   double? rating;
@@ -24,6 +27,7 @@ class FakeEdition {
         title: title,
         authors: authors,
         isbn13: isbn13,
+        cover: cover,
         shelf: shelf,
         shelvedDate: shelvedDate,
         rating: rating,
@@ -60,6 +64,14 @@ class FakeBookwyrmApi implements BookwyrmApi {
   void _touch(FakeEdition e) {
     now = now.add(const Duration(seconds: 1));
     e.changed = now;
+  }
+
+  final Map<String, Uint8List> coverFiles = {};
+
+  @override
+  Future<Uint8List?> cover(String url) async {
+    calls.add('cover $url');
+    return coverFiles[url];
   }
 
   @override
@@ -237,6 +249,14 @@ class FakeBookwyrmApi implements BookwyrmApi {
 
 class FakeLibrary implements LocalLibrary {
   final Map<int, Book> books = {};
+  final Map<int, Uint8List> covers = {};
+
+  @override
+  Future<void> setCover(Book book, Uint8List bytes) async {
+    covers[book.id!] = bytes;
+    books[book.id!] = books[book.id!]!.copyWith(hasCover: true);
+  }
+
   int _nextId = 1;
 
   Book add(Book book) {

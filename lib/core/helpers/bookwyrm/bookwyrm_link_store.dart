@@ -21,12 +21,17 @@ class BookLink {
   /// but no longer synced until it is shelved on the server again.
   final bool detached;
 
+  /// The BookWyrm cover was already looked at for this book, so books
+  /// without a cover on either side are not fetched again on every sync.
+  final bool coverChecked;
+
   BookLink({
     required this.localId,
     required this.editionId,
     SyncState? base,
     this.matchKey,
     this.detached = false,
+    this.coverChecked = false,
   }) : base = base ?? SyncState.empty;
 
   BookLink copyWith({
@@ -34,6 +39,7 @@ class BookLink {
     SyncState? base,
     String? Function()? matchKey,
     bool? detached,
+    bool? coverChecked,
   }) {
     return BookLink(
       localId: localId,
@@ -41,6 +47,7 @@ class BookLink {
       base: base ?? this.base,
       matchKey: matchKey != null ? matchKey() : this.matchKey,
       detached: detached ?? this.detached,
+      coverChecked: coverChecked ?? this.coverChecked,
     );
   }
 }
@@ -80,14 +87,21 @@ class SqliteBookLinkStore implements BookLinkStore {
 
   Future<Database> _open() => openDatabase(
         join(directory, 'bookwyrm_sync.db'),
-        version: 1,
+        version: 2,
         onCreate: (db, version) => db.execute('CREATE TABLE $_table ('
             'local_id INTEGER PRIMARY KEY, '
             'edition_id INTEGER, '
             'base TEXT, '
             'match_key TEXT, '
-            'detached INTEGER DEFAULT 0'
+            'detached INTEGER DEFAULT 0, '
+            'cover_checked INTEGER DEFAULT 0'
             ')'),
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute(
+                'ALTER TABLE $_table ADD cover_checked INTEGER DEFAULT 0');
+          }
+        },
       );
 
   @override
@@ -100,6 +114,7 @@ class SqliteBookLinkStore implements BookLinkStore {
               base: SyncState.decode(row['base'] as String?),
               matchKey: row['match_key'] as String?,
               detached: row['detached'] == 1,
+              coverChecked: row['cover_checked'] == 1,
             ))
         .toList();
   }
@@ -114,6 +129,7 @@ class SqliteBookLinkStore implements BookLinkStore {
         'base': link.base.encode(),
         'match_key': link.matchKey,
         'detached': link.detached ? 1 : 0,
+        'cover_checked': link.coverChecked ? 1 : 0,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

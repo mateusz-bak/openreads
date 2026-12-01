@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_auth.dart';
@@ -51,6 +52,9 @@ abstract class BookwyrmApi {
   Future<RemoteReadthrough> createReadthrough(int id,
       {String? startDate, String? finishDate, String? stoppedDate});
   Future<void> deleteReadthrough(int readthroughId);
+
+  /// Cover image bytes, or null. Only fetched from the instance itself.
+  Future<Uint8List?> cover(String url);
 }
 
 class HttpBookwyrmApi implements BookwyrmApi {
@@ -274,5 +278,24 @@ class HttpBookwyrmApi implements BookwyrmApi {
     } on BookwyrmApiException catch (e) {
       if (!e.isNotFound) rethrow;
     }
+  }
+
+  static const _maxCoverBytes = 5 * 1024 * 1024;
+
+  @override
+  Future<Uint8List?> cover(String url) async {
+    final uri = Uri.tryParse(url);
+    final instanceUri = Uri.parse(instance);
+    // Never follow a cover URL to another host: no requests beyond the
+    // instance the user signed in to.
+    if (uri == null || uri.host != instanceUri.host) return null;
+    final response = await _client.get(uri).timeout(timeout);
+    final type = response.headers['content-type'] ?? '';
+    if (response.statusCode != 200 || !type.startsWith('image/')) return null;
+    if (response.bodyBytes.isEmpty ||
+        response.bodyBytes.length > _maxCoverBytes) {
+      return null;
+    }
+    return response.bodyBytes;
   }
 }

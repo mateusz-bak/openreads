@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:openreads/core/constants/enums/enums.dart';
@@ -74,6 +76,41 @@ void main() {
     expect(book.rating, 45);
     expect(book.readings.single.finishDate, DateTime(2026, 1, 15));
     expect(links.links.values.single.editionId, 1);
+  });
+
+  test('covers are downloaded for books without one', () async {
+    final e = api.shelve(api.add(1, 'With Cover'), 'to-read');
+    e.cover = 'https://bookwyrm.test/images/covers/1.jpg';
+    api.coverFiles[e.cover!] = Uint8List.fromList([1, 2, 3]);
+    final linked =
+        api.shelve(api.add(2, 'Local Copy', authors: ['Author']), 'read');
+    linked.cover = 'https://bookwyrm.test/images/covers/2.jpg';
+    api.coverFiles[linked.cover!] = Uint8List.fromList([4]);
+    library.add(_book('Local Copy', status: BookStatus.read));
+
+    final result = await engine().run();
+
+    expect(result.covers, 2);
+    expect(library.covers.length, 2);
+    expect(library.books.values.every((b) => b.hasCover), isTrue);
+
+    // A book synced before covers existed gets its cover on a later run.
+    api.now = DateTime.utc(2026, 6, 2);
+    final third = api.shelve(api.add(3, 'Later', authors: ['Z']), 'to-read');
+    final last = (await engine().run(lastSync: result.completedAt)).completedAt;
+    final link = links.links.values.firstWhere((l) => l.editionId == 3);
+    links.links[link.localId] = link.copyWith(coverChecked: false);
+    library.books[link.localId] =
+        library.books[link.localId]!.copyWith(hasCover: false);
+    third.cover = 'https://bookwyrm.test/images/covers/3.jpg';
+    api.coverFiles[third.cover!] = Uint8List.fromList([5]);
+    await engine().run(lastSync: last);
+    expect(library.books[link.localId]!.hasCover, isTrue);
+
+    // Not fetched again once a book has a cover.
+    api.calls.clear();
+    await engine().run(lastSync: result.completedAt);
+    expect(api.calls.where((c) => c.startsWith('cover')), isEmpty);
   });
 
   test('first sync pushes local books found by ISBN', () async {

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_api.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_link_store.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_mapping.dart';
@@ -10,6 +12,9 @@ abstract class LocalLibrary {
   Future<List<Book>> allBooks();
   Future<int> insert(Book book);
   Future<void> update(Book book);
+
+  /// Stores [bytes] as the cover of [book] (which has an id).
+  Future<void> setCover(Book book, Uint8List bytes);
 }
 
 class SyncResult {
@@ -19,6 +24,7 @@ class SyncResult {
   int linked = 0;
   int unmatched = 0;
   int failed = 0;
+  int covers = 0;
   bool fullSync = false;
   final List<String> errors = [];
 
@@ -39,6 +45,9 @@ class BookwyrmSyncEngine {
   final LocalLibrary library;
   final BookLinkStore links;
   final bool syncReviews;
+
+  /// Download the BookWyrm cover for local books that have none.
+  final bool downloadCovers;
   final DateTime Function() clock;
 
   /// `updated_since` is sent this much before the last sync, so a clock
@@ -51,6 +60,7 @@ class BookwyrmSyncEngine {
     required this.library,
     required this.links,
     this.syncReviews = false,
+    this.downloadCovers = true,
     DateTime Function()? clock,
   }) : clock = clock ?? DateTime.now;
 
@@ -121,15 +131,29 @@ class BookwyrmSyncEngine {
           remoteBook ??= await api.book(editionId);
         }
 
+        // Fill in a missing cover once, even if nothing else changed.
+        final local = bookById[link.localId];
+        if (remoteBook == null &&
+            downloadCovers &&
+            !link.coverChecked &&
+            remoteState.shelf != null &&
+            local != null &&
+            !local.deleted &&
+            !local.hasCover) {
+          remoteBook = await api.book(editionId);
+          remoteState = _remote(remoteBook);
+        }
+
         await _reconcile(
           localId: link.localId,
           editionId: editionId,
           base: link.detached ? SyncState.empty : link.base,
           firstLink: link.detached,
-          local: bookById[link.localId],
+          local: local,
           remoteBook: remoteBook,
           remoteState: remoteState,
           result: result,
+          coverChecked: link.coverChecked,
         );
       } catch (e) {
         _fail(result, 'book ${link.localId}', e);
@@ -167,11 +191,16 @@ class BookwyrmSyncEngine {
           );
         } else {
           final state = _remote(remote);
-          final id = await library.insert(bookFromRemote(remote, state));
+          final book = bookFromRemote(remote, state);
+          final id = await library.insert(book);
           claimed.add(id);
-          await _saveLink(
-              BookLink(localId: id, editionId: remote.id, base: state));
+          await _saveLink(BookLink(
+              localId: id,
+              editionId: remote.id,
+              base: state,
+              coverChecked: true));
           result.created++;
+          await _fetchCover(book.copyWith(id: id), remote, result);
         }
       } catch (e) {
         _fail(result, 'remote book ${remote.id}', e);
@@ -240,6 +269,7 @@ class BookwyrmSyncEngine {
     required RemoteBook? remoteBook,
     required SyncState remoteState,
     required SyncResult result,
+    bool coverChecked = false,
   }) async {
     final localState = _local(local);
 
@@ -281,15 +311,39 @@ class BookwyrmSyncEngine {
       result.pushed++;
     }
 
+    var current = local;
     if (merged != localState && merged.shelf != null) {
-      var updated = applyStateToBook(local, merged, includeReview: syncReviews);
-      if (updated.deleted) updated = updated.copyWith(deleted: false);
-      await library.update(updated);
+      current = applyStateToBook(local, merged, includeReview: syncReviews);
+      if (current.deleted) current = current.copyWith(deleted: false);
+      await library.update(current);
       result.pulled++;
     }
 
-    await _saveLink(
-        BookLink(localId: localId, editionId: editionId, base: merged));
+    await _saveLink(BookLink(
+      localId: localId,
+      editionId: editionId,
+      base: merged,
+      coverChecked: coverChecked || remoteBook != null,
+    ));
+
+    if (!current.deleted) await _fetchCover(current, remoteBook, result);
+  }
+
+  /// Best effort: a missing cover never fails the sync.
+  Future<void> _fetchCover(
+      Book book, RemoteBook? remote, SyncResult result) async {
+    final url = remote?.cover;
+    if (!downloadCovers || book.hasCover || url == null || url.isEmpty) {
+      return;
+    }
+    try {
+      final bytes = await api.cover(url);
+      if (bytes == null) return;
+      await library.setCover(book, bytes);
+      result.covers++;
+    } catch (_) {
+      // ignore
+    }
   }
 
   /// The most recent reading: open ones first, then by finish/start day.
