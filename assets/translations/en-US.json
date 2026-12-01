@@ -333,5 +333,5 @@
     "bookwyrm_session_expired": "Your BookWyrm session expired. Sign in again.",
     "bookwyrm_not_supported": "Signing in to BookWyrm is available on Android and iOS.",
     "bookwyrm_what_syncs": "Synced: shelf (status), readings (start/finish dates) and rating. Tags, notes and covers stay on this device.",
-    "bookwyrm_sync_on_start_description": "When the app starts, when you come back to it, and shortly after you change a book. Needs one sync by hand first."
+    "bookwyrm_sync_on_start_description": "When you open the app (if it has not synced in the last 5 minutes) and shortly after you change a book. Needs one sync by hand first."
 }

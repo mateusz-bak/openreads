@@ -136,8 +136,9 @@ class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState>
   /// Wait this long after the last local edit before an automatic sync.
   static const editDelay = Duration(seconds: 15);
 
-  /// Returning to the app syncs only if the last sync is older than this.
-  static const resumeInterval = Duration(minutes: 2);
+  /// Opening or returning to the app syncs only if the last sync is older
+  /// than this.
+  static const openInterval = Duration(minutes: 5);
 
   StreamSubscription<void>? _edits;
   Timer? _editTimer;
@@ -167,12 +168,17 @@ class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed || !_autoSyncReady) return;
-    final last = this.state.lastSync;
-    if (last != null && DateTime.now().difference(last) < resumeInterval) {
+    if (state == AppLifecycleState.resumed) _syncIfStale();
+  }
+
+  /// Automatic sync on opening the app: skipped if it synced recently.
+  Future<void> _syncIfStale() async {
+    if (!_autoSyncReady) return;
+    final last = state.lastSync;
+    if (last != null && DateTime.now().difference(last) < openInterval) {
       return;
     }
-    _autoSync();
+    await _autoSync();
   }
 
   @override
@@ -214,7 +220,7 @@ class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState>
   /// Called once at start-up: syncs only if the user turned that on.
   Future<void> syncOnStartIfEnabled() async {
     await load();
-    await _autoSync();
+    await _syncIfStale();
   }
 
   HttpBookwyrmApi _api(String instance) =>

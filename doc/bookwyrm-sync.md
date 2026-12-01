@@ -14,9 +14,9 @@ in `docs/api.md` there); `https://bookwyrm.tr` does.
 3. Tap **Sync now**. The first sync asks before it shelves your local books on
    BookWyrm.
 4. Optional switches, both off by default:
-   - **Automatic sync**: syncs when the app starts, when you come back to it
-     (if the last sync is older than 2 minutes) and 15 seconds after you add,
-     edit or delete a book. It starts working after the first sync by hand.
+   - **Automatic sync**: syncs when you open or come back to the app, unless
+     it synced in the last 5 minutes, and 15 seconds after you add, edit or
+     delete a book. It starts working after the first sync by hand.
      There is no background sync while the app is closed.
    - **Sync reviews**.
 
