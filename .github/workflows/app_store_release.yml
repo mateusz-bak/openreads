@@ -116,16 +116,16 @@ jobs:
         if: inputs.submit
         run: |
           BUILD="$(grep '^version:' pubspec.yaml | cut -d '+' -f2)"
-          mkdir -p "$RUNNER_TEMP/metadata/en-US"
+          mkdir -p "$RUNNER_TEMP/metadata/en-GB"
           .github/scripts/app_store_notes.sh "fastlane/metadata/android/en-US/changelogs/$BUILD.txt" \
-            > "$RUNNER_TEMP/metadata/en-US/release_notes.txt"
-          cat "$RUNNER_TEMP/metadata/en-US/release_notes.txt"
+            > "$RUNNER_TEMP/metadata/en-GB/release_notes.txt"
+          cat "$RUNNER_TEMP/metadata/en-GB/release_notes.txt"
 
       - name: Upload to App Store Connect and submit for review
         if: inputs.submit
         run: |
           .github/scripts/app_store_api_key.sh "$RUNNER_TEMP/api_key.json"
-          # a new version keeps the other metadata and screenshots of the previous one
+          # a new version keeps the other metadata and screenshots of the previous one in its languages
           fastlane deliver \
             --api_key_path "$RUNNER_TEMP/api_key.json" \
             --app_identifier "$APP_IDENTIFIER" \
