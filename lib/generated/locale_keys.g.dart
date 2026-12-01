@@ -327,8 +327,11 @@ abstract class LocaleKeys {
   static const bookwyrm_last_sync = 'bookwyrm_last_sync';
   static const bookwyrm_never_synced = 'bookwyrm_never_synced';
   static const bookwyrm_sync_reviews = 'bookwyrm_sync_reviews';
-  static const bookwyrm_sync_reviews_description = 'bookwyrm_sync_reviews_description';
+  static const bookwyrm_sync_reviews_description =
+      'bookwyrm_sync_reviews_description';
   static const bookwyrm_sync_on_start = 'bookwyrm_sync_on_start';
+  static const bookwyrm_sync_on_start_description =
+      'bookwyrm_sync_on_start_description';
   static const bookwyrm_first_sync_question = 'bookwyrm_first_sync_question';
   static const bookwyrm_sync_done = 'bookwyrm_sync_done';
   static const bookwyrm_sync_summary = 'bookwyrm_sync_summary';

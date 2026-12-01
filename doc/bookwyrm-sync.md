@@ -13,8 +13,12 @@ in `docs/api.md` there); `https://bookwyrm.tr` does.
    after you allow access you come back to Openreads (`openreads://oauth`).
 3. Tap **Sync now**. The first sync asks before it shelves your local books on
    BookWyrm.
-4. Optional switches: **Sync when the app starts**, **Sync reviews**. Both are
-   off by default.
+4. Optional switches, both off by default:
+   - **Automatic sync**: syncs when the app starts, when you come back to it
+     (if the last sync is older than 2 minutes) and 15 seconds after you add,
+     edit or delete a book. It starts working after the first sync by hand.
+     There is no background sync while the app is closed.
+   - **Sync reviews**.
 
 **Sign out** revokes the tokens on the server and forgets which local book is
 which BookWyrm edition. Books stay on both sides.
@@ -32,14 +36,18 @@ redirect, which is not registered yet.
 | my review (only with **Sync reviews**) | review content, user's default post privacy |
 | book in the trash | book taken off its shelf |
 
-Not synced: tags, notes, favourites, covers, book format, custom reading time.
+Covers: a book without a local cover gets the BookWyrm cover (downloaded
+only from the signed-in instance, checked once per book). Local covers are
+never uploaded.
+
+Not synced: tags, notes, favourites, book format, custom reading time.
 Shelving never posts a status (`post_status: false`), but BookWyrm still
 federates shelf changes to followers as it always does.
 
 ## Privacy
 
-- No network request goes to BookWyrm until the user signs in. "Sync when the
-  app starts" is off by default; with it off, only **Sync now** talks to the
+- No network request goes to BookWyrm until the user signs in. **Automatic
+  sync** is off by default; with it off, only **Sync now** talks to the
   server.
 - Tokens live in secure storage only (Keychain on iOS, Keystore-backed
   storage on Android). They are not in shared preferences, backups, logs or
@@ -117,6 +125,9 @@ engine against an in-memory BookWyrm (`fake_bookwyrm.dart`).
 ## Known gaps in the API
 
 - No way to remove a rating (`DELETE /books/{id}/rating`).
+- The BookWyrm login page ignores `next` and always redirects to `/`, so a
+  user who is not signed in to the website lands on the home page instead of
+  the OAuth consent page and has to tap **Sign in** again.
 - `GET /me` does not return the account's time zone, so dates entered on the
   website cannot be read exactly on a device in another time zone.
 - Book objects have no single `updated` time. Rating changes do not show in

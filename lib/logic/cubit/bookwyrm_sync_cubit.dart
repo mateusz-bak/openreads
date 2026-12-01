@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,9 +6,12 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_api.dart';
+import 'package:openreads/core/helpers/helpers.dart';
+import 'package:openreads/logic/cubit/book_cubit.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_auth.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_link_store.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_models.dart';
@@ -104,11 +108,22 @@ class RepositoryLibrary implements LocalLibrary {
 
   @override
   Future<void> update(Book book) async => repository.updateBook(book);
+
+  @override
+  Future<void> setCover(Book book, Uint8List bytes) async {
+    await File('${appDocumentsDirectory.path}/${book.id}.jpg')
+        .writeAsBytes(bytes);
+    final blurHash = await createBlurHash(bytes);
+    final current = await repository.getBook(book.id!) ?? book;
+    await repository
+        .updateBook(current.copyWith(hasCover: true, blurHash: blurHash));
+  }
 }
 
 /// Optional BookWyrm sync. Off until the user signs in; nothing here touches
 /// the network before that.
-class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState> {
+class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState>
+    with WidgetsBindingObserver {
   static const _instanceKey = 'bookwyrm_instance';
   static const _accountKey = 'bookwyrm_account';
   static const _lastSyncKey = 'bookwyrm_last_sync';
@@ -118,9 +133,55 @@ class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState> {
   final BookwyrmTokenStore tokenStore;
   BookLinkStore? _links;
 
+  /// Wait this long after the last local edit before an automatic sync.
+  static const editDelay = Duration(seconds: 15);
+
+  /// Returning to the app syncs only if the last sync is older than this.
+  static const resumeInterval = Duration(minutes: 2);
+
+  StreamSubscription<void>? _edits;
+  Timer? _editTimer;
+
   BookwyrmSyncCubit({BookwyrmTokenStore? tokenStore})
       : tokenStore = tokenStore ?? SecureBookwyrmTokenStore(),
-        super(const BookwyrmSyncState());
+        super(const BookwyrmSyncState()) {
+    WidgetsBinding.instance.addObserver(this);
+    _edits = BookCubit.localEdits.stream.listen((_) {
+      if (!_autoSyncReady) return;
+      _editTimer?.cancel();
+      _editTimer = Timer(editDelay, _autoSync);
+    });
+  }
+
+  /// Automatic sync runs only after the user did the first sync by hand
+  /// (which asks for confirmation) and turned automatic sync on.
+  bool get _autoSyncReady =>
+      state.signedIn && state.syncOnStart && state.lastSync != null;
+
+  Future<void> _autoSync() async {
+    if (!_autoSyncReady || state.status == BookwyrmSyncStatus.syncing) return;
+    final connectivity = await Connectivity().checkConnectivity();
+    if (connectivity.every((c) => c == ConnectivityResult.none)) return;
+    await sync();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_autoSyncReady) return;
+    final last = this.state.lastSync;
+    if (last != null && DateTime.now().difference(last) < resumeInterval) {
+      return;
+    }
+    _autoSync();
+  }
+
+  @override
+  Future<void> close() {
+    WidgetsBinding.instance.removeObserver(this);
+    _edits?.cancel();
+    _editTimer?.cancel();
+    return super.close();
+  }
 
   /// Sign-in uses a custom-scheme redirect (openreads://oauth), which
   /// flutter_web_auth_2 supports on Android and iOS; on Linux and Windows it
@@ -153,10 +214,7 @@ class BookwyrmSyncCubit extends Cubit<BookwyrmSyncState> {
   /// Called once at start-up: syncs only if the user turned that on.
   Future<void> syncOnStartIfEnabled() async {
     await load();
-    if (!state.signedIn || !state.syncOnStart) return;
-    final connectivity = await Connectivity().checkConnectivity();
-    if (connectivity.every((c) => c == ConnectivityResult.none)) return;
-    await sync();
+    await _autoSync();
   }
 
   HttpBookwyrmApi _api(String instance) =>

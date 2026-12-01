@@ -220,6 +220,7 @@ class _SettingsBookwyrmScreenState extends State<SettingsBookwyrmScreen> {
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(LocaleKeys.bookwyrm_sync_on_start.tr()),
+        subtitle: Text(LocaleKeys.bookwyrm_sync_on_start_description.tr()),
         value: state.syncOnStart,
         onChanged: syncing
             ? null

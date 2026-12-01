@@ -325,12 +325,13 @@
     "bookwyrm_never_synced": "Never",
     "bookwyrm_sync_reviews": "Sync reviews",
     "bookwyrm_sync_reviews_description": "Your review text is posted to BookWyrm with your default post privacy.",
-    "bookwyrm_sync_on_start": "Sync when the app starts",
+    "bookwyrm_sync_on_start": "Automatic sync",
     "bookwyrm_first_sync_question": "The first sync adds your local books to your BookWyrm shelves and your BookWyrm books to this device. BookWyrm shares shelf changes with your followers. Ratings are posted as private (direct). Continue?",
     "bookwyrm_sync_done": "Sync finished",
     "bookwyrm_sync_summary": "Pulled {}, pushed {}, new {}, linked {}, not found {}, failed {}",
     "bookwyrm_sync_failed": "Sync failed",
     "bookwyrm_session_expired": "Your BookWyrm session expired. Sign in again.",
     "bookwyrm_not_supported": "Signing in to BookWyrm is available on Android and iOS.",
-    "bookwyrm_what_syncs": "Synced: shelf (status), readings (start/finish dates) and rating. Tags, notes and covers stay on this device."
+    "bookwyrm_what_syncs": "Synced: shelf (status), readings (start/finish dates) and rating. Tags, notes and covers stay on this device.",
+    "bookwyrm_sync_on_start_description": "When the app starts, when you come back to it, and shortly after you change a book. Needs one sync by hand first."
 }

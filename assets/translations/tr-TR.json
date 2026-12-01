@@ -304,12 +304,13 @@
     "bookwyrm_never_synced": "Hiç",
     "bookwyrm_sync_reviews": "İncelemeleri senkronize et",
     "bookwyrm_sync_reviews_description": "İnceleme metnin, varsayılan gönderi gizliliğinle BookWyrm'de paylaşılır.",
-    "bookwyrm_sync_on_start": "Uygulama açılınca senkronize et",
+    "bookwyrm_sync_on_start": "Otomatik senkronizasyon",
     "bookwyrm_first_sync_question": "İlk senkronizasyon yerel kitaplarını BookWyrm raflarına, BookWyrm kitaplarını da bu cihaza ekler. BookWyrm raf değişikliklerini takipçilerinle paylaşır. Puanlar gizli (direct) olarak gönderilir. Devam edilsin mi?",
     "bookwyrm_sync_done": "Senkronizasyon tamamlandı",
     "bookwyrm_sync_summary": "Alınan {}, gönderilen {}, yeni {}, eşleşen {}, bulunamayan {}, hatalı {}",
     "bookwyrm_sync_failed": "Senkronizasyon başarısız",
     "bookwyrm_session_expired": "BookWyrm oturumunun süresi doldu. Tekrar giriş yap.",
     "bookwyrm_not_supported": "BookWyrm'e giriş Android ve iOS'ta kullanılabilir.",
-    "bookwyrm_what_syncs": "Senkronize edilenler: raf (durum), okumalar (başlangıç/bitiş tarihleri) ve puan. Etiketler, notlar ve kapaklar bu cihazda kalır."
+    "bookwyrm_what_syncs": "Senkronize edilenler: raf (durum), okumalar (başlangıç/bitiş tarihleri) ve puan. Etiketler, notlar ve kapaklar bu cihazda kalır.",
+    "bookwyrm_sync_on_start_description": "Uygulama açılınca, uygulamaya dönünce ve bir kitabı değiştirdikten kısa süre sonra. Önce bir kez elle senkronize etmen gerekir."
 }
