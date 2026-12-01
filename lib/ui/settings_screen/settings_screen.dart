@@ -6,12 +6,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/constants/constants.dart';
+import 'package:openreads/core/constants/developer_strings.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/constants/locale.dart';
+import 'package:openreads/core/helpers/backup/backup.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/theme_bloc/theme_bloc.dart';
 import 'package:openreads/logic/cubit/default_book_status_cubit.dart';
+import 'package:openreads/logic/cubit/developer_mode_cubit.dart';
+import 'package:openreads/main.dart';
+import 'package:openreads/ui/common/data_loss_warning_dialog.dart';
+import 'package:openreads/ui/developer_screen/developer_screen.dart';
 import 'package:openreads/ui/settings_screen/download_missing_covers_screen.dart';
 import 'package:openreads/ui/settings_screen/set_book_lists_order_screen.dart';
 import 'package:openreads/ui/settings_screen/set_default_book_tags_screen.dart';
@@ -23,9 +29,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
   static const licence = 'GNU General Public Licence v2.0';
   static const repoUrl = 'https://github.com/mateusz-bak/openreads';
   static const translationUrl = 'https://hosted.weblate.org/engage/openreads/';
@@ -39,6 +50,9 @@ class SettingsScreen extends StatelessWidget {
   static const githubDiscussionUrl = '$repoUrl/discussions';
   static const githubSponsorUrl = 'https://github.com/sponsors/mateusz-bak';
   static const buyMeCoffeUrl = 'https://www.buymeacoffee.com/mateuszbak';
+  static const developerModeTaps = 7;
+
+  int _versionTaps = 0;
 
   _openGithubIssue(BuildContext context, [bool mounted = true]) async {
     try {
@@ -314,18 +328,60 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  SettingsTile _buildBasicSetting({
-    required String title,
-    String? description,
-    IconData? iconData,
+  SettingsTile _buildVersionSetting({
+    String? version,
     required BuildContext context,
   }) {
     return SettingsTile(
-      title: Text(title, style: const TextStyle(fontSize: 16)),
-      leading: (iconData == null) ? null : Icon(iconData),
-      description: (description != null)
-          ? Text(description, style: const TextStyle())
-          : null,
+      title: Text(
+        LocaleKeys.version.tr(),
+        style: const TextStyle(fontSize: 16),
+      ),
+      leading: const Icon(Icons.rocket_launch),
+      description:
+          (version != null) ? Text(version, style: const TextStyle()) : null,
+      onPressed: (context) => _onVersionPressed(context),
+    );
+  }
+
+  AbstractSettingsSection _buildDeveloperSection(BuildContext context) {
+    return CustomSettingsSection(
+      child: BlocBuilder<DeveloperModeCubit, bool>(
+        builder: (context, developerMode) {
+          if (!developerMode) return const SizedBox();
+
+          return SettingsSection(
+            title: Text(
+              DeveloperStrings.developerMode,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            tiles: <SettingsTile>[
+              _buildDeveloperToolsSetting(context),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  SettingsTile _buildDeveloperToolsSetting(BuildContext context) {
+    return SettingsTile.navigation(
+      title: const Text(
+        DeveloperStrings.developerTools,
+        style: TextStyle(fontSize: 16),
+      ),
+      leading: const Icon(Icons.developer_mode_rounded),
+      description: const Text(DeveloperStrings.developerToolsDescription),
+      onPressed: (context) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const DeveloperScreen()),
+        );
+      },
     );
   }
 
@@ -675,6 +731,45 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _onVersionPressed(BuildContext context) async {
+    snackbarKey.currentState?.removeCurrentSnackBar();
+
+    if (context.read<DeveloperModeCubit>().state) {
+      BackupGeneral.showInfoSnackbar(
+        DeveloperStrings.developerModeAlreadyEnabled,
+      );
+      return;
+    }
+
+    _versionTaps++;
+    final tapsLeft = developerModeTaps - _versionTaps;
+
+    // hint only for the last taps
+    if (tapsLeft > 0 && tapsLeft <= 3) {
+      BackupGeneral.showInfoSnackbar(
+        '${DeveloperStrings.tapsToDeveloperMode}$tapsLeft',
+      );
+      return;
+    }
+    if (tapsLeft > 0) return;
+
+    _versionTaps = 0;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => const DataLossWarningDialog(
+        title: DeveloperStrings.enableDeveloperModeTitle,
+        message: DeveloperStrings.enableDeveloperModeWarning,
+      ),
+    );
+
+    if (confirmed != true) return;
+    if (!context.mounted) return;
+
+    context.read<DeveloperModeCubit>().setDeveloperMode(true);
+    BackupGeneral.showInfoSnackbar(DeveloperStrings.developerModeEnabled);
+  }
+
   Future<String> _getAppVersion() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
@@ -766,10 +861,8 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ),
                         tiles: <SettingsTile>[
-                          _buildBasicSetting(
-                            title: LocaleKeys.version.tr(),
-                            description: version,
-                            iconData: Icons.rocket_launch,
+                          _buildVersionSetting(
+                            version: version,
                             context: context,
                           ),
                           _buildURLSetting(
@@ -800,6 +893,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                      _buildDeveloperSection(context),
                     ],
                   );
                 },
