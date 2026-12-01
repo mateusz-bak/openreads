@@ -287,5 +287,13 @@
     "show_book_format": "Показать формат книги",
     "show_sort_attributes": "Показывать атрибуты сортировки",
     "grid_size": "Размер сетки",
-    "show_title_over_cover": "Показать название над обложкой"
+    "show_title_over_cover": "Показать название над обложкой",
+    "enter_publisher": "Введите издателя",
+    "publisher": "Издательство",
+    "change_books_publisher": "Изменить издательство",
+    "action_not_supported_on_platform_error": "Это действие недоступно на этой платформе",
+    "my_year_in_books": "Мои книги за год",
+    "share": "Поделиться",
+    "only_books_with_covers": "Показывать только книги с обложками",
+    "reading_goal": "Цель чтения"
 }
