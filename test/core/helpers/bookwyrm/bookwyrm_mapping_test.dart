@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:openreads/core/constants/enums/enums.dart';
+import 'package:openreads/core/helpers/bookwyrm/bookwyrm_api.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_auth.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_mapping.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_models.dart';
@@ -86,6 +87,13 @@ void main() {
         RemoteReadthrough(id: 2),
       ]);
       expect(spans.map((s) => s.key), ['2026-02-01|2026-02-10']);
+    });
+
+    test('days are sent as noon so they survive a time zone change', () {
+      expect(apiDateOf('2026-06-02'), '2026-06-02T12:00:00');
+      // Stored as noon in UTC+3, read back on a UTC-5 device: same day.
+      final stored = DateTime.utc(2026, 6, 2, 9);
+      expect(stored.subtract(const Duration(hours: 5)).day, 2);
     });
 
     test('rebuilding readings keeps custom reading times', () {

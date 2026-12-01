@@ -93,6 +93,11 @@ picked.
   no longer pushed, until it is shelved on BookWyrm again.
 - Clearing a rating locally does not clear it on BookWyrm (the API cannot
   remove ratings), so the server's rating comes back.
+- Reading days are sent as noon of that day (`2026-06-02T12:00:00`, read in
+  the BookWyrm account's time zone) and read back in the device's time zone,
+  so the day stays the same unless the two time zones are 12 hours or more
+  apart. Dates entered on the BookWyrm website are midnight, so they can show
+  one day earlier on a device west of the account's time zone.
 - If any book fails, the last-sync time is not moved, so the next run sees the
   same changes again. Changes seen twice are harmless.
 
@@ -112,6 +117,8 @@ engine against an in-memory BookWyrm (`fake_bookwyrm.dart`).
 ## Known gaps in the API
 
 - No way to remove a rating (`DELETE /books/{id}/rating`).
+- `GET /me` does not return the account's time zone, so dates entered on the
+  website cannot be read exactly on a device in another time zone.
 - Book objects have no single `updated` time. Rating changes do not show in
   `shelved_date` or readthrough/review `updated`, so a conflict on the rating
   alone is decided by the other times.

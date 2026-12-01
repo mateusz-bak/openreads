@@ -6,6 +6,12 @@ import 'package:openreads/core/helpers/bookwyrm/bookwyrm_auth.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_models.dart';
 import 'package:openreads/core/helpers/bookwyrm/bookwyrm_token_store.dart';
 
+/// A `YYYY-MM-DD` day as sent to the API: noon of that day in the
+/// BookWyrm user's time zone. BookWyrm stores dates in UTC; noon keeps the
+/// calendar day the same when it is read back on a device whose time zone
+/// differs from the account's by less than 12 hours.
+String apiDateOf(String day) => day.contains('T') ? day : '${day}T12:00:00';
+
 class BookwyrmApiException implements Exception {
   final int status;
   final String error;
@@ -148,9 +154,9 @@ class HttpBookwyrmApi implements BookwyrmApi {
   Map<String, String> _dates(
           String? startDate, String? finishDate, String? stoppedDate) =>
       {
-        if (startDate != null) 'start_date': startDate,
-        if (finishDate != null) 'finish_date': finishDate,
-        if (stoppedDate != null) 'stopped_date': stoppedDate,
+        if (startDate != null) 'start_date': apiDateOf(startDate),
+        if (finishDate != null) 'finish_date': apiDateOf(finishDate),
+        if (stoppedDate != null) 'stopped_date': apiDateOf(stoppedDate),
       };
 
   @override
