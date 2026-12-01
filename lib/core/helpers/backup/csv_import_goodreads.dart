@@ -268,13 +268,12 @@ class CSVImportGoodreads {
     // 0
     // 5
     // 3.75
-    final rating = (double.parse(
-              csv[i][headers.indexOf('My Rating')].toString(),
-            ) *
-            10)
-        .round();
+    final rating = double.tryParse(
+      csv[i][headers.indexOf('My Rating')].toString(),
+    );
 
-    return rating != 0 ? rating : null;
+    // the app supports only half stars
+    return rating != null && rating != 0 ? (rating * 2).round() * 5 : null;
   }
 
   static int? _getPages(int i, List<List<dynamic>> csv, List headers) {
