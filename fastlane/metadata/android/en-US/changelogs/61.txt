@@ -1,0 +1,9 @@
+- Share your year in books as an image
+- Improved reading goal UI
+- Book screen: restored cards UI, parallax cover, longer notes and reviews
+- Book lists: swipe between lists, added subtitles, tappable tags
+- Smarter search and title sorting
+- Better adding books and cover search
+- StoryGraph CSV import, fixed Goodreads decimal ratings
+- 5 new languages and translation updates
+- Open source licenses and small fixes

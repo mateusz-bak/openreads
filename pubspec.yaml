@@ -3,7 +3,7 @@ description: A mobile books tracker written in Flutter. Free, private and open s
 
 publish_to: "none"
 
-version: 2.12.0+60
+version: 2.13.0+61
 
 environment:
   sdk: ">=2.18.2 <3.0.0"
