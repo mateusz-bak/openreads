@@ -96,6 +96,7 @@ flutter:
     - assets/icons/
     - assets/translations/
     - assets/fonts/licenses/
+    - assets/developer/
   fonts:
     - family: Montserrat
       fonts:

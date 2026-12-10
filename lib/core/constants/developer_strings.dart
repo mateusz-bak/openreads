@@ -80,6 +80,10 @@ class DeveloperStrings {
   static const stress = 'Stress';
   static const stressDescription =
       'Random books from the last 10 years, uses the covers setting';
+  static const storeScreenshots = 'Store screenshots';
+  static const storeScreenshotsDescription =
+      'Real books from assets/developer/demo_books.json with Open Library '
+      'covers. Sets this year\'s reading goal to 36 books and 12000 pages';
 
   static const cleanup = 'Cleanup';
   static const removeGeneratedBooks = 'Remove generated books';
@@ -115,5 +119,6 @@ class DeveloperStrings {
   static const added = 'Added';
   static const removed = 'Removed';
   static const booksIn = 'books in';
+  static const withoutCover = 'without a cover:';
   static const failed = 'Failed: ';
 }

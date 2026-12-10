@@ -1,0 +1,667 @@
+{
+  "loremIpsum": [
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+    "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur? Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur?",
+    "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga. Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae. Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat."
+  ],
+  "books": {
+    "finishedThisYear": [
+      {
+        "title": "The Martian",
+        "author": "Andy Weir",
+        "isbn": "9780553418026",
+        "olid": "OL26420821M",
+        "pages": 388,
+        "publicationYear": 2014,
+        "format": "ebook",
+        "rating": 4.5,
+        "tags": [
+          "sci-fi"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "Pride and Prejudice",
+        "author": "Jane Austen",
+        "isbn": "9781648337093",
+        "olid": "OL51113754M",
+        "pages": 435,
+        "publicationYear": 1813,
+        "format": "paperback",
+        "rating": 4.5,
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 7
+      },
+      {
+        "title": "A Philosophy of Software Design",
+        "author": "John K. Ousterhout",
+        "isbn": "9781732102200",
+        "olid": "OL28736729M",
+        "pages": 190,
+        "publicationYear": 2018,
+        "format": "paperback",
+        "rating": 4.5,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 2
+      },
+      {
+        "title": "The Midnight Library",
+        "subtitle": "A Novel",
+        "author": "Matt Haig",
+        "isbn": "9780525559474",
+        "olid": "OL28401522M",
+        "pages": 304,
+        "publicationYear": 2020,
+        "format": "ebook",
+        "rating": 4.0,
+        "tags": [
+          "fiction"
+        ],
+        "descriptionSentences": 9
+      },
+      {
+        "title": "Klara and the Sun",
+        "subtitle": "A novel",
+        "author": "Kazuo Ishiguro",
+        "isbn": "9780593318171",
+        "olid": "OL28283668M",
+        "pages": 304,
+        "publicationYear": 2021,
+        "format": "hardcover",
+        "rating": 4.0,
+        "tags": [
+          "fiction"
+        ],
+        "descriptionSentences": 5
+      },
+      {
+        "title": "The Pragmatic Programmer",
+        "author": "Andrew Hunt, Dave Thomas",
+        "isbn": "9780135957059",
+        "olid": "OL27533114M",
+        "pages": 352,
+        "publicationYear": 2019,
+        "format": "paperback",
+        "rating": 5.0,
+        "tags": [
+          "software"
+        ],
+        "favourite": true,
+        "descriptionSentences": 3,
+        "reviewSentences": 2
+      },
+      {
+        "title": "Piranesi",
+        "author": "Susanna Clarke",
+        "isbn": "9781635577808",
+        "olid": "OL31833301M",
+        "pages": 272,
+        "publicationYear": 2020,
+        "format": "ebook",
+        "rating": 4.5,
+        "tags": [
+          "fantasy"
+        ],
+        "descriptionSentences": 6
+      },
+      {
+        "title": "Atomic Habits",
+        "subtitle": "Tiny Changes, Remarkable Results : An Easy & Proven Way to Build Good Habits & Break Bad Ones",
+        "author": "James Clear",
+        "isbn": "9780735211292",
+        "olid": "OL32336498M",
+        "pages": 320,
+        "publicationYear": 2018,
+        "format": "audiobook",
+        "rating": 4.0,
+        "tags": [
+          "non-fiction"
+        ],
+        "descriptionSentences": 11
+      },
+      {
+        "title": "The Great Gatsby",
+        "author": "F. Scott Fitzgerald",
+        "isbn": "9780593311844",
+        "olid": "OL32282716M",
+        "pages": 192,
+        "publicationYear": 1925,
+        "format": "paperback",
+        "rating": 4.0,
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "Recursion",
+        "author": "Blake Crouch",
+        "isbn": "9781524759780",
+        "olid": "OL27253910M",
+        "pages": 329,
+        "publicationYear": 2019,
+        "format": "ebook",
+        "rating": 4.0,
+        "tags": [
+          "sci-fi"
+        ],
+        "descriptionSentences": 8
+      },
+      {
+        "title": "Designing Data-Intensive Applications",
+        "subtitle": "The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
+        "author": "Martin Kleppmann",
+        "isbn": "9781491903117",
+        "olid": "OL36735720M",
+        "pages": 616,
+        "publicationYear": 2017,
+        "format": "paperback",
+        "rating": 5.0,
+        "tags": [
+          "software"
+        ],
+        "favourite": true,
+        "descriptionSentences": 4,
+        "notesSentences": 2
+      },
+      {
+        "title": "Lessons in Chemistry",
+        "subtitle": "A Novel",
+        "author": "Bonnie Garmus",
+        "isbn": "9780593556672",
+        "olid": "OL34992463M",
+        "pages": 464,
+        "publicationYear": 2022,
+        "format": "audiobook",
+        "rating": 4.5,
+        "tags": [
+          "fiction",
+          "book club"
+        ],
+        "descriptionSentences": 7
+      },
+      {
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "isbn": "9780618968633",
+        "olid": "OL18291983M",
+        "pages": 320,
+        "publicationYear": 1937,
+        "format": "hardcover",
+        "rating": 5.0,
+        "tags": [
+          "fantasy",
+          "classics"
+        ],
+        "favourite": true,
+        "rereadYearsAgo": 3,
+        "descriptionSentences": 2,
+        "reviewSentences": 1
+      },
+      {
+        "title": "Children of Time",
+        "author": "Adrian Tchaikovsky",
+        "isbn": "9781447273288",
+        "olid": "OL28225222M",
+        "pages": 608,
+        "publicationYear": 2015,
+        "format": "ebook",
+        "rating": 4.0,
+        "tags": [
+          "sci-fi"
+        ],
+        "descriptionSentences": 9
+      },
+      {
+        "title": "Accelerate: The Science of Lean Software and DevOps",
+        "subtitle": "Building and Scaling High Performing Technology Organizations",
+        "author": "Nicole Forsgren, Jez Humble, Gene Kim",
+        "isbn": "9781942788331",
+        "olid": "OL26833682M",
+        "pages": 288,
+        "publicationYear": 2018,
+        "format": "ebook",
+        "rating": 4.0,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 5
+      },
+      {
+        "title": "Where the Crawdads Sing",
+        "author": "Delia Owens",
+        "isbn": "9780735219090",
+        "olid": "OL26702293M",
+        "pages": 384,
+        "publicationYear": 2018,
+        "format": "audiobook",
+        "rating": 3.5,
+        "tags": [
+          "fiction",
+          "book club"
+        ],
+        "descriptionSentences": 3
+      },
+      {
+        "title": "Frankenstein",
+        "author": "Mary Shelley",
+        "isbn": "9781398812369",
+        "olid": "OL40319904M",
+        "pages": 208,
+        "publicationYear": 1818,
+        "format": "paperback",
+        "rating": 4.0,
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 6
+      },
+      {
+        "title": "Station Eleven",
+        "author": "Emily St. John Mandel",
+        "isbn": "9780804172448",
+        "olid": "OL25774147M",
+        "pages": 352,
+        "publicationYear": 2014,
+        "format": "ebook",
+        "rating": 4.5,
+        "tags": [
+          "sci-fi"
+        ],
+        "descriptionSentences": 11
+      },
+      {
+        "title": "The Phoenix Project",
+        "subtitle": "A Novel About IT, DevOps, and Helping Your Business Win",
+        "author": "Gene Kim, Kevin Behr, George Spafford",
+        "isbn": "9781942788300",
+        "olid": "OL27725888M",
+        "pages": 432,
+        "publicationYear": 2013,
+        "format": "audiobook",
+        "rating": 4.0,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "A Man Called Ove: A Novel",
+        "author": "Fredrik Backman",
+        "isbn": "9781476738024",
+        "olid": "OL26629998M",
+        "pages": 337,
+        "publicationYear": 2012,
+        "format": "paperback",
+        "rating": 4.5,
+        "tags": [
+          "fiction",
+          "book club"
+        ],
+        "descriptionSentences": 8
+      },
+      {
+        "title": "Circe",
+        "author": "Madeline Miller",
+        "isbn": "9780316556330",
+        "olid": "OL26855753M",
+        "pages": 400,
+        "publicationYear": 2018,
+        "format": "hardcover",
+        "rating": 4.5,
+        "tags": [
+          "fantasy"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "Site Reliability Engineering",
+        "subtitle": "How Google Runs Production Systems",
+        "author": "Betsy Beyer, Jones, Chris (Computer engineer), Jennifer Petoff, Niall Richard Murphy",
+        "isbn": "9781491929124",
+        "olid": "OL27208603M",
+        "pages": 524,
+        "publicationYear": 2016,
+        "format": "paperback",
+        "rating": 4.0,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 7
+      },
+      {
+        "title": "The Thursday Murder Club",
+        "subtitle": "A Novel",
+        "author": "Richard Osman",
+        "isbn": "9781984880963",
+        "olid": "OL28274140M",
+        "pages": 368,
+        "publicationYear": 2020,
+        "format": "audiobook",
+        "rating": 3.5,
+        "tags": [
+          "fiction"
+        ],
+        "descriptionSentences": 2
+      },
+      {
+        "title": "The Design of Everyday Things",
+        "author": "Donald A. Norman",
+        "isbn": "0465050654",
+        "olid": "OL25726927M",
+        "pages": 368,
+        "publicationYear": 2013,
+        "format": "paperback",
+        "rating": 4.5,
+        "tags": [
+          "non-fiction"
+        ],
+        "descriptionSentences": 9
+      },
+      {
+        "title": "Sea of Tranquility",
+        "author": "Emily St. John Mandel",
+        "isbn": "9781529083521",
+        "olid": "OL57357599M",
+        "pages": 272,
+        "publicationYear": 2022,
+        "format": "ebook",
+        "rating": 4.0,
+        "tags": [
+          "sci-fi"
+        ],
+        "descriptionSentences": 5
+      },
+      {
+        "title": "Clean Code",
+        "subtitle": "A Handbook of Agile Software Craftsmanship",
+        "author": "Robert C. Martin",
+        "isbn": "9780132350884",
+        "olid": "OL26222911M",
+        "pages": 431,
+        "publicationYear": 2008,
+        "format": "paperback",
+        "rating": 4.0,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 3
+      },
+      {
+        "title": "Tomorrow, and Tomorrow, and Tomorrow",
+        "subtitle": "A Novel",
+        "author": "Gabrielle Zevin",
+        "isbn": "9780593321201",
+        "olid": "OL35099312M",
+        "pages": 401,
+        "publicationYear": 2022,
+        "format": "hardcover",
+        "rating": 5.0,
+        "tags": [
+          "fiction",
+          "book club"
+        ],
+        "favourite": true,
+        "descriptionSentences": 6,
+        "reviewSentences": 3
+      },
+      {
+        "title": "The Hitchhiker's Guide To The Galaxy",
+        "author": "Douglas Adams",
+        "isbn": "9781417642595",
+        "olid": "OL36625039M",
+        "pages": 224,
+        "publicationYear": 1979,
+        "format": "paperback",
+        "rating": 5.0,
+        "tags": [
+          "sci-fi",
+          "classics"
+        ],
+        "favourite": true,
+        "descriptionSentences": 11,
+        "reviewSentences": 2
+      },
+      {
+        "title": "Building Mobile Apps at Scale",
+        "subtitle": "39 Engineering Challenges",
+        "author": "Gergely Orosz",
+        "isbn": "9781638778868",
+        "olid": "OL32451961M",
+        "pages": 236,
+        "publicationYear": 2021,
+        "format": "ebook",
+        "rating": 4.5,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "Project Hail Mary",
+        "author": "Andy Weir",
+        "isbn": "9780593135204",
+        "olid": "OL30036715M",
+        "pages": 496,
+        "publicationYear": 2021,
+        "format": "hardcover",
+        "rating": 5.0,
+        "tags": [
+          "sci-fi"
+        ],
+        "favourite": true,
+        "descriptionSentences": 8,
+        "reviewSentences": 5
+      }
+    ],
+    "finishedLastYear": [
+      {
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "isbn": "9780441172719",
+        "olid": "OL22597282M",
+        "pages": 535,
+        "publicationYear": 1965,
+        "format": "paperback",
+        "rating": 5.0,
+        "tags": [
+          "sci-fi",
+          "classics"
+        ],
+        "favourite": true,
+        "descriptionSentences": 4,
+        "reviewSentences": 3
+      },
+      {
+        "title": "The Name of the Wind",
+        "subtitle": "The Kingkiller Chronicle: Day One",
+        "author": "Patrick Rothfuss, Marc Simonetti",
+        "isbn": "9780756404079",
+        "olid": "OL7993641M",
+        "pages": 662,
+        "publicationYear": 2007,
+        "format": "paperback",
+        "rating": 4.5,
+        "tags": [
+          "fantasy"
+        ],
+        "descriptionSentences": 7
+      },
+      {
+        "title": "Code",
+        "subtitle": "The Hidden Language of Computer Hardware and Software",
+        "author": "Charles Petzold",
+        "isbn": "9780735611313",
+        "olid": "OL7890773M",
+        "pages": 400,
+        "publicationYear": 1999,
+        "format": "paperback",
+        "rating": 4.5,
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 2
+      },
+      {
+        "title": "Jane Eyre",
+        "author": "Charlotte Brontë",
+        "isbn": "9780141441146",
+        "olid": "OL7359947M",
+        "pages": 578,
+        "publicationYear": 1847,
+        "format": "paperback",
+        "rating": 4.0,
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 9
+      }
+    ],
+    "inProgress": [
+      {
+        "title": "Remarkably Bright Creatures",
+        "subtitle": "A Novel",
+        "author": "Shelby Van Pelt",
+        "isbn": "9780063204157",
+        "olid": "OL34018342M",
+        "pages": 368,
+        "publicationYear": 2022,
+        "format": "ebook",
+        "tags": [
+          "fiction",
+          "book club"
+        ],
+        "descriptionSentences": 5
+      },
+      {
+        "title": "Domain-Driven Design",
+        "subtitle": "Tackling Complexity in the Heart of Software",
+        "author": "Eric Evans",
+        "isbn": "9780321125217",
+        "olid": "OL9548519M",
+        "pages": 560,
+        "publicationYear": 2003,
+        "format": "hardcover",
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 3,
+        "notesSentences": 1
+      },
+      {
+        "title": "The Count of Monte Cristo",
+        "author": "Alexandre Dumas",
+        "isbn": "9780140449266",
+        "olid": "OL3703020M",
+        "pages": 1276,
+        "publicationYear": 1844,
+        "format": "paperback",
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 6
+      }
+    ],
+    "unfinished": [
+      {
+        "title": "Moby-Dick",
+        "subtitle": "Or, the Whale",
+        "author": "Herman Melville",
+        "isbn": "9780142437247",
+        "olid": "OL3704476M",
+        "pages": 654,
+        "publicationYear": 1851,
+        "format": "paperback",
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 11
+      }
+    ],
+    "forLater": [
+      {
+        "title": "Hyperion",
+        "author": "Dan Simmons",
+        "isbn": "9780575076372",
+        "olid": "OL7878868M",
+        "pages": 480,
+        "publicationYear": 1989,
+        "format": "paperback",
+        "tags": [
+          "sci-fi"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "All the Light We Cannot See",
+        "author": "Anthony Doerr",
+        "isbn": "9781476746586",
+        "olid": "OL46538333M",
+        "pages": 531,
+        "publicationYear": 2014,
+        "format": "paperback",
+        "tags": [
+          "fiction"
+        ],
+        "descriptionSentences": 8
+      },
+      {
+        "title": "The Night Circus",
+        "subtitle": "a novel",
+        "author": "Erin Morgenstern",
+        "isbn": "9780385534635",
+        "olid": "OL24983156M",
+        "pages": 516,
+        "publicationYear": 2011,
+        "format": "ebook",
+        "tags": [
+          "fantasy"
+        ],
+        "descriptionSentences": 4
+      },
+      {
+        "title": "Working Effectively with Legacy Code",
+        "author": "Michael C. Feathers",
+        "isbn": "9780131177055",
+        "olid": "OL3315089M",
+        "pages": 456,
+        "publicationYear": 2004,
+        "format": "paperback",
+        "tags": [
+          "software"
+        ],
+        "descriptionSentences": 7
+      },
+      {
+        "title": "Great Expectations",
+        "author": "Charles Dickens",
+        "isbn": "9781853260049",
+        "olid": "OL8978385M",
+        "pages": 432,
+        "publicationYear": 1861,
+        "format": "paperback",
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 2
+      },
+      {
+        "title": "Little Women",
+        "author": "Louisa May Alcott",
+        "isbn": "9780143106654",
+        "olid": "OL28282869M",
+        "pages": 504,
+        "publicationYear": 1868,
+        "format": "paperback",
+        "tags": [
+          "classics"
+        ],
+        "descriptionSentences": 9
+      }
+    ]
+  }
+}
