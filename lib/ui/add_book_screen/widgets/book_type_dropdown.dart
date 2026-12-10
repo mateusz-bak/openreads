@@ -35,8 +35,6 @@ class _BookTypeDropdownState extends State<BookTypeDropdown> {
         return widget.bookTypes[2];
       case BookFormat.audiobook:
         return widget.bookTypes[3];
-      default:
-        return widget.bookTypes[0];
     }
   }
 
