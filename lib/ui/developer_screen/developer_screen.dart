@@ -10,9 +10,11 @@ import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/backup/backup.dart';
 import 'package:openreads/core/helpers/cross_platform/alert_dialog.dart';
 import 'package:openreads/core/helpers/developer/book_generator.dart';
+import 'package:openreads/core/helpers/developer/demo_books.dart';
 import 'package:openreads/core/helpers/developer/developer_books.dart';
 import 'package:openreads/core/helpers/developer/developer_diagnostics.dart';
 import 'package:openreads/core/themes/app_theme.dart';
+import 'package:openreads/logic/bloc/challenge_bloc/challenge_bloc.dart';
 import 'package:openreads/logic/bloc/theme_bloc/theme_bloc.dart';
 import 'package:openreads/logic/cubit/developer_mode_cubit.dart';
 import 'package:openreads/model/book.dart';
@@ -91,6 +93,31 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
     BackupGeneral.showInfoSnackbar(
       '${DeveloperStrings.added} $count ${DeveloperStrings.booksIn} '
       '${_formatDuration(stopwatch.elapsed)}',
+    );
+  }
+
+  Future<void> _addDemoBooks() async {
+    final stopwatch = Stopwatch()..start();
+    var books = List<Book>.empty();
+    final count = await _runWhileBusy(() async {
+      books = await DemoBooks.generate();
+      return DeveloperBooks.addDemoBooks(books);
+    });
+    if (count == null) return;
+    if (!mounted) return;
+
+    context.read<ChallengeBloc>().add(ChangeChallengeEvent(
+          year: _currentYear,
+          books: DemoBooks.challengeBooks,
+          pages: DemoBooks.challengePages,
+        ));
+
+    final withoutCover = books.where((book) => !book.hasCover).length;
+
+    BackupGeneral.showInfoSnackbar(
+      '${DeveloperStrings.added} $count ${DeveloperStrings.booksIn} '
+      '${_formatDuration(stopwatch.elapsed)}, '
+      '${DeveloperStrings.withoutCover} $withoutCover',
     );
   }
 
@@ -594,6 +621,12 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
 
   List<SettingsTile> _buildPresetTiles() {
     return [
+      _buildTile(
+        title: DeveloperStrings.storeScreenshots,
+        description: DeveloperStrings.storeScreenshotsDescription,
+        iconData: Icons.photo_camera_rounded,
+        onPressed: _addDemoBooks,
+      ),
       for (final preset in DeveloperPreset.values)
         _buildTile(
           title: _getPresetLabel(preset),

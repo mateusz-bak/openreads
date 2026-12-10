@@ -7,8 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:openreads/core/constants/constants.dart';
 import 'package:openreads/core/helpers/developer/book_generator.dart';
 import 'package:openreads/core/helpers/developer/cover_generator.dart';
+import 'package:openreads/core/helpers/developer/demo_books.dart';
+import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
+import 'package:openreads/resources/open_library_service.dart';
 
 class DeveloperBooks {
   static Future<int> addBooks(List<Book> books, int coverPercent) async {
@@ -28,6 +31,30 @@ class DeveloperBooks {
       covers.add(cover.bytes);
     }
 
+    return _insertBooks(books, covers);
+  }
+
+  // demo books get real covers from Open Library
+  static Future<int> addDemoBooks(List<Book> books) async {
+    final covers = await Future.wait(books.map(_downloadCover));
+
+    return _insertBooks(books, covers);
+  }
+
+  static Future<Uint8List?> _downloadCover(Book book) async {
+    final cover = await OpenLibraryService().getCover(book.isbn!);
+    if (cover == null) return null;
+
+    book.hasCover = true;
+    book.blurHash = await createBlurHash(cover);
+
+    return cover;
+  }
+
+  static Future<int> _insertBooks(
+    List<Book> books,
+    List<Uint8List?> covers,
+  ) async {
     final bookIDs = await bookCubit.insertBooks(books);
 
     // saved before the slow cover writes, so removal works even if they fail
@@ -71,17 +98,18 @@ class DeveloperBooks {
     return count;
   }
 
-  // a book counts as generated only if it has the tag and its ID was saved
-  // when it was generated, so the user's own books are never removed
+  // generated book had ID saved during generation && has the tag or is a demo book
   static Future<List<Book>> getGeneratedBooks() async {
     final books = await bookCubit.getAllBooksIncludingDeleted();
     final generatedBookIDs = await _getGeneratedBookIDs();
+    final demoIsbns = await DemoBooks.getIsbns();
 
     return books
         .where((book) =>
             generatedBookIDs.contains(book.id) &&
-            book.tags?.split('|||||').contains(BookGenerator.generatedTag) ==
-                true)
+            (book.tags?.split('|||||').contains(BookGenerator.generatedTag) ==
+                    true ||
+                demoIsbns.contains(book.isbn)))
         .toList();
   }
 
