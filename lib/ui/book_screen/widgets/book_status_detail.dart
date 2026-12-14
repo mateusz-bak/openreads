@@ -1,8 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_confetti/flutter_confetti.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:openreads/core/constants/enums/enums.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/rating_type_bloc/rating_type_bloc.dart';
@@ -38,6 +42,45 @@ class BookStatusDetail extends StatefulWidget {
 }
 
 class _BookStatusDetailState extends State<BookStatusDetail> {
+  final _statusBoxKey = GlobalKey();
+
+  // celebrate only a finish from a tap here
+  bool _finishTapped = false;
+
+  void _onChangeStatusPressed() {
+    _finishTapped = widget.book.status == BookStatus.inProgress;
+    widget.changeStatusAction?.call();
+  }
+
+  void _launchConfetti() {
+    final box = _statusBoxKey.currentContext?.findRenderObject();
+    if (!mounted || context.reduceMotion) return;
+    if (box is! RenderBox || !box.hasSize) return;
+
+    final screenSize = MediaQuery.sizeOf(context);
+    final origin = box.localToGlobal(box.size.center(Offset.zero));
+    final colorScheme = Theme.of(context).colorScheme;
+
+    Confetti.launch(
+      context,
+      options: ConfettiOptions(
+        x: origin.dx / screenSize.width,
+        y: origin.dy / screenSize.height,
+        spread: 70,
+        startVelocity: 25,
+        decay: 0.92,
+        gravity: 2.5,
+        ticks: 150,
+        colors: [
+          colorScheme.primary,
+          colorScheme.secondary,
+          colorScheme.tertiary,
+          colorScheme.primaryContainer,
+        ],
+      ),
+    );
+  }
+
   String _generateReadingTime({
     DateTime? startDate,
     DateTime? finishDate,
@@ -57,6 +100,24 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
     return widget.book.readings.any(
       (reading) => reading.startDate != null || reading.finishDate != null,
     );
+  }
+
+  @override
+  void didUpdateWidget(BookStatusDetail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldStatus = oldWidget.book.status;
+    final status = widget.book.status;
+    if (oldStatus == status) return;
+
+    final finished = _finishTapped &&
+        oldStatus == BookStatus.inProgress &&
+        status == BookStatus.read;
+    _finishTapped = false;
+    if (!finished) return;
+
+    HapticFeedback.mediumImpact();
+    // after layout, when the status box has its new full width
+    WidgetsBinding.instance.addPostFrameCallback((_) => _launchConfetti());
   }
 
   @override
@@ -86,6 +147,7 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
   Expanded _buildStatusBox(BuildContext context) {
     return Expanded(
       child: Container(
+        key: _statusBoxKey,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(10),
@@ -100,10 +162,19 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(
-                  widget.statusIcon,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                AnimatedSwitcher(
+                  duration: context.motion(AppMotion.long),
+                  switchInCurve: Curves.easeOutBack,
+                  transitionBuilder: (child, animation) => ScaleTransition(
+                    scale: animation,
+                    child: child,
+                  ),
+                  child: Icon(
+                    widget.statusIcon,
+                    key: ValueKey(widget.statusIcon),
+                    size: 20,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Text(
@@ -125,7 +196,7 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
 
   Widget _buildChangeStatusButton(BuildContext context) {
     return InkWell(
-      onTap: widget.changeStatusAction,
+      onTap: _onChangeStatusPressed,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),

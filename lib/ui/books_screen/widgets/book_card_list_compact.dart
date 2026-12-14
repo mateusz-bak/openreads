@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:openreads/core/themes/app_motion.dart';
+import 'package:openreads/ui/common/motion/press_scale.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/logic/bloc/rating_type_bloc/rating_type_bloc.dart';
@@ -34,24 +35,27 @@ class BookCardListCompact extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(5, 0, 5, addBottomPadding ? 90 : 5),
-      child: Card.filled(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        color: cardColor,
-        child: InkWell(
-          onTap: onPressed,
-          onLongPress: onLongPressed,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildCover(coverFile),
-                SizedBox(width: (coverFile != null) ? 15 : 0),
-                _buildDetails(context),
-              ],
+      child: PressScale(
+        builder: (context, onHighlightChanged) => Card.filled(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          color: cardColor,
+          child: InkWell(
+            onTap: onPressed,
+            onLongPress: onLongPressed,
+            onHighlightChanged: onHighlightChanged,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildCover(coverFile),
+                  SizedBox(width: (coverFile != null) ? 15 : 0),
+                  _buildDetails(context),
+                ],
+              ),
             ),
           ),
         ),
