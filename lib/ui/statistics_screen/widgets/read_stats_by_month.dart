@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/ui/statistics_screen/widgets/widgets.dart';
 import 'package:collection/collection.dart';
@@ -267,8 +268,8 @@ class ReadStatsByMonth extends StatelessWidget {
                   alignment: BarChartAlignment.spaceAround,
                   maxY: calculateMaxY(),
                 ),
-                swapAnimationDuration: const Duration(milliseconds: 150),
-                swapAnimationCurve: Curves.linear,
+                swapAnimationDuration: context.motion(AppMotion.short),
+                swapAnimationCurve: AppMotion.standard,
               ),
             ),
             Container(

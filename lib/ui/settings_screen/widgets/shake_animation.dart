@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 
 class ShakeAnimation extends StatefulWidget {
   const ShakeAnimation({
@@ -26,7 +27,7 @@ class _ShakeAnimationState extends State<ShakeAnimation>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
-    )..repeat();
+    );
 
     _turns = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0, end: _angle), weight: 1),
@@ -34,6 +35,16 @@ class _ShakeAnimationState extends State<ShakeAnimation>
       TweenSequenceItem(tween: Tween(begin: 0, end: -_angle), weight: 1),
       TweenSequenceItem(tween: Tween(begin: -_angle, end: 0), weight: 1),
     ]).chain(CurveTween(curve: Curves.bounceInOut)).animate(_controller);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion) {
+      _controller.reset();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

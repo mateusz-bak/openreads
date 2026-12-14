@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/logic/cubit/books_tab_index_cubit.dart';
 
 class BooksTabChip extends StatefulWidget {
@@ -22,8 +23,8 @@ class _BookTabChipState extends State<BooksTabChip> {
   _scrollToChip(int index, BuildContext context) {
     Scrollable.ensureVisible(
       context,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
+      duration: context.motion(AppMotion.medium),
+      curve: AppMotion.standard,
     );
   }
 

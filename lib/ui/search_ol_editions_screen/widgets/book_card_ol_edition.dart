@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 
@@ -56,8 +57,8 @@ class BookCardOLEdition extends StatelessWidget {
                         borderRadius: BorderRadius.circular(2),
                         child: CachedNetworkImage(
                           imageUrl: coverUrl,
-                          fadeInDuration: const Duration(milliseconds: 100),
-                          fadeOutDuration: const Duration(milliseconds: 100),
+                          fadeInDuration: context.motion(AppMotion.short),
+                          fadeOutDuration: context.motion(AppMotion.short),
                           placeholder: (context, url) => Center(
                             child: Container(
                               padding: const EdgeInsets.all(5),

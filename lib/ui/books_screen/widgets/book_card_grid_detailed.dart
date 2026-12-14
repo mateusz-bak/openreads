@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/logic/cubit/display_cubit.dart';
 import 'package:openreads/model/book.dart';
@@ -84,8 +85,8 @@ class BookCardGridDetailed extends StatelessWidget {
                   }
                   return AnimatedOpacity(
                     opacity: frame == null ? 0 : 1,
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOut,
+                    duration: context.motion(AppMotion.medium),
+                    curve: AppMotion.enter,
                     child: child,
                   );
                 },
