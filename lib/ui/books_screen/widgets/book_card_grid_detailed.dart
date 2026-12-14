@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:openreads/core/themes/app_motion.dart';
+import 'package:openreads/ui/common/motion/press_scale.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/logic/cubit/display_cubit.dart';
 import 'package:openreads/model/book.dart';
@@ -27,26 +28,29 @@ class BookCardGridDetailed extends StatelessWidget {
   Widget build(BuildContext context) {
     final coverFile = book.getCoverFile();
 
-    return Card.filled(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          onTap: onPressed,
-          onLongPress: onLongPressed,
+    return PressScale(
+      builder: (context, onHighlightChanged) => Card.filled(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          child: Column(
-            children: [
-              Expanded(
-                child: coverFile != null
-                    ? _buildCardWithCover(coverFile)
-                    : _buildCardWithoutCover(context),
-              ),
-              _buildBottomTitle(),
-              _buildBottomAuthor(),
-            ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            onTap: onPressed,
+            onLongPress: onLongPressed,
+            onHighlightChanged: onHighlightChanged,
+            borderRadius: BorderRadius.circular(8),
+            child: Column(
+              children: [
+                Expanded(
+                  child: coverFile != null
+                      ? _buildCardWithCover(coverFile)
+                      : _buildCardWithoutCover(context),
+                ),
+                _buildBottomTitle(),
+                _buildBottomAuthor(),
+              ],
+            ),
           ),
         ),
       ),

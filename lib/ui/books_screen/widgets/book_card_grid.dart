@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_motion.dart';
+import 'package:openreads/ui/common/motion/press_scale.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/model/book.dart';
@@ -26,25 +27,28 @@ class BookCardGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final coverFile = book.getCoverFile();
 
-    return Card.filled(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: InkWell(
-        onTap: onPressed,
-        onLongPress: onLongPressed,
-        borderRadius: BorderRadius.circular(8),
-        child: ClipRRect(
+    return PressScale(
+      builder: (context, onHighlightChanged) => Card.filled(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          child: coverFile != null
-              ? _buildCardWithCover(
-                  heroTag: heroTag,
-                  file: coverFile,
-                )
-              : _buildCardWithoutCover(
-                  book: book,
-                  context: context,
-                ),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          onLongPress: onLongPressed,
+          onHighlightChanged: onHighlightChanged,
+          borderRadius: BorderRadius.circular(8),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: coverFile != null
+                ? _buildCardWithCover(
+                    heroTag: heroTag,
+                    file: coverFile,
+                  )
+                : _buildCardWithoutCover(
+                    book: book,
+                    context: context,
+                  ),
+          ),
         ),
       ),
     );
