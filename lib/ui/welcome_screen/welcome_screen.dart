@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/helpers/backup/backup_general.dart';
 import 'package:openreads/core/helpers/backup/backup_import.dart';
 import 'package:openreads/core/helpers/backup/csv_import_bookwyrm.dart';
@@ -273,10 +274,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       dotWidth: 12,
                     ),
                     onDotClicked: (index) {
+                      final duration = context.motion(AppMotion.long);
+                      // animateToPage asserts a non-zero duration
+                      if (duration == Duration.zero) {
+                        _controller.jumpToPage(index);
+                        return;
+                      }
+
                       _controller.animateToPage(
                         index,
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.ease,
+                        duration: duration,
+                        curve: AppMotion.standard,
                       );
                     },
                   ),

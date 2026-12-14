@@ -8,6 +8,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/constants/constants.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/cross_platform/alert_dialog.dart';
@@ -63,8 +64,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final _tagsCtrl = TextEditingController();
   final _myReviewCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
-
-  final _animDuration = const Duration(milliseconds: 250);
 
   bool _isCoverDownloading = false;
 
@@ -513,11 +512,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   child: Divider(),
                 ),
                 BookStatusRow(
-                  animDuration: _animDuration,
+                  animDuration: context.motion(AppMotion.medium),
                   defaultHeight: Constants.formHeight,
                 ),
                 const SizedBox(height: 10),
-                BookRatingBar(animDuration: _animDuration),
+                BookRatingBar(
+                  animDuration: context.motion(AppMotion.medium),
+                ),
                 BlocBuilder<EditBookCubit, Book>(
                   builder: (context, state) {
                     return Column(
