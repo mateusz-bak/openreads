@@ -157,28 +157,34 @@ class _ReadingGoalCardState extends State<ReadingGoalCard> {
         borderRadius: BorderRadius.circular(cornerRadius),
         child: Padding(
           padding: const EdgeInsets.all(15),
-          child: AnimatedSize(
-            duration: context.motion(AppMotion.medium),
-            curve: AppMotion.standard,
-            alignment: Alignment.topCenter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 10),
-                if (_isEditing)
-                  _buildEditor()
-                else if (_hasGoal)
-                  ..._buildProgress()
-                else
-                  _buildNoGoalText(),
-                if (widget.onSharePressed != null && !_isEditing)
-                  _buildShareRow(),
-              ],
-            ),
-          ),
+          // AnimatedSize throws when its duration is zero
+          child: context.reduceMotion
+              ? _buildContent()
+              : AnimatedSize(
+                  duration: AppMotion.medium,
+                  curve: AppMotion.standard,
+                  alignment: Alignment.topCenter,
+                  child: _buildContent(),
+                ),
         ),
       ),
+    );
+  }
+
+  Widget _buildContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 10),
+        if (_isEditing)
+          _buildEditor()
+        else if (_hasGoal)
+          ..._buildProgress()
+        else
+          _buildNoGoalText(),
+        if (widget.onSharePressed != null && !_isEditing) _buildShareRow(),
+      ],
     );
   }
 
