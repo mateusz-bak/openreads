@@ -7,6 +7,7 @@ import 'package:openreads/ui/common/motion/press_scale.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/logic/cubit/display_cubit.dart';
 import 'package:openreads/model/book.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class BookCardGridDetailed extends StatelessWidget {
   const BookCardGridDetailed({
@@ -155,22 +156,29 @@ class BookCardGridDetailed extends StatelessWidget {
       builder: (context, state) {
         if (!state.showTitleOverCover) return const SizedBox.shrink();
 
+        final isSkeleton = Skeletonizer.maybeOf(context)?.enabled ?? false;
+
         return Align(
           alignment: Alignment.bottomLeft,
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withAlpha(15),
-                  Colors.black.withAlpha(100),
-                  Colors.black.withAlpha(150),
-                  Colors.black.withAlpha(220),
-                ],
-                stops: const [0.0, 0.1, 0.4, 1.0],
-              ),
+              color: isSkeleton
+                  ? Theme.of(context).colorScheme.surfaceContainerLow
+                  : null,
+              gradient: isSkeleton
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withAlpha(15),
+                        Colors.black.withAlpha(100),
+                        Colors.black.withAlpha(150),
+                        Colors.black.withAlpha(220),
+                      ],
+                      stops: const [0.0, 0.1, 0.4, 1.0],
+                    ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: Padding(
