@@ -6,6 +6,7 @@ import 'package:openreads/core/constants/enums/book_format.dart';
 import 'package:openreads/core/constants/enums/book_status.dart';
 import 'package:openreads/core/constants/enums/display_type.dart';
 import 'package:openreads/core/constants/enums/sort_type.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/sort_bloc/sort_finished_books_bloc.dart';
@@ -895,35 +896,39 @@ class _BooksScreenState extends State<BooksScreen>
             return const ThisListIsEmpty();
           }
 
-          return BlocBuilder<DisplayCubit, DisplayState>(
-            builder: (context, displayState) {
-              if (_displayIsGrid(displayState)) {
-                return BooksGrid(
-                  books: sorting != null
-                      ? sorting(
-                          state: sortState,
-                          list: snapshot.data!,
-                        )
-                      : snapshot.data!,
-                  listNumber: listNumber,
-                  allBooksCount: snapshot.data!.length,
-                  gridType: displayState.type,
-                  gridSize: displayState.gridSize,
-                  titleOverCover: displayState.showTitleOverCover,
-                );
-              } else {
-                return BooksList(
-                  books: sorting != null
-                      ? sorting(
-                          state: sortState,
-                          list: snapshot.data!,
-                        )
-                      : snapshot.data!,
-                  listNumber: listNumber,
-                  allBooksCount: snapshot.data!.length,
-                );
-              }
-            },
+          // sorts a copy, sorting in place would also reorder the list
+          // that is fading out
+          final books = sorting != null
+              ? sorting(state: sortState, list: List.of(snapshot.data!))
+              : snapshot.data!;
+
+          return AnimatedSwitcher(
+            duration: context.motion(AppMotion.medium),
+            switchInCurve: AppMotion.standard,
+            switchOutCurve: AppMotion.standard,
+            child: KeyedSubtree(
+              key: ValueKey(sortState),
+              child: BlocBuilder<DisplayCubit, DisplayState>(
+                builder: (context, displayState) {
+                  if (_displayIsGrid(displayState)) {
+                    return BooksGrid(
+                      books: books,
+                      listNumber: listNumber,
+                      allBooksCount: snapshot.data!.length,
+                      gridType: displayState.type,
+                      gridSize: displayState.gridSize,
+                      titleOverCover: displayState.showTitleOverCover,
+                    );
+                  } else {
+                    return BooksList(
+                      books: books,
+                      listNumber: listNumber,
+                      allBooksCount: snapshot.data!.length,
+                    );
+                  }
+                },
+              ),
+            ),
           );
         } else if (snapshot.hasError) {
           return Text(snapshot.error.toString());
