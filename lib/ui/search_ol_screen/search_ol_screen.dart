@@ -234,10 +234,12 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       }
     }
 
-    final authors = List<String>.empty(growable: true);
-    for (final authorKey in authorKeys) {
-      final authorResult = await OpenLibraryService().getAuthor(key: authorKey);
+    final authorResults = await Future.wait(
+      authorKeys.map((key) => OpenLibraryService().getAuthor(key: key)),
+    );
 
+    final authors = List<String>.empty(growable: true);
+    for (final authorResult in authorResults) {
       if (authorResult?.name != null) {
         authors.add(authorResult!.name!);
       }
@@ -372,7 +374,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       MaterialPageRoute(
         builder: (context) => SearchOLEditionsScreen(
           status: widget.status,
-          editions: item.editionKey!,
+          editionsCount: item.editionKey!.length,
           title: item.title!,
           subtitle: item.subtitle,
           author: (item.authorName != null && item.authorName!.isNotEmpty)
@@ -380,7 +382,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
               : '',
           pagesMedian: item.medianPages,
           isbn: item.isbn,
-          olid: item.key,
+          olid: item.key!,
           firstPublishYear: item.firstPublishYear,
         ),
       ),

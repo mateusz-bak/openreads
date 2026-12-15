@@ -5,15 +5,17 @@ import 'package:openreads/resources/open_library_service.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
 
-class OLEditionsGrid extends StatelessWidget {
-  OLEditionsGrid({
+class OLEditionsGrid extends StatefulWidget {
+  const OLEditionsGrid({
     super.key,
-    required this.editions,
+    required this.work,
+    required this.editionsCount,
     required this.saveEdition,
     required this.onlyEditionsWithCovers,
   });
 
-  final List<String> editions;
+  final String work;
+  final int editionsCount;
   final bool onlyEditionsWithCovers;
 
   final Function({
@@ -22,8 +24,12 @@ class OLEditionsGrid extends StatelessWidget {
     String? work,
   }) saveEdition;
 
-  final sizeOfPage = 1;
+  @override
+  State<OLEditionsGrid> createState() => _OLEditionsGridState();
+}
 
+class _OLEditionsGridState extends State<OLEditionsGrid> {
+  static const _pageSize = 50;
   static const _gridPadding = 10.0;
   static const _gridSpacing = 10.0;
   static const _cardHeight = 225.0;
@@ -31,53 +37,52 @@ class OLEditionsGrid extends StatelessWidget {
   late final _pagingController = PagingController<int, OLEditionResult>(
     fetchPage: (pageKey) => _fetchPage(pageKey),
     getNextPageKey: (state) =>
-        state.lastPageIsEmpty ? null : state.nextIntPageKey,
+        _isLastPageLoaded(state) ? null : state.nextIntPageKey,
   );
+
+  bool _isLastPageLoaded(PagingState<int, OLEditionResult> state) {
+    final pages = state.pages;
+
+    return pages != null && pages.last.length < _pageSize;
+  }
 
   Future<List<OLEditionResult>> _fetchPage(int pageKey) async {
     try {
-      List<OLEditionResult> newResults = await _fetchResults(
-        offset: (pageKey - 1) * sizeOfPage,
+      return await OpenLibraryService().getEditions(
+        work: widget.work,
+        offset: (pageKey - 1) * _pageSize,
+        limit: _pageSize,
       );
-
-      // If first page is empty the package will abort further requests.
-      // This is a workaround to fetch the next page if the first page is empty
-      // without appending the first page to the list of results.
-      while (newResults.isEmpty && pageKey < editions.length) {
-        pageKey += sizeOfPage;
-        newResults = await _fetchResults(offset: pageKey);
-      }
-
-      return newResults;
     } catch (error) {
       // TODO: Handle error and show message to user
       return [];
     }
   }
 
-  Future<List<OLEditionResult>> _fetchResults({required int offset}) async {
-    final results = <OLEditionResult>[];
+  PagingState<int, OLEditionResult> _getVisibleState(
+    PagingState<int, OLEditionResult> state,
+  ) {
+    // otherwise a loading card shows for a moment after the last edition
+    if (_isLastPageLoaded(state)) state = state.copyWith(hasNextPage: false);
 
-    final keysToFetch = <String>[];
-    for (var i = 0; i < sizeOfPage && (offset + i) < editions.length; i++) {
-      keysToFetch.add(editions[offset + i]);
-    }
+    if (!widget.onlyEditionsWithCovers) return state;
 
-    final fetchedResults = await Future.wait(
-      keysToFetch.map((key) => OpenLibraryService().getEdition(key)),
+    final filtered = state.filterItems(
+      (edition) => edition.covers != null && edition.covers!.isNotEmpty,
     );
 
-    for (final newResult in fetchedResults) {
-      if (onlyEditionsWithCovers) {
-        if (newResult.covers != null && newResult.covers!.isNotEmpty) {
-          results.add(newResult);
-        }
-      } else {
-        results.add(newResult);
-      }
+    // no covers so far, without pages the grid keeps loading the next ones
+    if (state.hasNextPage && (filtered.items?.isEmpty ?? false)) {
+      return filtered.copyWith(pages: null, keys: null);
     }
 
-    return results;
+    return filtered;
+  }
+
+  @override
+  void dispose() {
+    _pagingController.dispose();
+    super.dispose();
   }
 
   @override
@@ -88,7 +93,7 @@ class OLEditionsGrid extends StatelessWidget {
           controller: _pagingController,
           builder: (context, state, fetchNextPage) =>
               PagedGridView<int, OLEditionResult>(
-            state: state,
+            state: _getVisibleState(state),
             fetchNextPage: fetchNextPage,
             padding: const EdgeInsets.all(_gridPadding),
             showNewPageErrorIndicatorAsGridChild: false,
@@ -96,9 +101,7 @@ class OLEditionsGrid extends StatelessWidget {
             builderDelegate: PagedChildBuilderDelegate<OLEditionResult>(
               invisibleItemsThreshold: 12,
               firstPageProgressIndicatorBuilder: (_) =>
-                  _buildFirstRowSkeleton(),
-              // each edition (they load one by one) appears
-              // in the skeleton cell after the last loaded one
+                  _buildFirstPageSkeleton(),
               newPageProgressIndicatorBuilder: (_) => _buildCardSkeleton(),
               itemBuilder: (context, item, index) => BookCardOLEdition(
                 publishers: item.publishers,
@@ -108,7 +111,7 @@ class OLEditionsGrid extends StatelessWidget {
                 cover: item.covers != null && item.covers!.isNotEmpty
                     ? item.covers![0]
                     : null,
-                onPressed: () => saveEdition(
+                onPressed: () => widget.saveEdition(
                   result: item,
                   cover: item.covers != null && item.covers!.isNotEmpty
                       ? item.covers![0]
@@ -132,18 +135,30 @@ class OLEditionsGrid extends StatelessWidget {
     );
   }
 
-  // the first edition loads into the left cell and the
-  // right one stays a skeleton
-  Widget _buildFirstRowSkeleton() {
+  Widget _buildFirstPageSkeleton() {
+    final cardsCount = widget.editionsCount.clamp(1, 6);
+
     return Align(
       alignment: Alignment.topCenter,
       child: Padding(
         padding: const EdgeInsets.all(_gridPadding),
-        child: Row(
+        child: Column(
           children: [
-            Expanded(child: _buildCardSkeleton()),
-            const SizedBox(width: _gridSpacing),
-            Expanded(child: _buildCardSkeleton()),
+            for (var i = 0; i < cardsCount; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(bottom: _gridSpacing),
+                child: Row(
+                  children: [
+                    Expanded(child: _buildCardSkeleton()),
+                    const SizedBox(width: _gridSpacing),
+                    Expanded(
+                      child: i + 1 < cardsCount
+                          ? _buildCardSkeleton()
+                          : const SizedBox(),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

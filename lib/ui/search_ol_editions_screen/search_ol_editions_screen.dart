@@ -16,7 +16,7 @@ import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
 class SearchOLEditionsScreen extends StatefulWidget {
   const SearchOLEditionsScreen({
     super.key,
-    required this.editions,
+    required this.editionsCount,
     required this.title,
     this.subtitle,
     required this.author,
@@ -27,13 +27,13 @@ class SearchOLEditionsScreen extends StatefulWidget {
     required this.status,
   });
 
-  final List<String> editions;
+  final int editionsCount;
   final String title;
   final String? subtitle;
   final String author;
   final int? pagesMedian;
   final List<String>? isbn;
-  final String? olid;
+  final String olid;
   final int? firstPublishYear;
   final BookStatus status;
 
@@ -132,10 +132,9 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
                     ],
                   ),
                 ),
-                // UniqueKey() is used to force the widget to rebuild
                 OLEditionsGrid(
-                  key: UniqueKey(),
-                  editions: widget.editions,
+                  work: widget.olid,
+                  editionsCount: widget.editionsCount,
                   saveEdition: _saveEdition,
                   onlyEditionsWithCovers: _onlyEditionsWithCovers,
                 ),

@@ -39,10 +39,16 @@ class OpenLibraryService {
     return openLibrarySearchResultFromJson(response.body);
   }
 
-  Future<OLEditionResult> getEdition(String edition) async {
-    final uri = Uri.parse('$baseUrl/works/$edition.json');
+  Future<List<OLEditionResult>> getEditions({
+    required String work,
+    required int offset,
+    required int limit,
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl$work/editions.json?limit=$limit&offset=$offset',
+    );
     final response = await get(uri);
-    return openLibraryEditionResultFromJson(response.body);
+    return openLibraryEditionResultsFromJson(response.body);
   }
 
   Future<OLWorkResult> getWork(String work) async {
