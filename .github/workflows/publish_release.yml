@@ -33,6 +33,7 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           sparse-checkout: |
             .github/actions/post_to_matrix
+            assets/get_openreads.md
             assets/project_info.md
             assets/release_announcement.txt
             pubspec.yaml
@@ -49,8 +50,9 @@ jobs:
             exit 1
           fi
           BODY="$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq .body)"
-          # the summary on top becomes What's Changed, the generated list Merged pull requests
-          BODY="${BODY/"## What's Changed"/"### Merged pull requests"}"
+          # the summary on top becomes What's Changed, the generated list Merged pull requests, store links go between
+          LINKS="$(cat assets/get_openreads.md)"
+          BODY="${BODY/"## What's Changed"/"$LINKS"$'\n\n'"### Merged pull requests"}"
           BODY="### What's Changed"$'\n\n'"${BODY/"## New Contributors"/"### New Contributors"}"
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -f target_commitish="$MERGE_SHA" -F draft=false \
             -f body="$BODY"$'\n'"$(cat assets/project_info.md)" > /dev/null
