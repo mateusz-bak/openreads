@@ -18,16 +18,20 @@ jobs:
       - name: Check out Flutter version
         uses: actions/checkout@v7
         with:
-          sparse-checkout: .flutter-version
+          sparse-checkout: |
+            .flutter-version
+            .github/actions/post_to_matrix
           sparse-checkout-cone-mode: false
 
-      - name: Post to the dev room
+      - name: Prepare the message
+        id: message
         run: |
           VERSION="$(tr -d '[:space:]' < .flutter-version)"
-          MESSAGE="Openreads now uses Flutter $VERSION: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
-          curl -sS --fail-with-body -X PUT -H "Authorization: Bearer $MATRIX_ACCESS_TOKEN" \
-            "https://matrix.org/_matrix/client/v3/rooms/$ROOM/send/m.room.message/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            -d "$(jq -n --arg body "$MESSAGE" '{msgtype: "m.text", body: $body}')"
-        env:
-          MATRIX_ACCESS_TOKEN: ${{ secrets.MATRIX_ACCESS_TOKEN }}
-          ROOM: '%21ygcyIzQTLyajkAQjDS%3Amatrix.org'
+          echo "text=Openreads now uses Flutter $VERSION: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Post to the dev room
+        uses: ./.github/actions/post_to_matrix
+        with:
+          room: '%21ygcyIzQTLyajkAQjDS%3Amatrix.org'
+          message: ${{ steps.message.outputs.text }}
+          password: ${{ secrets.MATRIX_PASSWORD }}
