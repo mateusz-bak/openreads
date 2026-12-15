@@ -518,7 +518,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         pagesMedian: item.medianPages,
         firstPublishYear: item.firstPublishYear,
         onAddBookPressed: () => _saveNoEdition(
-          editions: item.editionKey!,
+          editions: item.editionKey ?? [],
           title: item.title ?? '',
           subtitle: item.subtitle,
           author: (item.authorName != null && item.authorName!.isNotEmpty)
