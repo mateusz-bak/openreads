@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:diacritic/diacritic.dart';
@@ -140,8 +141,8 @@ Future<CroppedFile?> cropImage(BuildContext context, Uint8List cover) async {
   );
 }
 
-// covers are rounded inside their heroes, so the flying cover keeps rounded
-// corners and its radius moves between the radii of both screens
+// the cover keeps its own shape during the flight and only near the list
+// its frame changes to the list's crop, so it lands without a jump
 Widget buildCoverHeroFlight(
   BuildContext flightContext,
   Animation<double> animation,
@@ -149,30 +150,68 @@ Widget buildCoverHeroFlight(
   BuildContext fromHeroContext,
   BuildContext toHeroContext,
 ) {
-  final fromChild = (fromHeroContext.widget as Hero).child;
-  final toChild = (toHeroContext.widget as Hero).child;
-
-  // the animation runs from the pushed route's start, also when popping
   final isPush = flightDirection == HeroFlightDirection.push;
-  final begin = _getCoverRadius(isPush ? fromChild : toChild);
-  final end = _getCoverRadius(isPush ? toChild : fromChild);
+  final bigHeroContext = isPush ? toHeroContext : fromHeroContext;
+  final smallHeroContext = isPush ? fromHeroContext : toHeroContext;
+  final bigChild = (bigHeroContext.widget as Hero).child;
+  final smallChild = (smallHeroContext.widget as Hero).child;
+  final bigSize = (bigHeroContext.findRenderObject() as RenderBox?)?.size;
+
+  if (bigSize == null) return bigChild;
+
+  final bigRadius = _getCoverRadius(bigChild);
+  final smallRadius = _getCoverRadius(smallChild);
 
   return AnimatedBuilder(
     animation: animation,
     builder: (context, child) {
-      return ClipRRect(
-        borderRadius: BorderRadiusGeometry.lerp(begin, end, animation.value)!,
-        child: child,
+      final t = animation.value;
+      // the cover is lifted mid-flight, so it looks picked up
+      final lift = math.sin(math.pi * t);
+      final shape = const Interval(0, 0.35).transform(t);
+
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final box = constraints.biggest;
+          final contained = applyBoxFit(BoxFit.contain, bigSize, box);
+          final coverSize = Size.lerp(box, contained.destination, shape)!;
+          final radius = BorderRadiusGeometry.lerp(smallRadius, bigRadius, t)!;
+
+          return Center(
+            child: SizedBox.fromSize(
+              size: coverSize,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha((70 * lift).round()),
+                      blurRadius: 24 * lift,
+                      offset: Offset(0, 10 * lift),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox.fromSize(size: bigSize, child: child),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       );
     },
-    child: toChild is ClipRRect ? toChild.child : toChild,
+    child: bigChild is ClipRRect ? bigChild.child : bigChild,
   );
 }
 
 BorderRadiusGeometry _getCoverRadius(Widget heroChild) {
   if (heroChild is ClipRRect) return heroChild.borderRadius;
 
-  return BorderRadius.zero;
+  return BorderRadius.circular(8);
 }
 
 // lowercase, no accents, punctuation as spaces

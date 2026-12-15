@@ -21,9 +21,22 @@ class CoverBackground extends StatelessWidget {
           height: (MediaQuery.of(context).size.height / 2.5) +
               MediaQuery.of(context).padding.top +
               20,
-          child: BlurHashBackground(
-            blurHash: state.blurHash!,
-            opacity: 0.6,
+          // a soft glow around the cover, fading in while the page opens
+          child: FadeTransition(
+            opacity:
+                ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation,
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => const RadialGradient(
+                radius: 0.75,
+                colors: [Colors.white, Colors.transparent],
+                stops: [0.2, 1],
+              ).createShader(bounds),
+              child: BlurHashBackground(
+                blurHash: state.blurHash!,
+                opacity: 0.8,
+              ),
+            ),
           ),
         );
       },
