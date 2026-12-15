@@ -1,11 +1,8 @@
-import 'dart:io';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/resources/open_library_service.dart';
+import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
 
 class OLEditionsGrid extends StatelessWidget {
@@ -26,6 +23,10 @@ class OLEditionsGrid extends StatelessWidget {
   }) saveEdition;
 
   final sizeOfPage = 1;
+
+  static const _gridPadding = 10.0;
+  static const _gridSpacing = 10.0;
+  static const _cardHeight = 225.0;
 
   late final _pagingController = PagingController<int, OLEditionResult>(
     fetchPage: (pageKey) => _fetchPage(pageKey),
@@ -89,37 +90,16 @@ class OLEditionsGrid extends StatelessWidget {
               PagedGridView<int, OLEditionResult>(
             state: state,
             fetchNextPage: fetchNextPage,
-            padding: const EdgeInsets.all(10.0),
-            showNewPageProgressIndicatorAsGridChild: false,
+            padding: const EdgeInsets.all(_gridPadding),
             showNewPageErrorIndicatorAsGridChild: false,
             showNoMoreItemsIndicatorAsGridChild: false,
             builderDelegate: PagedChildBuilderDelegate<OLEditionResult>(
               invisibleItemsThreshold: 12,
-              firstPageProgressIndicatorBuilder: (_) => Center(
-                child: Platform.isIOS
-                    ? CupertinoActivityIndicator(
-                        radius: 20,
-                        color: Theme.of(context).colorScheme.primary,
-                      )
-                    : LoadingAnimationWidget.staggeredDotsWave(
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 50,
-                      ),
-              ),
-              newPageProgressIndicatorBuilder: (_) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Platform.isIOS
-                      ? CupertinoActivityIndicator(
-                          radius: 20,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
-                      : LoadingAnimationWidget.staggeredDotsWave(
-                          color: Theme.of(context).colorScheme.primary,
-                          size: 50,
-                        ),
-                ),
-              ),
+              firstPageProgressIndicatorBuilder: (_) =>
+                  _buildFirstRowSkeleton(),
+              // each edition (they load one by one) appears
+              // in the skeleton cell after the last loaded one
+              newPageProgressIndicatorBuilder: (_) => _buildCardSkeleton(),
               itemBuilder: (context, item, index) => BookCardOLEdition(
                 publishers: item.publishers,
                 publicationDate: item.publishDate,
@@ -142,11 +122,46 @@ class OLEditionsGrid extends StatelessWidget {
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               childAspectRatio: 5 / 8.0,
               crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              mainAxisExtent: 225,
+              crossAxisSpacing: _gridSpacing,
+              mainAxisSpacing: _gridSpacing,
+              mainAxisExtent: _cardHeight,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  // the first edition loads into the left cell and the
+  // right one stays a skeleton
+  Widget _buildFirstRowSkeleton() {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.all(_gridPadding),
+        child: Row(
+          children: [
+            Expanded(child: _buildCardSkeleton()),
+            const SizedBox(width: _gridSpacing),
+            Expanded(child: _buildCardSkeleton()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // a real card with placeholder data, never shown as text
+  Widget _buildCardSkeleton() {
+    return SizedBox(
+      height: _cardHeight,
+      child: AppSkeletonizer(
+        child: BookCardOLEdition(
+          title: 'Placeholder title',
+          cover: 0,
+          pages: null,
+          publishers: const ['Publisher name'],
+          publicationDate: 'January 1, 2000',
+          onPressed: () {},
         ),
       ),
     );

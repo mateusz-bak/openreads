@@ -1,13 +1,11 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
+import 'package:openreads/ui/common/app_skeletonizer.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class BookCardOLEdition extends StatelessWidget {
   BookCardOLEdition({
@@ -53,30 +51,21 @@ class BookCardOLEdition extends StatelessWidget {
             children: [
               cover != null
                   ? Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: CachedNetworkImage(
-                          imageUrl: coverUrl,
-                          fadeInDuration: context.motion(AppMotion.short),
-                          fadeOutDuration: context.motion(AppMotion.short),
-                          placeholder: (context, url) => Center(
-                            child: Container(
-                              padding: const EdgeInsets.all(5),
-                              child: Platform.isIOS
-                                  ? CupertinoActivityIndicator(
-                                      radius: 20,
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                    )
-                                  : LoadingAnimationWidget.threeArchedCircle(
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                      size: 24,
-                                    ),
+                      child: Skeleton.replace(
+                        replacement: _buildCoverBone(),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: CachedNetworkImage(
+                            imageUrl: coverUrl,
+                            fadeInDuration: context.motion(AppMotion.short),
+                            fadeOutDuration: context.motion(AppMotion.short),
+                            placeholder: (context, url) => AppSkeletonizer(
+                              zone: true,
+                              child: _buildCoverBone(),
                             ),
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error),
                           ),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
                         ),
                       ),
                     )
@@ -169,6 +158,20 @@ class BookCardOLEdition extends StatelessWidget {
                   : const SizedBox.shrink(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // most covers are 2:3
+  Widget _buildCoverBone() {
+    return const Center(
+      child: AspectRatio(
+        aspectRatio: 2 / 3,
+        child: Bone(
+          width: double.infinity,
+          height: double.infinity,
+          uniRadius: 2,
         ),
       ),
     );
