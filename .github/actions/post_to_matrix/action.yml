@@ -19,15 +19,15 @@ runs:
       shell: bash
       run: |
         API="https://matrix.org/_matrix/client/v3"
-        LOGIN="$(curl -sS --fail-with-body -X POST "$API/login" \
-          -d "$(jq -n '{type: "m.login.password", identifier: {type: "m.id.user", user: "openreads-bot"}, password: env.MATRIX_PASSWORD, initial_device_display_name: "GitHub Actions"}')")" \
+        LOGIN="$(curl -sS --fail-with-body "$API/login" \
+          --json "$(jq -n '{type: "m.login.password", identifier: {type: "m.id.user", user: "openreads-bot"}, password: env.MATRIX_PASSWORD, initial_device_display_name: "GitHub Actions"}')")" \
           || { echo "$LOGIN"; exit 1; }
         TOKEN="$(jq -r .access_token <<< "$LOGIN")"
         echo "::add-mask::$TOKEN"
-        trap 'curl -sS -X POST -H "Authorization: Bearer $TOKEN" "$API/logout" > /dev/null' EXIT
+        trap 'curl -sS -H "Authorization: Bearer $TOKEN" --json "{}" "$API/logout" > /dev/null' EXIT
         curl -sS --fail-with-body -X PUT -H "Authorization: Bearer $TOKEN" \
           "$API/rooms/$ROOM/send/m.room.message/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-          -d "$(jq -n '{msgtype: "m.text", body: env.MESSAGE}')"
+          --json "$(jq -n '{msgtype: "m.text", body: env.MESSAGE}')"
       env:
         MATRIX_PASSWORD: ${{ inputs.password }}
         MESSAGE: ${{ inputs.message }}
