@@ -245,36 +245,44 @@ class _ReadingGoalCardState extends State<ReadingGoalCard> {
     final onCardColor = Theme.of(context).colorScheme.onPrimaryContainer;
     final progress = (value / target).clamp(0.0, 1.0);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    // fills from 0 on first show, then slides between values
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: progress),
+      duration: context.motion(AppMotion.long),
+      curve: AppMotion.enter,
+      builder: (context, animatedProgress, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                '$value / $target $unit',
-                style: TextStyle(fontSize: 16, color: onCardColor),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$value / $target $unit',
+                    style: TextStyle(fontSize: 16, color: onCardColor),
+                  ),
+                ),
+                Text(
+                  '${(animatedProgress * 100).floor()}%',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: onCardColor,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '${(progress * 100).floor()}%',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: onCardColor,
-              ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: animatedProgress,
+              minHeight: 10,
+              color: onCardColor,
+              backgroundColor: onCardColor.withAlpha(50),
+              borderRadius: BorderRadius.circular(cornerRadius),
             ),
           ],
-        ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          value: progress,
-          minHeight: 10,
-          color: onCardColor,
-          backgroundColor: onCardColor.withAlpha(50),
-          borderRadius: BorderRadius.circular(cornerRadius),
-        ),
-      ],
+        );
+      },
     );
   }
 
