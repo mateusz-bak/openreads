@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_confetti/flutter_confetti.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
@@ -14,6 +13,7 @@ import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
 import 'package:openreads/model/reading_time.dart';
 import 'package:openreads/ui/book_screen/widgets/widgets.dart';
+import 'package:openreads/ui/common/motion/spark_burst.dart';
 
 class BookStatusDetail extends StatefulWidget {
   const BookStatusDetail({
@@ -52,33 +52,11 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
     widget.changeStatusAction?.call();
   }
 
-  void _launchConfetti() {
-    final box = _statusBoxKey.currentContext?.findRenderObject();
-    if (!mounted || context.reduceMotion) return;
-    if (box is! RenderBox || !box.hasSize) return;
+  void _launchSparks() {
+    final statusBoxContext = _statusBoxKey.currentContext;
+    if (!mounted || statusBoxContext == null) return;
 
-    final screenSize = MediaQuery.sizeOf(context);
-    final origin = box.localToGlobal(box.size.center(Offset.zero));
-    final colorScheme = Theme.of(context).colorScheme;
-
-    Confetti.launch(
-      context,
-      options: ConfettiOptions(
-        x: origin.dx / screenSize.width,
-        y: origin.dy / screenSize.height,
-        spread: 70,
-        startVelocity: 25,
-        decay: 0.92,
-        gravity: 2.5,
-        ticks: 150,
-        colors: [
-          colorScheme.primary,
-          colorScheme.secondary,
-          colorScheme.tertiary,
-          colorScheme.primaryContainer,
-        ],
-      ),
-    );
+    launchSparkBurst(statusBoxContext);
   }
 
   String _generateReadingTime({
@@ -117,7 +95,7 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
 
     HapticFeedback.mediumImpact();
     // after layout, when the status box has its new full width
-    WidgetsBinding.instance.addPostFrameCallback((_) => _launchConfetti());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _launchSparks());
   }
 
   @override
