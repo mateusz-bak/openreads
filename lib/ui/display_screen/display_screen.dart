@@ -80,6 +80,7 @@ class DisplayScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const DisplayPreview(),
               _buildDisplayModeButtons(context, state),
               _buildShowNumberOfBooks(context, state),
               _buildListOptions(context, state),

@@ -7,15 +7,19 @@ class AppSkeletonizer extends StatelessWidget {
     super.key,
     required this.child,
     this.zone = false,
+    this.shimmer = true,
+    this.containersColor,
   });
 
   final Widget child;
   final bool zone;
+  final bool shimmer;
+  final Color? containersColor;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final PaintingEffect effect = context.reduceMotion
+    final PaintingEffect effect = context.reduceMotion || !shimmer
         ? SolidColorEffect(color: colorScheme.surfaceContainerHighest)
         : ShimmerEffect(
             baseColor: colorScheme.surfaceContainerHighest,
@@ -23,7 +27,15 @@ class AppSkeletonizer extends StatelessWidget {
           );
 
     return zone
-        ? Skeletonizer.zone(effect: effect, child: child)
-        : Skeletonizer(effect: effect, child: child);
+        ? Skeletonizer.zone(
+            effect: effect,
+            containersColor: containersColor,
+            child: child,
+          )
+        : Skeletonizer(
+            effect: effect,
+            containersColor: containersColor,
+            child: child,
+          );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:openreads/core/themes/app_motion.dart';
@@ -190,7 +191,9 @@ class BookCardListCompact extends StatelessWidget {
                     int? frame,
                     bool wasSynchronouslyLoaded,
                   ) {
-                    if (wasSynchronouslyLoaded) {
+                    // no fade in a skeleton, the bone needs the full opacity
+                    if (wasSynchronouslyLoaded ||
+                        (Skeletonizer.maybeOf(context)?.enabled ?? false)) {
                       return child;
                     }
                     return AnimatedOpacity(

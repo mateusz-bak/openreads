@@ -18,6 +18,7 @@ import 'package:openreads/logic/bloc/sort_bloc/sort_state.dart';
 import 'package:openreads/logic/bloc/sort_bloc/sort_unfinished_books_bloc.dart';
 import 'package:openreads/logic/cubit/display_cubit.dart';
 import 'package:openreads/main.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:openreads/model/book.dart';
 import 'package:openreads/ui/similiar_books_screen/similiar_books_screen.dart';
 
@@ -411,7 +412,9 @@ class BookCardList extends StatelessWidget {
                     int? frame,
                     bool wasSynchronouslyLoaded,
                   ) {
-                    if (wasSynchronouslyLoaded) {
+                    // no fade in a skeleton, the bone needs the full opacity
+                    if (wasSynchronouslyLoaded ||
+                        (Skeletonizer.maybeOf(context)?.enabled ?? false)) {
                       return child;
                     }
                     return AnimatedOpacity(
