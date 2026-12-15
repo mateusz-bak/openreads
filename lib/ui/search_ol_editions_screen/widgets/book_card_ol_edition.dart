@@ -1,9 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
-import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -30,133 +28,85 @@ class BookCardOLEdition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: cover != null ? EdgeInsets.zero : const EdgeInsets.all(5),
-      child: InkWell(
-        customBorder: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cornerRadius),
-        ),
-        onTap: onPressed,
-        child: Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: cover == null
-                ? Theme.of(context).colorScheme.primaryContainer.withAlpha(80)
-                : null,
-            borderRadius: BorderRadius.circular(cornerRadius),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              cover != null
-                  ? Expanded(
-                      child: Skeleton.replace(
-                        replacement: _buildCoverBone(),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: CachedNetworkImage(
-                            imageUrl: coverUrl,
-                            fadeInDuration: context.motion(AppMotion.short),
-                            fadeOutDuration: context.motion(AppMotion.short),
-                            placeholder: (context, url) => AppSkeletonizer(
-                              zone: true,
-                              child: _buildCoverBone(),
-                            ),
-                            errorWidget: (context, url, error) =>
-                                const Icon(Icons.error),
+    final secondaryColor = Theme.of(context).colorScheme.onSurface.withAlpha(
+          204,
+        );
+
+    return InkWell(
+      customBorder: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(cornerRadius),
+      ),
+      onTap: onPressed,
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: cover != null
+                  ? Skeleton.replace(
+                      replacement: _buildCoverBone(),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: CachedNetworkImage(
+                          imageUrl: coverUrl,
+                          fadeInDuration: context.motion(AppMotion.short),
+                          fadeOutDuration: context.motion(AppMotion.short),
+                          placeholder: (context, url) => AppSkeletonizer(
+                            zone: true,
+                            child: _buildCoverBone(),
                           ),
+                          errorWidget: (context, url, error) =>
+                              const Icon(Icons.error),
                         ),
                       ),
                     )
-                  : Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                title,
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 20,
-                                textAlign: TextAlign.start,
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                pages != null
-                                    ? Text(
-                                        '$pages ${LocaleKeys.pages_lowercase.tr()}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onBackground
-                                              .withOpacity(0.6),
-                                        ),
-                                      )
-                                    : const SizedBox(),
-                                publicationDate != null
-                                    ? Text(publicationDate!)
-                                    : const SizedBox.shrink(),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                  : _buildNoCover(context),
+            ),
+            (publishers != null && publishers!.isNotEmpty)
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      publishers![0],
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 10, color: secondaryColor),
                     ),
-              (publishers != null && publishers!.isNotEmpty)
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              publishers![0],
-                              textAlign: cover != null
-                                  ? TextAlign.center
-                                  : TextAlign.start,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onBackground
-                                    .withOpacity(0.8),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-              publicationDate != null && cover != null
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              publicationDate!,
-                              textAlign: cover != null
-                                  ? TextAlign.center
-                                  : TextAlign.start,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onBackground
-                                    .withOpacity(0.8),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ],
+                  )
+                : const SizedBox.shrink(),
+            publicationDate != null
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      publicationDate!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: secondaryColor),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // same size and place as a cover, so the grid stays even
+  Widget _buildNoCover(BuildContext context) {
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 2 / 3,
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primaryContainer.withAlpha(80),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 6,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12),
           ),
         ),
       ),
