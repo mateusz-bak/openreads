@@ -4,6 +4,11 @@ import 'package:openreads/core/constants/enums/enums.dart';
 OLEditionResult openLibraryEditionResultFromJson(String str) =>
     OLEditionResult.fromJson(json.decode(str));
 
+List<OLEditionResult> openLibraryEditionResultsFromJson(String str) =>
+    List<OLEditionResult>.from(
+      json.decode(str)["entries"].map((x) => OLEditionResult.fromJson(x)),
+    );
+
 class OLEditionResult {
   OLEditionResult({
     this.publishers,
