@@ -85,12 +85,14 @@ class BookScreen extends StatelessWidget {
     return null;
   }
 
-  Future<int?> _getFinishRating(
-    BuildContext context,
-    Book finishedBook,
-    int year,
-  ) async {
+  Future<Book?> _showFinishBookSheet(
+    BuildContext context, {
+    required Book finishedBook,
+    required int year,
+    required ValueChanged<int?> onRatingSaved,
+  }) async {
     final books = [...await bookCubit.finishedBooks.first, finishedBook];
+    final booksForLater = [...await bookCubit.toReadBooks.first]..shuffle();
     if (!context.mounted) return null;
 
     var finishedBooks = 0;
@@ -110,16 +112,18 @@ class BookScreen extends StatelessWidget {
       finishedBooks: finishedBooks,
       finishedPages: finishedPages,
       challenge: _getChallenge(context, year),
+      nextBooks: booksForLater.take(3).toList(),
+      onRatingSaved: onRatingSaved,
     );
 
     if (Platform.isIOS) {
-      return showCupertinoModalBottomSheet<int>(
+      return showCupertinoModalBottomSheet<Book>(
         context: context,
         expand: false,
         builder: (_) => sheet,
       );
     } else {
-      return showModalBottomSheet<int>(
+      return showModalBottomSheet<Book>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -135,6 +139,7 @@ class BookScreen extends StatelessWidget {
   ) async {
     final dateNow = DateTime.now();
     final date = DateTime(dateNow.year, dateNow.month, dateNow.day);
+    Book? nextBook;
 
     // finishing the book
     if (status == BookStatus.inProgress) {
@@ -146,7 +151,13 @@ class BookScreen extends StatelessWidget {
             : [Reading(finishDate: date)],
       );
 
-      final rating = await _getFinishRating(context, book, date.year);
+      int? rating;
+      nextBook = await _showFinishBookSheet(
+        context,
+        finishedBook: book,
+        year: date.year,
+        onRatingSaved: (newRating) => rating = newRating,
+      );
       book = book.copyWith(rating: rating);
     } else if (status == BookStatus.forLater) {
       book = book.copyWith(
@@ -167,7 +178,19 @@ class BookScreen extends StatelessWidget {
     bookCubit.updateBook(book);
 
     if (!context.mounted) return;
-    context.read<CurrentBookCubit>().setBook(book);
+    context.read<CurrentBookCubit>().setBook(nextBook ?? book);
+
+    if (nextBook != null) _openNextBook(context, nextBook);
+  }
+
+  void _openNextBook(BuildContext context, Book book) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BookScreen(heroTag: 'next_${book.id}'),
+      ),
+      (route) => route.isFirst,
+    );
   }
 
   @override

@@ -312,4 +312,5 @@ abstract class LocaleKeys {
   static const reading_goal_change_warning = 'reading_goal_change_warning';
   static const cover_search_error = 'cover_search_error';
   static const try_again = 'try_again';
+  static const what_to_read_next = 'what_to_read_next';
 }

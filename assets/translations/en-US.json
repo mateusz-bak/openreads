@@ -308,5 +308,6 @@
     "books_lowercase": "books",
     "reading_goal_change_warning": "Your current goal will be changed.",
     "cover_search_error": "Could not load covers. Online search may be limited for a few minutes, please try again later.",
-    "try_again": "Try again"
+    "try_again": "Try again",
+    "what_to_read_next": "What to read next?"
 }
