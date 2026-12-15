@@ -172,6 +172,8 @@ class _ReadingGoalCardState extends State<ReadingGoalCard> {
                   ..._buildProgress()
                 else
                   _buildNoGoalText(),
+                if (widget.onSharePressed != null && !_isEditing)
+                  _buildShareRow(),
               ],
             ),
           ),
@@ -194,21 +196,38 @@ class _ReadingGoalCardState extends State<ReadingGoalCard> {
   }
 
   Widget _buildHeader() {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            '${LocaleKeys.reading_goal.tr()} ${widget.year}',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+    return Text(
+      '${LocaleKeys.reading_goal.tr()} ${widget.year}',
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
+      ),
+    );
+  }
+
+  Widget _buildShareRow() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 15),
+      child: InkWell(
+        onTap: widget.onSharePressed,
+        borderRadius: BorderRadius.circular(cornerRadius),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                LocaleKeys.share_year_in_books.tr(),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
+              ),
             ),
-          ),
+            ShareYearButton(onPressed: widget.onSharePressed!),
+          ],
         ),
-        if (widget.onSharePressed != null && !_isEditing)
-          ShareYearButton(onPressed: widget.onSharePressed!),
-      ],
+      ),
     );
   }
 
