@@ -6,6 +6,7 @@ import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/book.dart';
+import 'package:openreads/ui/common/motion/spark_burst.dart';
 
 class BookRatingBar extends StatelessWidget {
   const BookRatingBar({
@@ -57,6 +58,10 @@ class BookRatingBar extends StatelessWidget {
                       ),
                       onRatingUpdate: (rating) {
                         FocusManager.instance.primaryFocus?.unfocus();
+
+                        if (rating == 5 && state.rating != 50) {
+                          launchSparkBurst(context);
+                        }
 
                         context.read<EditBookCubit>().setRating(rating);
                       },
