@@ -94,6 +94,10 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
     if (!finished) return;
 
     HapticFeedback.mediumImpact();
+
+    // 5 stars already had sparks in the finish sheet
+    if (widget.book.rating == 50 && oldWidget.book.rating != 50) return;
+
     // after layout, when the status box has its new full width
     WidgetsBinding.instance.addPostFrameCallback((_) => _launchSparks());
   }

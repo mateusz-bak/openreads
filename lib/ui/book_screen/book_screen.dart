@@ -1,12 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
+import 'package:openreads/logic/bloc/challenge_bloc/challenge_bloc.dart';
 import 'package:openreads/logic/cubit/current_book_cubit.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
 import 'package:openreads/model/reading.dart';
+import 'package:openreads/model/yearly_challenge.dart';
 import 'package:openreads/ui/book_screen/widgets/widgets.dart';
 import 'package:openreads/ui/similiar_books_screen/similiar_books_screen.dart';
 
@@ -65,13 +71,61 @@ class BookScreen extends StatelessWidget {
     }
   }
 
-  Future<int?> _getQuickRating(BuildContext context) async {
-    return await showDialog<int?>(
-      context: context,
-      builder: (BuildContext context) {
-        return const QuickRatingDialog();
-      },
+  YearlyChallenge? _getChallenge(BuildContext context, int year) {
+    final state = context.read<ChallengeBloc>().state;
+    if (state is! SetChallengeState || state.yearlyChallenges == null) {
+      return null;
+    }
+
+    for (final challengeJson in state.yearlyChallenges!.split('|||||')) {
+      final challenge = YearlyChallenge.fromJSON(jsonDecode(challengeJson));
+      if (challenge.year == year) return challenge;
+    }
+
+    return null;
+  }
+
+  Future<int?> _getFinishRating(
+    BuildContext context,
+    Book finishedBook,
+    int year,
+  ) async {
+    final books = [...await bookCubit.finishedBooks.first, finishedBook];
+    if (!context.mounted) return null;
+
+    var finishedBooks = 0;
+    var finishedPages = 0;
+    for (final book in books) {
+      for (final reading in book.readings) {
+        if (reading.finishDate?.year != year) continue;
+
+        finishedBooks += 1;
+        finishedPages += book.pages ?? 0;
+      }
+    }
+
+    final sheet = FinishBookSheet(
+      book: finishedBook,
+      year: year,
+      finishedBooks: finishedBooks,
+      finishedPages: finishedPages,
+      challenge: _getChallenge(context, year),
     );
+
+    if (Platform.isIOS) {
+      return showCupertinoModalBottomSheet<int>(
+        context: context,
+        expand: false,
+        builder: (_) => sheet,
+      );
+    } else {
+      return showModalBottomSheet<int>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => sheet,
+      );
+    }
   }
 
   void _changeStatusAction(
@@ -84,15 +138,16 @@ class BookScreen extends StatelessWidget {
 
     // finishing the book
     if (status == BookStatus.inProgress) {
-      final rating = await _getQuickRating(context);
-
       book = book.copyWith(
         status: BookStatus.read,
-        rating: rating,
         readings: book.readings.isNotEmpty
-            ? (book.readings..[0] = book.readings[0].copyWith(finishDate: date))
+            ? ([...book.readings]..[0] =
+                book.readings[0].copyWith(finishDate: date))
             : [Reading(finishDate: date)],
       );
+
+      final rating = await _getFinishRating(context, book, date.year);
+      book = book.copyWith(rating: rating);
     } else if (status == BookStatus.forLater) {
       book = book.copyWith(
         status: BookStatus.inProgress,
