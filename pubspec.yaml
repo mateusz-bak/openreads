@@ -65,6 +65,7 @@ dependencies:
   xdg_directories: ^1.1.0
   flutter_zxing: ^3.1.1
   flutter_confetti: ^0.9.2
+  skeletonizer: ^3.0.0
 
 dev_dependencies:
   flutter_test:

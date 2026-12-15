@@ -23,6 +23,7 @@ import 'package:openreads/resources/open_library_service.dart';
 import 'package:openreads/ui/add_book_screen/add_book_screen.dart';
 import 'package:openreads/ui/add_book_screen/widgets/widgets.dart';
 import 'package:openreads/ui/barcode_scanner_screen/barcode_scanner_screen.dart';
+import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/common/keyboard_dismissable.dart';
 import 'package:openreads/ui/search_ol_editions_screen/search_ol_editions_screen.dart';
 import 'package:openreads/ui/search_ol_screen/widgets/widgets.dart';
@@ -178,6 +179,10 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
       return newItems.docs;
     } catch (error) {
+      if (mounted && numberOfResults == null) {
+        setState(() => numberOfResults = 0);
+      }
+
       // TODO: Handle error and show message to user
       return [];
     }
@@ -191,6 +196,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       _searchingISBNError = false;
       _searchingISBN = false;
       searchActivated = true;
+      numberOfResults = null;
     });
 
     if (context.read<OpenLibrarySearchBloc>().state is OpenLibrarySearchISBN) {
@@ -450,8 +456,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           state: state,
           fetchNextPage: fetchNextPage,
           builderDelegate: PagedChildBuilderDelegate<OLSearchResultDoc>(
-            firstPageProgressIndicatorBuilder: (_) =>
-                _buildFirstPageProgressIndicator(context),
+            firstPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(),
             newPageProgressIndicatorBuilder: (_) =>
                 _buildNewPageProgressIndicator(context),
             noItemsFoundIndicatorBuilder: (_) => _buildNoItemsFoundIndicator(),
@@ -473,6 +478,30 @@ class _SearchOLScreenState extends State<SearchOLScreen>
               color: Theme.of(context).colorScheme.primary,
               size: 42,
             ),
+    );
+  }
+
+  Widget _buildResultsSkeleton() {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: AppSkeletonizer(
+        child: Column(
+          children: List.generate(
+            5,
+            (_) => BookCardOL(
+              title: 'Placeholder book title',
+              subtitle: null,
+              author: 'Author name',
+              coverKey: 'skeleton',
+              editions: const ['', '', ''],
+              pagesMedian: 300,
+              firstPublishYear: 2000,
+              onAddBookPressed: () {},
+              onChooseEditionPressed: () {},
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -560,7 +589,12 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   }
 
   SingleChildRenderObjectWidget _buildNumberOfResults() {
-    return (numberOfResults != null && numberOfResults! != 0)
+    final loading = searchActivated &&
+        numberOfResults == null &&
+        !_searchingISBN &&
+        !_searchingISBNError;
+
+    return (loading || (numberOfResults != null && numberOfResults! != 0))
         ? Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 20),
             child: Row(
@@ -569,10 +603,17 @@ class _SearchOLScreenState extends State<SearchOLScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '$numberOfResults ${LocaleKeys.results_lowercase.tr()}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
+                    loading
+                        ? const AppSkeletonizer(
+                            child: Text(
+                              '000 results',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          )
+                        : Text(
+                            '$numberOfResults ${LocaleKeys.results_lowercase.tr()}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                   ],
                 ),
               ],

@@ -1,12 +1,11 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
+import 'package:openreads/ui/common/app_skeletonizer.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class BookCardOL extends StatelessWidget {
   BookCardOL({
@@ -37,6 +36,8 @@ class BookCardOL extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isSkeleton = Skeletonizer.maybeOf(context)?.enabled ?? false;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
       child: Container(
@@ -48,37 +49,40 @@ class BookCardOL extends StatelessWidget {
         ),
         child: IntrinsicHeight(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 width: 120,
+                height: 180,
                 child: (coverKey != null)
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: CachedNetworkImage(
-                          imageUrl: coverUrl,
-                          placeholder: (context, url) => Center(
-                            child: Container(
-                              padding: const EdgeInsets.all(5),
-                              child: Platform.isIOS
-                                  ? CupertinoActivityIndicator(
-                                      radius: 20,
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                    )
-                                  : LoadingAnimationWidget.threeArchedCircle(
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                      size: 24,
-                                    ),
+                    ? Skeleton.replace(
+                        replacement: const Bone(
+                          width: double.infinity,
+                          height: double.infinity,
+                          uniRadius: 2,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: CachedNetworkImage(
+                            imageUrl: coverUrl,
+                            fit: BoxFit.cover,
+                            fadeInDuration: context.motion(AppMotion.short),
+                            fadeOutDuration: context.motion(AppMotion.short),
+                            placeholder: (context, url) =>
+                                const AppSkeletonizer(
+                              zone: true,
+                              child: Bone(
+                                width: double.infinity,
+                                height: double.infinity,
+                                uniRadius: 2,
+                              ),
                             ),
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error),
                           ),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
                         ),
                       )
                     : Container(
-                        width: 100,
-                        height: 120,
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(cornerRadius),
@@ -224,68 +228,71 @@ class BookCardOL extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Wrap(
-                            alignment: WrapAlignment.end,
-                            children: [
-                              (editions != null && editions!.isNotEmpty)
-                                  ? ElevatedButton(
-                                      onPressed: onChooseEditionPressed,
-                                      style: TextButton.styleFrom(
-                                        elevation: 0,
-                                        backgroundColor: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                        foregroundColor: Theme.of(context)
-                                            .colorScheme
-                                            .onSecondary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                              cornerRadius),
-                                          side: BorderSide(
-                                            // color: dividerColor,
-                                            width: 1,
+                    Visibility(
+                      visible: !isSkeleton,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              children: [
+                                (editions != null && editions!.isNotEmpty)
+                                    ? ElevatedButton(
+                                        onPressed: onChooseEditionPressed,
+                                        style: TextButton.styleFrom(
+                                          elevation: 0,
+                                          backgroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .secondary,
+                                          foregroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .onSecondary,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                                cornerRadius),
                                           ),
                                         ),
+                                        child: Text(
+                                          LocaleKeys.choose_edition.tr(),
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                      )
+                                    : const SizedBox(),
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    left: (editions != null &&
+                                            editions!.isNotEmpty)
+                                        ? 10
+                                        : 0,
+                                  ),
+                                  child: ElevatedButton(
+                                    onPressed: onAddBookPressed,
+                                    style: ElevatedButton.styleFrom(
+                                      elevation: 0,
+                                      backgroundColor:
+                                          Theme.of(context).colorScheme.primary,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(cornerRadius),
                                       ),
-                                      child: Text(
-                                        LocaleKeys.choose_edition.tr(),
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                    )
-                                  : const SizedBox(),
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  left:
-                                      (editions != null && editions!.isNotEmpty)
-                                          ? 10
-                                          : 0,
-                                ),
-                                child: ElevatedButton(
-                                  onPressed: onAddBookPressed,
-                                  style: ElevatedButton.styleFrom(
-                                    elevation: 0,
-                                    backgroundColor:
-                                        Theme.of(context).colorScheme.primary,
-                                    foregroundColor:
-                                        Theme.of(context).colorScheme.onPrimary,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(cornerRadius),
+                                    ),
+                                    child: Text(
+                                      LocaleKeys.add_book.tr(),
+                                      style: const TextStyle(fontSize: 12),
                                     ),
                                   ),
-                                  child: Text(
-                                    LocaleKeys.add_book.tr(),
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
