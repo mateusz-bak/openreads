@@ -323,24 +323,31 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
                 child: _buildPreview(),
               ),
             ),
-            AnimatedSize(
-              duration: context.motion(AppMotion.short),
-              curve: AppMotion.standard,
-              alignment: Alignment.topCenter,
-              child: _showOptions
-                  ? ConstrainedBox(
-                      // short screens keep part of the preview visible
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
-                      ),
-                      child: SingleChildScrollView(child: _buildOptions()),
-                    )
-                  : const SizedBox(),
-            ),
+            // AnimatedSize throws when its duration is zero
+            context.reduceMotion
+                ? _buildOptionsPanel()
+                : AnimatedSize(
+                    duration: AppMotion.short,
+                    curve: AppMotion.standard,
+                    alignment: Alignment.topCenter,
+                    child: _buildOptionsPanel(),
+                  ),
             _buildBottomButtons(),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildOptionsPanel() {
+    if (!_showOptions) return const SizedBox();
+
+    return ConstrainedBox(
+      // short screens keep part of the preview visible
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+      ),
+      child: SingleChildScrollView(child: _buildOptions()),
     );
   }
 
