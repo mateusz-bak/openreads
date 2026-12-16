@@ -91,29 +91,31 @@ class OpenLibraryService {
     return {
       for (final isbn in isbns)
         if (books[bibkeys[isbn]]?['cover']?['large'] case final String url)
-          isbn: url,
+          // editions without a cover have id -1
+          if (!url.contains('/b/id/-1-')) isbn: url,
     };
   }
 
-  Future<Uint8List?> getCover(String isbn) =>
-      getCoverByUrl('$coversBaseUrl/b/isbn/$isbn-L.jpg');
-
-  Future<Uint8List?> getCoverByUrl(String url) async {
+  Future<Uint8List?> getCover(String isbn) async {
     try {
-      final cover = await _getCoverBytes(url, _coverTimeout).onError(
-        // some covers hang, asking again usually helps
-        (error, _) => _getCoverBytes(url, _timeout),
-        test: (error) => error is TimeoutException,
-      );
-
-      // If the response is less than 500 bytes,
-      // probably the cover is not available
-      if (cover.length < 500) return null;
-
-      return cover;
+      return await getCoverByUrl('$coversBaseUrl/b/isbn/$isbn-L.jpg');
     } catch (e) {
       return null;
     }
+  }
+
+  // null when there is no cover, throws when it could not be downloaded
+  Future<Uint8List?> getCoverByUrl(String url) async {
+    final cover = await _getCoverBytes(url, _coverTimeout).onError(
+      // some covers hang, asking again usually helps
+      (error, _) => _getCoverBytes(url, _timeout),
+      test: (error) => error is TimeoutException,
+    );
+
+    // The cover is probably not available
+    if (cover.length < 500) return null;
+
+    return cover;
   }
 
   // the timeout is for a break in the data, not for the whole download,
@@ -124,6 +126,12 @@ class OpenLibraryService {
     try {
       final response =
           await client.send(Request('GET', Uri.parse(url))).timeout(timeout);
+
+      if (response.statusCode == 404) return Uint8List(0);
+
+      if (response.statusCode != 200) {
+        throw ClientException('Status code ${response.statusCode}');
+      }
 
       return await ByteStream(response.stream.timeout(timeout)).toBytes();
     } finally {
