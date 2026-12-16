@@ -4,6 +4,7 @@ import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
+import 'package:openreads/ui/common/no_cover_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class BookCardOLEdition extends StatelessWidget {
@@ -70,7 +71,7 @@ class BookCardOLEdition extends StatelessWidget {
                         ),
                       ),
                     )
-                  : _buildNoCover(context),
+                  : _buildNoCover(),
             ),
             const SizedBox(height: 4),
             if (publisher != null) _buildDetail(context, publisher),
@@ -95,25 +96,11 @@ class BookCardOLEdition extends StatelessWidget {
   }
 
   // same size and place as a cover, so the grid stays even
-  Widget _buildNoCover(BuildContext context) {
+  Widget _buildNoCover() {
     return Center(
       child: AspectRatio(
         aspectRatio: 2 / 3,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer.withAlpha(80),
-            borderRadius: BorderRadius.circular(2),
-          ),
-          child: Text(
-            edition.title ?? '',
-            textAlign: TextAlign.center,
-            maxLines: 6,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ),
+        child: NoCoverCard(title: edition.title ?? ''),
       ),
     );
   }

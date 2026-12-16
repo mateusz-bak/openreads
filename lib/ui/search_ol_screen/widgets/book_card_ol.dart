@@ -5,6 +5,7 @@ import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
+import 'package:openreads/ui/common/no_cover_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class BookCardOL extends StatelessWidget {
@@ -13,7 +14,7 @@ class BookCardOL extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.author,
-    required this.coverKey,
+    required this.cover,
     required this.onChooseEditionPressed,
     required this.onAddBookPressed,
     required this.editions,
@@ -24,7 +25,7 @@ class BookCardOL extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String author;
-  final String? coverKey;
+  final int? cover;
   final Function() onChooseEditionPressed;
   final Function() onAddBookPressed;
   final List<String>? editions;
@@ -32,7 +33,7 @@ class BookCardOL extends StatelessWidget {
   final int? firstPublishYear;
 
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
-  late final String coverUrl = '${coverBaseUrl}b/olid/$coverKey-M.jpg';
+  late final String coverUrl = '${coverBaseUrl}b/id/$cover-M.jpg';
 
   bool get _hasEditions => editions != null && editions!.isNotEmpty;
 
@@ -67,7 +68,7 @@ class BookCardOL extends StatelessWidget {
               SizedBox(
                 width: 120,
                 height: 180,
-                child: (coverKey != null)
+                child: (cover != null)
                     ? Skeleton.replace(
                         replacement: const Bone(
                           width: double.infinity,
@@ -95,15 +96,7 @@ class BookCardOL extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(cornerRadius),
-                        ),
-                        child: Center(
-                          child: Text(LocaleKeys.no_cover.tr()),
-                        ),
-                      ),
+                    : NoCoverCard(title: title),
               ),
               const SizedBox(width: 20),
               Expanded(
