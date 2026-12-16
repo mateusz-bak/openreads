@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/helpers/helpers.dart';
@@ -92,13 +94,42 @@ class _DownloadMissingCoversScreenState
     final books = allBooks
         .where((book) => !book.hasCover && (book.isbn?.isNotEmpty ?? false))
         .toList();
-    final booksWithCover = <(Book, String)>[];
+    final queue = Queue<(Book, String)>();
+    final downloads = <Future<void>>[];
+    var activeDownloads = 0;
     var allDownloaded = true;
     var failedLookups = 0;
+    var failedInRow = 0;
 
     _addProgress(0, books.length);
 
+    // some covers take up to 30 seconds, the others don't wait for them
+    Future<void> downloadNextCovers() async {
+      activeDownloads++;
+
+      // probably offline when that many fail in a row
+      while (queue.isNotEmpty && failedInRow < _parallelDownloads) {
+        final (book, url) = queue.removeFirst();
+        final isDownloaded = await _downloadCover(book, url);
+
+        if (!mounted) return;
+
+        if (isDownloaded) {
+          failedInRow = 0;
+        } else {
+          failedInRow++;
+          allDownloaded = false;
+        }
+
+        _addProgress(1, books.length);
+      }
+
+      activeDownloads--;
+    }
+
     for (var i = 0; i < books.length; i += _lookupSize) {
+      if (failedInRow >= _parallelDownloads) break;
+
       final batch = books.skip(i).take(_lookupSize).toList();
       final coverUrls =
           await _getCoverUrls(batch) ?? await _getCoverUrls(batch);
@@ -121,39 +152,20 @@ class _DownloadMissingCoversScreenState
         final url = coverUrls[book.isbn];
 
         if (url != null) {
-          booksWithCover.add((book, url));
+          queue.add((book, url));
         } else {
           _addProgress(1, books.length);
         }
       }
-    }
 
-    final queue = booksWithCover.iterator;
-    var failedInRow = 0;
-
-    // some covers take up to 30 seconds, the others don't wait for them
-    Future<void> downloadNextCovers() async {
-      // probably offline when that many fail in a row
-      while (mounted && failedInRow < _parallelDownloads && queue.moveNext()) {
-        final (book, url) = queue.current;
-        final isDownloaded = await _downloadCover(book, url);
-
-        if (!mounted) return;
-
-        if (isDownloaded) {
-          failedInRow = 0;
-        } else {
-          failedInRow++;
-          allDownloaded = false;
-        }
-
-        _addProgress(1, books.length);
+      // covers download while the next books are looked up
+      final freeDownloads = _parallelDownloads - activeDownloads;
+      for (var j = 0; j < freeDownloads; j++) {
+        downloads.add(downloadNextCovers());
       }
     }
 
-    await Future.wait(
-      List.generate(_parallelDownloads, (_) => downloadNextCovers()),
-    );
+    await Future.wait(downloads);
 
     if (mounted && !allDownloaded) {
       errorSnackBar(LocaleKeys.cover_search_error.tr());
