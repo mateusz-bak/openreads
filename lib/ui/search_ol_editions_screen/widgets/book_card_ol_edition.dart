@@ -2,35 +2,43 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
+import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class BookCardOLEdition extends StatelessWidget {
-  BookCardOLEdition({
+  const BookCardOLEdition({
     super.key,
-    required this.title,
-    required this.cover,
+    required this.edition,
     required this.onPressed,
-    required this.pages,
-    this.publicationDate,
-    this.publishers,
   });
 
-  final String title;
-  final int? cover;
-  final int? pages;
+  final OLEditionResult edition;
   final Function() onPressed;
-  final String? publicationDate;
-  final List<String>? publishers;
 
+  static const height = 200.0;
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
-  late final String coverUrl = '${coverBaseUrl}b/id/$cover-M.jpg';
+
+  // shown only as a skeleton
+  static final placeholder = OLEditionResult(
+    title: 'Placeholder title',
+    covers: [1],
+    publishers: ['Publisher name'],
+    publishDate: '2000',
+  );
+
+  // dates come in many formats, like "January 1, 2000" or "2000-01"
+  String? _getYear() {
+    final date = edition.publishDate;
+    if (date == null) return null;
+
+    return RegExp(r'\d{4}').firstMatch(date)?.group(0) ?? date;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final secondaryColor = Theme.of(context).colorScheme.onSurface.withAlpha(
-          204,
-        );
+    final publisher = edition.publishers?.firstOrNull;
+    final year = _getYear();
 
     return InkWell(
       customBorder: RoundedRectangleBorder(
@@ -43,13 +51,14 @@ class BookCardOLEdition extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: cover != null
+              child: edition.cover != null
                   ? Skeleton.replace(
                       replacement: _buildCoverBone(),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(2),
                         child: CachedNetworkImage(
-                          imageUrl: coverUrl,
+                          imageUrl:
+                              '${coverBaseUrl}b/id/${edition.cover}-M.jpg',
                           fadeInDuration: context.motion(AppMotion.short),
                           fadeOutDuration: context.motion(AppMotion.short),
                           placeholder: (context, url) => AppSkeletonizer(
@@ -63,28 +72,24 @@ class BookCardOLEdition extends StatelessWidget {
                     )
                   : _buildNoCover(context),
             ),
-            (publishers != null && publishers!.isNotEmpty)
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      publishers![0],
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 10, color: secondaryColor),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-            publicationDate != null
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      publicationDate!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: secondaryColor),
-                    ),
-                  )
-                : const SizedBox.shrink(),
+            const SizedBox(height: 4),
+            if (publisher != null) _buildDetail(context, publisher),
+            if (year != null) _buildDetail(context, year),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildDetail(BuildContext context, String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 11,
+        color: Theme.of(context).colorScheme.onSurface.withAlpha(204),
       ),
     );
   }
@@ -102,7 +107,7 @@ class BookCardOLEdition extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
           child: Text(
-            title,
+            edition.title ?? '',
             textAlign: TextAlign.center,
             maxLines: 6,
             overflow: TextOverflow.ellipsis,

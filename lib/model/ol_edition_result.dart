@@ -62,6 +62,12 @@ class OLEditionResult {
   final Created? lastModified;
   final BookFormat? physicalFormat;
 
+  // Open Library uses -1 for a missing cover
+  int? get cover => covers?.nonNulls.where((id) => id > 0).firstOrNull;
+
+  String? get languageCode =>
+      languages?.firstOrNull?.key?.replaceAll('/languages/', '');
+
   factory OLEditionResult.fromJson(Map<String, dynamic> json) {
     return OLEditionResult(
       publishers: json["publishers"] == null

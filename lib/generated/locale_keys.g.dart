@@ -313,4 +313,7 @@ abstract class LocaleKeys {
   static const cover_search_error = 'cover_search_error';
   static const try_again = 'try_again';
   static const what_to_read_next = 'what_to_read_next';
+  static const search_editions_hint = 'search_editions_hint';
+  static const other_editions = 'other_editions';
+  static const editions_loading_error = 'editions_loading_error';
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/model/ol_author_result.dart';
@@ -48,7 +48,8 @@ class OpenLibraryService {
       '$baseUrl$work/editions.json?limit=$limit&offset=$offset',
     );
     final response = await get(uri);
-    return openLibraryEditionResultsFromJson(response.body);
+    // up to 1000 editions, parsing them would freeze the skeletons
+    return compute(openLibraryEditionResultsFromJson, response.body);
   }
 
   Future<OLWorkResult> getWork(String work) async {

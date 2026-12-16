@@ -309,5 +309,8 @@
     "reading_goal_change_warning": "Your current goal will be changed.",
     "cover_search_error": "Could not load covers. Online search may be limited for a few minutes, please try again later.",
     "try_again": "Try again",
-    "what_to_read_next": "What to read next?"
+    "what_to_read_next": "What to read next?",
+    "search_editions_hint": "Publisher, year or ISBN",
+    "other_editions": "Other",
+    "editions_loading_error": "Could not load all editions"
 }
