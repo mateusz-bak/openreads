@@ -25,7 +25,7 @@ class DownloadMissingCoversScreen extends StatefulWidget {
 class _DownloadMissingCoversScreenState
     extends State<DownloadMissingCoversScreen> {
   static const _lookupSize = 50;
-  static const _parallelDownloads = 5;
+  static const _parallelDownloads = 10;
 
   bool _isDownloading = false;
   String _progress = '';
@@ -92,6 +92,7 @@ class _DownloadMissingCoversScreenState
     final books = allBooks
         .where((book) => !book.hasCover && (book.isbn?.isNotEmpty ?? false))
         .toList();
+    final booksWithCover = <(Book, String)>[];
     var allDownloaded = true;
     var failedLookups = 0;
 
@@ -116,25 +117,47 @@ class _DownloadMissingCoversScreenState
 
       failedLookups = 0;
 
-      final booksWithCover =
-          batch.where((book) => coverUrls.containsKey(book.isbn)).toList();
+      for (final book in batch) {
+        final url = coverUrls[book.isbn];
 
-      _addProgress(batch.length - booksWithCover.length, books.length);
-
-      for (var j = 0; j < booksWithCover.length; j += _parallelDownloads) {
-        final group = booksWithCover.skip(j).take(_parallelDownloads);
-        final results = await Future.wait(
-          group.map((book) => _downloadCover(book, coverUrls[book.isbn]!)),
-        );
-
-        if (!mounted) return;
-
-        if (results.contains(false)) allDownloaded = false;
-        _addProgress(group.length, books.length);
+        if (url != null) {
+          booksWithCover.add((book, url));
+        } else {
+          _addProgress(1, books.length);
+        }
       }
     }
 
-    if (!allDownloaded) errorSnackBar(LocaleKeys.cover_search_error.tr());
+    final queue = booksWithCover.iterator;
+    var failedInRow = 0;
+
+    // some covers take up to 30 seconds, the others don't wait for them
+    Future<void> downloadNextCovers() async {
+      // probably offline when that many fail in a row
+      while (mounted && failedInRow < _parallelDownloads && queue.moveNext()) {
+        final (book, url) = queue.current;
+        final isDownloaded = await _downloadCover(book, url);
+
+        if (!mounted) return;
+
+        if (isDownloaded) {
+          failedInRow = 0;
+        } else {
+          failedInRow++;
+          allDownloaded = false;
+        }
+
+        _addProgress(1, books.length);
+      }
+    }
+
+    await Future.wait(
+      List.generate(_parallelDownloads, (_) => downloadNextCovers()),
+    );
+
+    if (mounted && !allDownloaded) {
+      errorSnackBar(LocaleKeys.cover_search_error.tr());
+    }
   }
 
   Future<Map<String, String>?> _getCoverUrls(List<Book> books) async {

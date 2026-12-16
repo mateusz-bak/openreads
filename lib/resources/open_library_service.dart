@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ class OpenLibraryService {
   static const baseUrl = 'https://openlibrary.org';
   static const coversBaseUrl = 'https://covers.openlibrary.org';
   static const _timeout = Duration(seconds: 30);
+  static const _coverTimeout = Duration(seconds: 8);
 
   Future<OLSearchResult> getResults({
     required String query,
@@ -98,15 +100,34 @@ class OpenLibraryService {
 
   Future<Uint8List?> getCoverByUrl(String url) async {
     try {
-      final response = await get(Uri.parse(url)).timeout(_timeout);
+      final cover = await _getCoverBytes(url, _coverTimeout).onError(
+        // some covers hang, asking again usually helps
+        (error, _) => _getCoverBytes(url, _timeout),
+        test: (error) => error is TimeoutException,
+      );
 
       // If the response is less than 500 bytes,
       // probably the cover is not available
-      if (response.bodyBytes.length < 500) return null;
+      if (cover.length < 500) return null;
 
-      return response.bodyBytes;
+      return cover;
     } catch (e) {
       return null;
+    }
+  }
+
+  // the timeout is for a break in the data, not for the whole download,
+  // so slow connections are fine
+  Future<Uint8List> _getCoverBytes(String url, Duration timeout) async {
+    final client = Client();
+
+    try {
+      final response =
+          await client.send(Request('GET', Uri.parse(url))).timeout(timeout);
+
+      return await ByteStream(response.stream.timeout(timeout)).toBytes();
+    } finally {
+      client.close();
     }
   }
 
