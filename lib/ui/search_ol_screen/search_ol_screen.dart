@@ -252,9 +252,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
       _saveEdition(
         result: edition,
-        cover: edition.covers != null && edition.covers!.isNotEmpty
-            ? edition.covers![0]
-            : null,
+        cover: edition.cover,
         work: edition.works != null && edition.works!.isNotEmpty
             ? edition.works![0].key
             : null,
@@ -494,7 +492,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
               title: 'Placeholder book title',
               subtitle: null,
               author: 'Author name',
-              coverKey: 'skeleton',
+              cover: 1,
               editions: const ['', '', ''],
               pagesMedian: 300,
               firstPublishYear: 2000,
@@ -515,7 +513,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         author: (item.authorName != null && item.authorName!.isNotEmpty)
             ? item.authorName!.join(', ')
             : '',
-        coverKey: item.coverEditionKey,
+        cover: item.coverI,
         editions: item.editionKey,
         pagesMedian: item.medianPages,
         firstPublishYear: item.firstPublishYear,
