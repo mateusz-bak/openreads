@@ -394,11 +394,8 @@ class BookCubit extends Cubit {
     _booksWithSamePublisherFetcher.sink.add(books);
   }
 
-  Future<bool> downloadCoverByISBN(Book book) async {
-    if (book.isbn == null) return false;
-    if (book.isbn!.isEmpty) return false;
-
-    final cover = await OpenLibraryService().getCover(book.isbn!);
+  Future<bool> downloadCover(Book book, String url) async {
+    final cover = await OpenLibraryService().getCoverByUrl(url);
     if (cover == null) return false;
 
     final file = File('${appDocumentsDirectory.path}/${book.id}.jpg');

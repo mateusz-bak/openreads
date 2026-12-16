@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
@@ -9,6 +11,7 @@ import 'package:openreads/model/ol_work_result.dart';
 class OpenLibraryService {
   static const baseUrl = 'https://openlibrary.org';
   static const coversBaseUrl = 'https://covers.openlibrary.org';
+  static const _timeout = Duration(seconds: 30);
 
   Future<OLSearchResult> getResults({
     required String query,
@@ -58,11 +61,44 @@ class OpenLibraryService {
     return openLibraryWorkResultFromJson(response.body);
   }
 
-  Future<Uint8List?> getCover(String isbn) async {
+  // covers by ISBN are limited to 100 in 5 minutes, covers from these URLs
+  // are not
+  Future<Map<String, String>> getCoverUrls(List<String> isbns) async {
+    // the response has clean ISBNs, without spaces and with an uppercase X
+    final bibkeys = {
+      for (final isbn in isbns)
+        isbn: 'ISBN:${isbn.toUpperCase().replaceAll(RegExp('[^0-9X]'), '')}',
+    };
+
+    final uri = Uri.parse('$baseUrl/api/books').replace(
+      queryParameters: {
+        'bibkeys': bibkeys.values.join(','),
+        'jscmd': 'data',
+        'format': 'json',
+      },
+    );
+
+    final response = await get(uri).timeout(_timeout);
+
+    if (response.statusCode != 200) {
+      throw ClientException('Status code ${response.statusCode}', uri);
+    }
+
+    final Map<String, dynamic> books = json.decode(response.body);
+
+    return {
+      for (final isbn in isbns)
+        if (books[bibkeys[isbn]]?['cover']?['large'] case final String url)
+          isbn: url,
+    };
+  }
+
+  Future<Uint8List?> getCover(String isbn) =>
+      getCoverByUrl('$coversBaseUrl/b/isbn/$isbn-L.jpg');
+
+  Future<Uint8List?> getCoverByUrl(String url) async {
     try {
-      final response = await get(
-        Uri.parse('$coversBaseUrl/b/isbn/$isbn-L.jpg'),
-      );
+      final response = await get(Uri.parse(url)).timeout(_timeout);
 
       // If the response is less than 500 bytes,
       // probably the cover is not available
