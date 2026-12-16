@@ -154,6 +154,25 @@ class BackupGeneral {
     return null;
   }
 
+  static void _openMissingCovers(BuildContext context, List<int> bookIDs) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const HomeScreen(),
+      ),
+      (route) => false,
+    );
+    navigator.push(
+      MaterialPageRoute(
+        builder: (context) => DownloadMissingCoversScreen(
+          bookIDs: bookIDs,
+        ),
+      ),
+    );
+  }
+
   static void showRestoreMissingCoversDialog({
     required BuildContext context,
     required List<int> bookIDs,
@@ -170,34 +189,12 @@ class BackupGeneral {
             actions: [
               Platform.isIOS
                   ? CupertinoDialogAction(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => DownloadMissingCoversScreen(
-                              bookIDs: bookIDs,
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () => _openMissingCovers(context, bookIDs),
                       isDefaultAction: true,
                       child: Text(LocaleKeys.yes.tr()),
                     )
                   : FilledButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => DownloadMissingCoversScreen(
-                              bookIDs: bookIDs,
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () => _openMissingCovers(context, bookIDs),
                       child: Text(LocaleKeys.yes.tr()),
                     ),
               Platform.isIOS

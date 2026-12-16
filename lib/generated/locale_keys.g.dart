@@ -316,4 +316,6 @@ abstract class LocaleKeys {
   static const search_editions_hint = 'search_editions_hint';
   static const other_editions = 'other_editions';
   static const editions_loading_error = 'editions_loading_error';
+  static const no_isbn = 'no_isbn';
+  static const download_failed = 'download_failed';
 }
