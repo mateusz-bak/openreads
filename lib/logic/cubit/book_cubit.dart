@@ -398,12 +398,18 @@ class BookCubit extends Cubit {
     final cover = await OpenLibraryService().getCoverByUrl(url);
     if (cover == null) return false;
 
+    final blurHash = await createBlurHash(cover);
+
+    // the book could be edited or deleted during the download
+    final currentBook = await repository.getBook(book.id!);
+    if (currentBook == null || currentBook.deleted) return false;
+    if (currentBook.hasCover) return true;
+    if (currentBook.isbn != book.isbn) return false;
+
     final file = File('${appDocumentsDirectory.path}/${book.id}.jpg');
     await file.writeAsBytes(cover);
 
-    final blurHash = await createBlurHash(cover);
-
-    await bookCubit.updateBook(book.copyWith(
+    await bookCubit.updateBook(currentBook.copyWith(
       hasCover: true,
       blurHash: blurHash,
     ));

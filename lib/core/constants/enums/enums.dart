@@ -6,3 +6,4 @@ export 'rating_type.dart';
 export 'sort_type.dart';
 export 'display_type.dart';
 export 'developer_preset.dart';
+export 'missing_cover_reason.dart';

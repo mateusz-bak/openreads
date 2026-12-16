@@ -158,7 +158,14 @@ class BookScreen extends StatelessWidget {
         year: date.year,
         onRatingSaved: (newRating) => rating = newRating,
       );
-      book = book.copyWith(rating: rating);
+
+      // the cover could be downloaded when the sheet was open
+      final currentBook = await bookCubit.getBook(book.id!);
+      book = book.copyWith(
+        rating: rating,
+        hasCover: currentBook?.hasCover,
+        blurHash: currentBook?.blurHash,
+      );
     } else if (status == BookStatus.forLater) {
       book = book.copyWith(
         status: BookStatus.inProgress,

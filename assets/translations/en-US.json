@@ -312,5 +312,7 @@
     "what_to_read_next": "What to read next?",
     "search_editions_hint": "Publisher, year or ISBN",
     "other_editions": "Other",
-    "editions_loading_error": "Could not load all editions"
+    "editions_loading_error": "Could not load all editions",
+    "no_isbn": "No ISBN",
+    "download_failed": "Download failed"
 }
