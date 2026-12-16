@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -266,19 +265,31 @@ class _AddBookScreenState extends State<AddBookScreen> {
       _isCoverDownloading = true;
     });
 
-    http.get(Uri.parse(coverUrl)).then((response) async {
+    Uint8List? cover;
+
+    try {
+      cover = await OpenLibraryService().getCoverByUrl(coverUrl);
       if (!mounted) return;
 
+      if (cover == null) _showSnackbar(LocaleKeys.cover_not_found_in_ol.tr());
+    } catch (error) {
       if (!mounted) return;
-      await generateBlurHash(response.bodyBytes, context);
 
+      _showSnackbar(LocaleKeys.download_failed.tr());
+    }
+
+    if (cover != null) {
+      await generateBlurHash(cover, context);
       if (!mounted) return;
-      context.read<EditBookCoverCubit>().setCover(response.bodyBytes);
+
       context.read<EditBookCubit>().setHasCover(true);
+    }
 
-      setState(() {
-        _isCoverDownloading = false;
-      });
+    // without a cover it removes the one left from the previous book
+    context.read<EditBookCoverCubit>().setCover(cover);
+
+    setState(() {
+      _isCoverDownloading = false;
     });
   }
 
