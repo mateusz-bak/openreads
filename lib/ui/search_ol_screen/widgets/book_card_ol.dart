@@ -17,7 +17,7 @@ class BookCardOL extends StatelessWidget {
     required this.cover,
     required this.onChooseEditionPressed,
     required this.onAddBookPressed,
-    required this.editions,
+    required this.editionCount,
     required this.pagesMedian,
     required this.firstPublishYear,
   });
@@ -28,19 +28,18 @@ class BookCardOL extends StatelessWidget {
   final int? cover;
   final Function() onChooseEditionPressed;
   final Function() onAddBookPressed;
-  final List<String>? editions;
+  final int? editionCount;
   final int? pagesMedian;
   final int? firstPublishYear;
 
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
   late final String coverUrl = '${coverBaseUrl}b/id/$cover-M.jpg';
 
-  bool get _hasEditions => editions != null && editions!.isNotEmpty;
+  bool get _hasEditions => editionCount != null && editionCount! > 0;
 
   String _buildStats() {
     return [
-      if (_hasEditions)
-        '${editions!.length} ${LocaleKeys.editions_lowercase.tr()}',
+      if (_hasEditions) '$editionCount ${LocaleKeys.editions_lowercase.tr()}',
       if (pagesMedian != null)
         '$pagesMedian ${LocaleKeys.pages_lowercase.tr()}',
       if (firstPublishYear != null) '$firstPublishYear',

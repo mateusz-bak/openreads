@@ -129,6 +129,28 @@ class OLEditionResult {
           : null,
     );
   }
+
+  factory OLEditionResult.fromSearchJson(Map<String, dynamic> json) {
+    final isbns = List<String>.from(json["isbn"] ?? []);
+
+    return OLEditionResult(
+      key: json["key"],
+      title: json["title"],
+      subtitle: json["subtitle"],
+      covers: json["cover_i"] == null ? null : [json["cover_i"]],
+      languages: json["language"] == null
+          ? null
+          : List<Type>.from(
+              json["language"].map((x) => Type(key: '/languages/$x')),
+            ),
+      publishers: json["publisher"] == null
+          ? null
+          : List<String>.from(json["publisher"].map((x) => x)),
+      publishDate: (json["publish_date"] as List?)?.firstOrNull,
+      isbn13: isbns.where((isbn) => isbn.length == 13).toList(),
+      isbn10: isbns.where((isbn) => isbn.length == 10).toList(),
+    );
+  }
 }
 
 class Type {
