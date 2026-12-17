@@ -70,6 +70,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     int? cover,
     List<String>? isbn,
     String? olid,
+    String? heroTag,
   }) {
     final defaultBookFormat = context.read<DefaultBooksFormatCubit>().state;
     final defaultTags = context.read<DefaultBookTagsCubit>().state;
@@ -99,6 +100,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           fromOpenLibrary: true,
           coverOpenLibraryID: cover,
           work: olid,
+          heroTag: heroTag,
         ),
       ),
     );
@@ -111,6 +113,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     String? authors,
     int? firstPublishYear,
     int? pagesMedian,
+    String? heroTag,
   }) {
     if (!mounted) return;
 
@@ -151,6 +154,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           fromOpenLibraryEdition: true,
           work: work,
           coverOpenLibraryID: cover,
+          heroTag: heroTag,
         ),
       ),
     );
@@ -403,6 +407,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         olid: item.key,
         firstPublishYear: item.firstPublishYear,
         cover: item.coverI,
+        heroTag: item.key,
       );
       return;
     }
@@ -417,6 +422,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       authors: authors,
       firstPublishYear: item.firstPublishYear,
       pagesMedian: item.medianPages,
+      heroTag: item.key,
     );
   }
 

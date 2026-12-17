@@ -18,7 +18,6 @@ import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
-import 'package:openreads/ui/common/blur_hash_background.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/ui/add_book_screen/widgets/edit_cover_options.dart';
 import 'package:openreads/ui/add_book_screen/widgets/widgets.dart';
@@ -26,7 +25,12 @@ import 'package:openreads/ui/search_covers_screen/search_covers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CoverViewEdit extends StatefulWidget {
-  const CoverViewEdit({super.key});
+  const CoverViewEdit({
+    super.key,
+    this.fadeInBackground = true,
+  });
+
+  final bool fadeInBackground;
 
   static showInfoSnackbar(String message) {
     final snackBar = SnackBar(content: Text(message));
@@ -380,15 +384,9 @@ class _CoverViewEditState extends State<CoverViewEdit> {
     return SizedBox(
       width: boxConstraints.maxWidth,
       height: boxConstraints.maxWidth / 1.2,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: context.motion(AppMotion.extraLong),
-        curve: Curves.easeInOut,
-        builder: (context, opacity, child) => Opacity(
-          opacity: opacity,
-          child: child,
-        ),
-        child: BlurHashBackground(blurHash: blurHashString),
+      child: CoverBackground(
+        blurHash: blurHashString,
+        fadeIn: widget.fadeInBackground,
       ),
     );
   }

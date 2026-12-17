@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -36,6 +38,7 @@ class AddBookScreen extends StatefulWidget {
     this.duplicatingBook = false,
     this.coverOpenLibraryID,
     this.work,
+    this.heroTag,
   });
 
   final bool fromOpenLibrary;
@@ -44,6 +47,7 @@ class AddBookScreen extends StatefulWidget {
   final bool duplicatingBook;
   final int? coverOpenLibraryID;
   final String? work;
+  final String? heroTag;
 
   @override
   State<AddBookScreen> createState() => _AddBookScreenState();
@@ -68,6 +72,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
   late final String coverUrl =
       '${coverBaseUrl}b/id/${widget.coverOpenLibraryID}-L.jpg';
+  late final String coverPreviewUrl =
+      '${coverBaseUrl}b/id/${widget.coverOpenLibraryID}-M.jpg';
 
   List<String> bookTypes = [
     LocaleKeys.book_format_paperback.tr(),
@@ -259,10 +265,27 @@ class _AddBookScreenState extends State<AddBookScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
+  // the background is ready before the full size cover downloads
+  void _setBlurHashFromPreview() async {
+    try {
+      final file = await DefaultCacheManager().getSingleFile(coverPreviewUrl);
+      final blurHash = await createBlurHash(await file.readAsBytes());
+
+      if (!mounted || !_isCoverDownloading || blurHash == null) return;
+
+      context.read<EditBookCubit>().setBlurHash(blurHash);
+      setState(() {});
+    } catch (error) {
+      // the full size cover makes the background then
+    }
+  }
+
   void _downloadCover() async {
     setState(() {
       _isCoverDownloading = true;
     });
+
+    if (widget.heroTag != null) _setBlurHashFromPreview();
 
     Uint8List? cover;
 
@@ -278,10 +301,18 @@ class _AddBookScreenState extends State<AddBookScreen> {
     }
 
     if (cover != null) {
-      await generateBlurHash(cover, context);
+      if (context.read<EditBookCubit>().state.blurHash == null) {
+        await generateBlurHash(cover, context);
+        if (!mounted) return;
+      }
+
+      // decoded before the swap, so the cover is drawn in its first frame
+      await precacheImage(MemoryImage(cover), context);
       if (!mounted) return;
 
       context.read<EditBookCubit>().setHasCover(true);
+    } else {
+      context.read<EditBookCubit>().setBlurHash(null);
     }
 
     // without a cover it removes the one left from the previous book
@@ -307,12 +338,93 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   Widget _buildCover() {
+    final hasPreview = widget.heroTag != null;
+
     return AnimatedSwitcher(
-      duration: context.motion(AppMotion.medium),
+      duration: context.motion(hasPreview ? AppMotion.short : AppMotion.medium),
       switchInCurve: AppMotion.standard,
-      switchOutCurve: AppMotion.standard,
-      child:
-          _isCoverDownloading ? const CoverSkeleton() : const CoverViewEdit(),
+      // the preview stays under the full size cover until it is shown
+      switchOutCurve: hasPreview ? const Threshold(0) : AppMotion.standard,
+      child: _isCoverDownloading
+          ? hasPreview
+              ? _buildCoverPreview()
+              : const CoverSkeleton()
+          : CoverViewEdit(fadeInBackground: !hasPreview),
+    );
+  }
+
+  // the smaller cover from search is cached, so the cover can fly in
+  // while the full size one downloads
+  Widget _buildCoverPreview() {
+    final blurHash = context.read<EditBookCubit>().state.blurHash;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: AspectRatio(
+        aspectRatio: 1.2,
+        child: Stack(
+          children: [
+            if (blurHash != null)
+              Positioned.fill(child: CoverBackground(blurHash: blurHash)),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: LayoutBuilder(builder: (context, constraints) {
+                return Center(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _buildCoverPreviewImage(constraints),
+                      Positioned(
+                        right: 5,
+                        bottom: 5,
+                        child: _buildCoverDownloadIndicator(),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoverDownloadIndicator() {
+    return Container(
+      width: 32,
+      height: 32,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        shape: BoxShape.circle,
+      ),
+      child: const CircularProgressIndicator(strokeWidth: 2),
+    );
+  }
+
+  Widget _buildCoverPreviewImage(BoxConstraints constraints) {
+    return Hero(
+      tag: widget.heroTag!,
+      transitionOnUserGestures: true,
+      flightShuttleBuilder: buildCoverHeroFlight,
+      curve: AppMotion.enter,
+      reverseCurve: Curves.easeOutCubic.flipped,
+      createRectTween: (begin, end) {
+        return RectTween(begin: begin, end: end);
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(cornerRadius),
+        child: CachedNetworkImage(
+          imageUrl: coverPreviewUrl,
+          height: constraints.maxHeight,
+          fit: BoxFit.contain,
+          placeholder: (context, url) => SizedBox(
+            width: constraints.maxHeight * 2 / 3,
+            height: constraints.maxHeight,
+          ),
+        ),
+      ),
     );
   }
 
