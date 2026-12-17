@@ -16,6 +16,8 @@ import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
+import 'package:openreads/core/constants/edition_languages.dart';
+import 'package:openreads/model/ol_edition_result.dart';
 
 Future generateBlurHash(Uint8List bytes, BuildContext context) async {
   final blurHashStringTmp = await createBlurHash(bytes);
@@ -254,4 +256,51 @@ String getTitleSortKey(String title, bool ignoreArticles) {
   }
 
   return key;
+}
+
+// editions without a language or with a rare one
+const otherEditionLanguage = '';
+
+String getEditionLanguage(OLEditionResult edition) {
+  final code = edition.languageCode;
+
+  return editionLanguages.containsKey(code) ? code! : otherEditionLanguage;
+}
+
+bool isAppEditionLanguage(String language, Locale appLocale) =>
+    editionLanguages[language]?.locale.languageCode == appLocale.languageCode;
+
+String getEditionLanguageName(String language) =>
+    editionLanguages[language]?.fullName ?? LocaleKeys.other_editions.tr();
+
+// app language first, then the most common ones
+List<String> sortEditionLanguages(
+  Iterable<OLEditionResult> editions,
+  Locale appLocale,
+) {
+  final counts = <String, int>{};
+  for (final edition in editions) {
+    final language = getEditionLanguage(edition);
+    counts[language] = (counts[language] ?? 0) + 1;
+  }
+
+  final languages = counts.keys.toList()
+    ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
+
+  return [
+    ...languages.where((language) => isAppEditionLanguage(language, appLocale)),
+    ...languages.where(
+      (language) =>
+          !isAppEditionLanguage(language, appLocale) &&
+          language != otherEditionLanguage,
+    ),
+    if (languages.contains(otherEditionLanguage)) otherEditionLanguage,
+  ];
+}
+
+List<OLEditionResult> sortEditionsByCover(List<OLEditionResult> editions) {
+  return [
+    ...editions.where((edition) => edition.cover != null),
+    ...editions.where((edition) => edition.cover == null),
+  ];
 }

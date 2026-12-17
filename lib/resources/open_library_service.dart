@@ -34,7 +34,7 @@ class OpenLibraryService {
     const modeParam = '&mode=everything';
     // no isbn and edition_key, they list every edition and make results 5x bigger
     const fieldsParam =
-        '&fields=key,title,subtitle,author_key,author_name,number_of_pages_median,first_publish_year,cover_i,edition_count,series_name,series_position,already_read_count,editions,editions.key,editions.title,editions.subtitle,editions.cover_i,editions.language,editions.publisher,editions.publish_date,editions.isbn';
+        '&fields=key,title,subtitle,author_key,author_name,number_of_pages_median,first_publish_year,cover_i,edition_count,series_name,series_position,editions,editions.key,editions.title,editions.subtitle,editions.cover_i,editions.language,editions.publisher,editions.publish_date,editions.isbn';
     final offsetParam = '&offset=$offset';
     final limitParam = '&limit=$limit';
     // editions in this language are preferred

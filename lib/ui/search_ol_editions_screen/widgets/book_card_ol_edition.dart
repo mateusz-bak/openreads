@@ -12,10 +12,12 @@ class BookCardOLEdition extends StatelessWidget {
     super.key,
     required this.edition,
     required this.onPressed,
+    this.selected = false,
   });
 
   final OLEditionResult edition;
   final Function() onPressed;
+  final bool selected;
 
   static const height = 200.0;
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
@@ -33,42 +35,46 @@ class BookCardOLEdition extends StatelessWidget {
     final publisher = edition.publishers?.firstOrNull;
     final year = edition.year;
 
-    return InkWell(
-      customBorder: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(cornerRadius),
-      ),
-      onTap: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: edition.cover != null
-                  ? Skeleton.replace(
-                      replacement: _buildCoverBone(),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: CachedNetworkImage(
-                          imageUrl:
-                              '${coverBaseUrl}b/id/${edition.cover}-M.jpg',
-                          fadeInDuration: context.motion(AppMotion.short),
-                          fadeOutDuration: context.motion(AppMotion.short),
-                          placeholder: (context, url) => AppSkeletonizer(
-                            zone: true,
-                            child: _buildCoverBone(),
+    // keeps the ripple visible on coloured cards
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cornerRadius),
+        ),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: edition.cover != null
+                    ? Skeleton.replace(
+                        replacement: _buildCoverBone(),
+                        child: _buildSelectionOutline(
+                          context,
+                          CachedNetworkImage(
+                            imageUrl:
+                                '${coverBaseUrl}b/id/${edition.cover}-M.jpg',
+                            fadeInDuration: context.motion(AppMotion.short),
+                            fadeOutDuration: context.motion(AppMotion.short),
+                            placeholder: (context, url) => AppSkeletonizer(
+                              zone: true,
+                              child: _buildCoverBone(),
+                            ),
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error),
                           ),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
                         ),
-                      ),
-                    )
-                  : _buildNoCover(),
-            ),
-            const SizedBox(height: 4),
-            if (publisher != null) _buildDetail(context, publisher),
-            if (year != null) _buildDetail(context, year),
-          ],
+                      )
+                    : _buildNoCover(context),
+              ),
+              const SizedBox(height: 4),
+              _buildDetail(context, publisher ?? ''),
+              _buildDetail(context, year ?? ''),
+            ],
+          ),
         ),
       ),
     );
@@ -88,11 +94,34 @@ class BookCardOLEdition extends StatelessWidget {
   }
 
   // same size and place as a cover, so the grid stays even
-  Widget _buildNoCover() {
+  Widget _buildNoCover(BuildContext context) {
     return Center(
       child: AspectRatio(
         aspectRatio: 2 / 3,
-        child: NoCoverCard(title: edition.title ?? ''),
+        child: _buildSelectionOutline(
+          context,
+          NoCoverCard(title: edition.title ?? ''),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectionOutline(BuildContext context, Widget cover) {
+    return Center(
+      child: Container(
+        foregroundDecoration: selected
+            ? BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(2),
+              )
+            : null,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: cover,
+        ),
       ),
     );
   }

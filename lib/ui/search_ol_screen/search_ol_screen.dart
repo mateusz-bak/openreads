@@ -372,15 +372,18 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     return [...?item.edition?.isbn13, ...?item.edition?.isbn10];
   }
 
-  Future<void> _onAddResultPressed(OLSearchResultDoc item) async {
+  Future<void> _onAddResultPressed(
+    OLSearchResultDoc item,
+    OLEditionResult? pickedEdition,
+  ) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final authors = item.authorName?.join(', ') ?? '';
 
     // search has no pages and format, the edition page has them
     final key = item.edition?.key;
-    OLEditionResult? edition;
+    OLEditionResult? edition = pickedEdition;
     try {
-      if (key != null) {
+      if (edition == null && key != null) {
         edition = await OpenLibraryService().getEdition(key: key);
       }
     } catch (error) {
@@ -406,7 +409,10 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
     _saveEdition(
       result: edition!,
-      cover: edition.cover ?? item.coverI,
+      // same cover as the card shows, the work's only for the matched edition
+      cover: edition.key == item.edition?.key
+          ? edition.cover ?? item.coverI
+          : edition.cover,
       work: item.key,
       authors: authors,
       firstPublishYear: item.firstPublishYear,
@@ -547,8 +553,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
                 medianPages: 300,
                 firstPublishYear: 2000,
               ),
-              onAddBookPressed: () async {},
-              onEditionsPressed: () {},
+              onAddBookPressed: (_) async {},
+              onAllEditionsPressed: () {},
             ),
           ),
         ),
@@ -559,9 +565,10 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   Builder _buildResultCard(OLSearchResultDoc item) {
     return Builder(builder: (context) {
       return BookCardOL(
+        key: ValueKey(item.key),
         result: item,
-        onAddBookPressed: () => _onAddResultPressed(item),
-        onEditionsPressed: () => _onChooseEditionPressed(item),
+        onAddBookPressed: (edition) => _onAddResultPressed(item, edition),
+        onAllEditionsPressed: () => _onChooseEditionPressed(item),
       );
     });
   }

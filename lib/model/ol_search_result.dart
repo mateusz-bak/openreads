@@ -117,7 +117,6 @@ class OLSearchResultDoc {
     this.subtitle,
     this.seriesName,
     this.seriesPosition,
-    this.alreadyReadCount,
     this.edition,
   });
 
@@ -200,7 +199,6 @@ class OLSearchResultDoc {
   final String? subtitle;
   final List<String>? seriesName;
   final List<String>? seriesPosition;
-  final int? alreadyReadCount;
   // edition in the app language that best matches the query
   final OLEditionResult? edition;
 
@@ -408,7 +406,6 @@ class OLSearchResultDoc {
         seriesPosition: json["series_position"] == null
             ? null
             : List<String>.from(json["series_position"].map((x) => x)),
-        alreadyReadCount: json["already_read_count"],
         edition: (json["editions"]?["docs"] as List?)?.isNotEmpty == true
             ? OLEditionResult.fromSearchJson(json["editions"]["docs"][0])
             : null,
