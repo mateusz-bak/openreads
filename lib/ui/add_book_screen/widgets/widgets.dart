@@ -1,6 +1,7 @@
 export 'animated_status_button.dart';
 export 'set_date_button.dart';
 export 'book_text_field.dart';
+export 'cover_background.dart';
 export 'cover_placeholder.dart';
 export 'cover_skeleton.dart';
 export 'book_status_row.dart';

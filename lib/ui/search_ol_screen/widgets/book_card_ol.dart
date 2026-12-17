@@ -292,23 +292,27 @@ class _BookCardOLState extends State<BookCardOL>
                         height: _coverHeight,
                         uniRadius: 2,
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: CachedNetworkImage(
-                          imageUrl: '${coverBaseUrl}b/id/$cover-M.jpg',
-                          fit: BoxFit.contain,
-                          fadeInDuration: context.motion(AppMotion.short),
-                          fadeOutDuration: context.motion(AppMotion.short),
-                          placeholder: (context, url) => const AppSkeletonizer(
-                            zone: true,
-                            child: Bone(
-                              width: _coverWidth,
-                              height: _coverHeight,
-                              uniRadius: 2,
+                      child: _buildCoverHero(
+                        isSkeleton,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: CachedNetworkImage(
+                            imageUrl: '${coverBaseUrl}b/id/$cover-M.jpg',
+                            fit: BoxFit.contain,
+                            fadeInDuration: context.motion(AppMotion.short),
+                            fadeOutDuration: context.motion(AppMotion.short),
+                            placeholder: (context, url) =>
+                                const AppSkeletonizer(
+                              zone: true,
+                              child: Bone(
+                                width: _coverWidth,
+                                height: _coverHeight,
+                                uniRadius: 2,
+                              ),
                             ),
+                            errorWidget: (context, url, error) =>
+                                NoCoverCard(title: _title),
                           ),
-                          errorWidget: (context, url, error) =>
-                              NoCoverCard(title: _title),
                         ),
                       ),
                     )
@@ -321,6 +325,18 @@ class _BookCardOLState extends State<BookCardOL>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCoverHero(bool isSkeleton, Widget cover) {
+    final key = _work.key;
+    if (isSkeleton || key == null) return cover;
+
+    return Hero(
+      tag: key,
+      transitionOnUserGestures: true,
+      flightShuttleBuilder: buildCoverHeroFlight,
+      child: cover,
     );
   }
 
