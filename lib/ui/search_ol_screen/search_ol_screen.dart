@@ -109,6 +109,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     required int? cover,
     String? work,
     String? authors,
+    int? firstPublishYear,
+    int? pagesMedian,
   }) {
     if (!mounted) return;
 
@@ -121,7 +123,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       title: result.title!,
       subtitle: result.subtitle,
       author: authors ?? '',
-      pages: result.numberOfPages,
+      pages: result.numberOfPages ?? pagesMedian,
       publisher: result.publishers?.firstOrNull,
       status: widget.status,
       favourite: false,
@@ -131,7 +133,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
               ? result.isbn10![0]
               : null,
       olid: (result.key != null) ? result.key!.replaceAll('/books/', '') : null,
-      publicationYear: int.tryParse(result.publishDate ?? ''),
+      publicationYear:
+          firstPublishYear ?? int.tryParse(result.publishDate ?? ''),
       bookFormat: result.physicalFormat ?? defaultBookFormat,
       readings: List<Reading>.empty(growable: true),
       tags: defaultTags.isNotEmpty == true ? defaultTags.join('|||||') : null,
@@ -369,6 +372,48 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     return [...?item.edition?.isbn13, ...?item.edition?.isbn10];
   }
 
+  Future<void> _onAddResultPressed(OLSearchResultDoc item) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final authors = item.authorName?.join(', ') ?? '';
+
+    // search has no pages and format, the edition page has them
+    final key = item.edition?.key;
+    OLEditionResult? edition;
+    try {
+      if (key != null) {
+        edition = await OpenLibraryService().getEdition(key: key);
+      }
+    } catch (error) {
+      // the book is still added, with the details search returned
+    }
+    edition ??= item.edition;
+
+    if (!mounted) return;
+
+    if (edition?.title == null) {
+      _saveNoEdition(
+        title: item.title ?? '',
+        subtitle: item.subtitle,
+        author: authors,
+        pagesMedian: item.medianPages,
+        isbn: _getIsbns(item),
+        olid: item.key,
+        firstPublishYear: item.firstPublishYear,
+        cover: item.coverI,
+      );
+      return;
+    }
+
+    _saveEdition(
+      result: edition!,
+      cover: edition.cover ?? item.coverI,
+      work: item.key,
+      authors: authors,
+      firstPublishYear: item.firstPublishYear,
+      pagesMedian: item.medianPages,
+    );
+  }
+
   _onChooseEditionPressed(OLSearchResultDoc item) {
     FocusManager.instance.primaryFocus?.unfocus();
 
@@ -494,15 +539,16 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           children: List.generate(
             5,
             (_) => BookCardOL(
-              title: 'Placeholder book title',
-              subtitle: null,
-              author: 'Author name',
-              cover: 1,
-              editionCount: 3,
-              pagesMedian: 300,
-              firstPublishYear: 2000,
-              onAddBookPressed: () {},
-              onChooseEditionPressed: () {},
+              result: OLSearchResultDoc(
+                title: 'Placeholder book title',
+                authorName: ['Author name'],
+                coverI: 1,
+                editionCount: 3,
+                medianPages: 300,
+                firstPublishYear: 2000,
+              ),
+              onAddBookPressed: () async {},
+              onEditionsPressed: () {},
             ),
           ),
         ),
@@ -513,28 +559,9 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   Builder _buildResultCard(OLSearchResultDoc item) {
     return Builder(builder: (context) {
       return BookCardOL(
-        title: item.title ?? '',
-        subtitle: item.subtitle,
-        author: (item.authorName != null && item.authorName!.isNotEmpty)
-            ? item.authorName!.join(', ')
-            : '',
-        cover: item.coverI,
-        editionCount: item.editionCount,
-        pagesMedian: item.medianPages,
-        firstPublishYear: item.firstPublishYear,
-        onAddBookPressed: () => _saveNoEdition(
-          title: item.title ?? '',
-          subtitle: item.subtitle,
-          author: (item.authorName != null && item.authorName!.isNotEmpty)
-              ? item.authorName!.join(', ')
-              : '',
-          pagesMedian: item.medianPages,
-          isbn: _getIsbns(item),
-          olid: item.key,
-          firstPublishYear: item.firstPublishYear,
-          cover: item.coverI,
-        ),
-        onChooseEditionPressed: () => _onChooseEditionPressed(item),
+        result: item,
+        onAddBookPressed: () => _onAddResultPressed(item),
+        onEditionsPressed: () => _onChooseEditionPressed(item),
       );
     });
   }

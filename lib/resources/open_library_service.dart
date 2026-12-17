@@ -159,6 +159,22 @@ class OpenLibraryService {
     }
   }
 
+  Future<OLEditionResult?> getEdition({
+    required String key,
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl$key.json',
+    );
+
+    final response = await get(uri);
+
+    if (response.statusCode == 200) {
+      return openLibraryEditionResultFromJson(response.body);
+    } else {
+      return null;
+    }
+  }
+
   Future<OLAuthorResult?> getAuthor({
     required String key,
   }) async {
