@@ -14,6 +14,7 @@ import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/resources/open_library_service.dart';
 
 import 'package:openreads/core/constants/constants.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
@@ -320,6 +321,23 @@ class _CoverViewEditState extends State<CoverViewEdit> {
                                       fit: BoxFit.contain,
                                       width: double.infinity,
                                       height: double.infinity,
+                                      frameBuilder: (
+                                        BuildContext context,
+                                        Widget child,
+                                        int? frame,
+                                        bool wasSynchronouslyLoaded,
+                                      ) {
+                                        if (wasSynchronouslyLoaded) {
+                                          return child;
+                                        }
+                                        return AnimatedOpacity(
+                                          opacity: frame == null ? 0 : 1,
+                                          duration:
+                                              context.motion(AppMotion.medium),
+                                          curve: AppMotion.enter,
+                                          child: child,
+                                        );
+                                      },
                                     )
                                   : const SizedBox(),
                             ),
@@ -362,7 +380,16 @@ class _CoverViewEditState extends State<CoverViewEdit> {
     return SizedBox(
       width: boxConstraints.maxWidth,
       height: boxConstraints.maxWidth / 1.2,
-      child: BlurHashBackground(blurHash: blurHashString),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: context.motion(AppMotion.extraLong),
+        curve: Curves.easeInOut,
+        builder: (context, opacity, child) => Opacity(
+          opacity: opacity,
+          child: child,
+        ),
+        child: BlurHashBackground(blurHash: blurHashString),
+      ),
     );
   }
 }

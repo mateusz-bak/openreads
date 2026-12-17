@@ -512,9 +512,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           state: state,
           fetchNextPage: fetchNextPage,
           builderDelegate: PagedChildBuilderDelegate<OLSearchResultDoc>(
-            firstPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(),
-            newPageProgressIndicatorBuilder: (_) =>
-                _buildNewPageProgressIndicator(context),
+            firstPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(5),
+            newPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(1),
             noItemsFoundIndicatorBuilder: (_) => _buildNoItemsFoundIndicator(),
             itemBuilder: (context, item, index) => _buildResultCard(item),
           ),
@@ -537,13 +536,13 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     );
   }
 
-  Widget _buildResultsSkeleton() {
+  Widget _buildResultsSkeleton(int count) {
     return Align(
       alignment: Alignment.topCenter,
       child: AppSkeletonizer(
         child: Column(
           children: List.generate(
-            5,
+            count,
             (_) => BookCardOL(
               result: OLSearchResultDoc(
                 title: 'Placeholder book title',
@@ -605,23 +604,6 @@ class _SearchOLScreenState extends State<SearchOLScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Center _buildNewPageProgressIndicator(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Platform.isIOS
-            ? CupertinoActivityIndicator(
-                radius: 20,
-                color: Theme.of(context).colorScheme.primary,
-              )
-            : LoadingAnimationWidget.staggeredDotsWave(
-                color: Theme.of(context).colorScheme.primary,
-                size: 42,
-              ),
       ),
     );
   }
