@@ -68,6 +68,14 @@ class OLEditionResult {
   String? get languageCode =>
       languages?.firstOrNull?.key?.replaceAll('/languages/', '');
 
+  // dates come in many formats, like "January 1, 2000" or "2000-01"
+  String? get year {
+    final date = publishDate;
+    if (date == null) return null;
+
+    return RegExp(r'\d{4}').firstMatch(date)?.group(0) ?? date;
+  }
+
   factory OLEditionResult.fromJson(Map<String, dynamic> json) {
     return OLEditionResult(
       publishers: json["publishers"] == null

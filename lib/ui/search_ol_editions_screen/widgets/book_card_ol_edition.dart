@@ -28,18 +28,10 @@ class BookCardOLEdition extends StatelessWidget {
     publishDate: '2000',
   );
 
-  // dates come in many formats, like "January 1, 2000" or "2000-01"
-  String? _getYear() {
-    final date = edition.publishDate;
-    if (date == null) return null;
-
-    return RegExp(r'\d{4}').firstMatch(date)?.group(0) ?? date;
-  }
-
   @override
   Widget build(BuildContext context) {
     final publisher = edition.publishers?.firstOrNull;
-    final year = _getYear();
+    final year = edition.year;
 
     return InkWell(
       customBorder: RoundedRectangleBorder(
