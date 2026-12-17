@@ -341,10 +341,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
     final hasPreview = widget.heroTag != null;
 
     return AnimatedSwitcher(
-      duration: context.motion(hasPreview ? AppMotion.short : AppMotion.medium),
+      duration: hasPreview ? Duration.zero : context.motion(AppMotion.medium),
       switchInCurve: AppMotion.standard,
-      // the preview stays under the full size cover until it is shown
-      switchOutCurve: hasPreview ? const Threshold(0) : AppMotion.standard,
+      switchOutCurve: AppMotion.standard,
       child: _isCoverDownloading
           ? hasPreview
               ? _buildCoverPreview()

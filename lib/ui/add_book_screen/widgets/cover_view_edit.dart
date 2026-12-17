@@ -323,8 +323,8 @@ class _CoverViewEditState extends State<CoverViewEdit> {
                                   ? Image.memory(
                                       state,
                                       fit: BoxFit.contain,
-                                      width: double.infinity,
-                                      height: double.infinity,
+                                      height:
+                                          (boxConstraints.maxWidth / 1.2) - 40,
                                       frameBuilder: (
                                         BuildContext context,
                                         Widget child,
