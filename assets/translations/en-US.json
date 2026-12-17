@@ -315,8 +315,5 @@
     "editions_loading_error": "Could not load all editions",
     "no_isbn": "No ISBN",
     "download_failed": "Download failed",
-    "readers_count": {
-        "one": "{} reader",
-        "other": "{} readers"
-    }
+    "more_editions": "More editions"
 }

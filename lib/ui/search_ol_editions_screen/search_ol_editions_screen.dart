@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:openreads/core/constants/edition_languages.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/themes/app_theme.dart';
@@ -54,9 +53,6 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
   // smaller books show all editions at once, without language rows
   static const _maxEditionsWithoutRows = 12;
 
-  // editions without a language or with a rare one
-  static const _otherLanguage = '';
-
   final _searchController = TextEditingController();
   final _editions = <OLEditionResult>[];
   final _languages = <String>[];
@@ -82,8 +78,11 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
 
         // next pages go below, so nothing moves while the user is choosing
         setState(() {
-          _editions.addAll(_sortByCover(editions));
-          _languages.addAll(_getNewLanguages(editions));
+          _editions.addAll(sortEditionsByCover(editions));
+          _languages.addAll(
+            sortEditionLanguages(editions, context.locale)
+                .where((language) => !_languages.contains(language)),
+          );
           _allLoaded = editions.length < _pageSize;
           _isLoading = !_allLoaded;
         });
@@ -106,49 +105,6 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
 
     _loadEditions();
   }
-
-  // editions with covers first
-  List<OLEditionResult> _sortByCover(List<OLEditionResult> editions) {
-    return [
-      ...editions.where((edition) => edition.cover != null),
-      ...editions.where((edition) => edition.cover == null),
-    ];
-  }
-
-  // app language first, then the most common ones
-  List<String> _getNewLanguages(List<OLEditionResult> editions) {
-    final counts = <String, int>{};
-    for (final edition in editions) {
-      final language = _getLanguage(edition);
-      counts[language] = (counts[language] ?? 0) + 1;
-    }
-
-    final languages = counts.keys
-        .where((language) => !_languages.contains(language))
-        .toList()
-      ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
-
-    return [
-      ...languages.where(_isAppLanguage),
-      ...languages.where(
-        (language) => !_isAppLanguage(language) && language != _otherLanguage,
-      ),
-      if (languages.contains(_otherLanguage)) _otherLanguage,
-    ];
-  }
-
-  String _getLanguage(OLEditionResult edition) {
-    final code = edition.languageCode;
-
-    return editionLanguages.containsKey(code) ? code! : _otherLanguage;
-  }
-
-  bool _isAppLanguage(String language) =>
-      editionLanguages[language]?.locale.languageCode ==
-      context.locale.languageCode;
-
-  String _getLanguageName(String language) =>
-      editionLanguages[language]?.fullName ?? LocaleKeys.other_editions.tr();
 
   String _getSearchText(OLEditionResult edition) {
     return _searchTexts[edition] ??= normalizeForSearch([
@@ -180,7 +136,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
 
     if (_selectedLanguage != null) {
       editions = editions
-          .where((edition) => _getLanguage(edition) == _selectedLanguage)
+          .where((edition) => getEditionLanguage(edition) == _selectedLanguage)
           .toList();
     }
 
@@ -290,7 +246,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
             title: Text(
               _selectedLanguage == null
                   ? LocaleKeys.choose_edition.tr()
-                  : _getLanguageName(_selectedLanguage!),
+                  : getEditionLanguageName(_selectedLanguage!),
               style: const TextStyle(fontSize: 18),
             ),
           ),
@@ -411,7 +367,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
     final editionsByLanguage = <String, List<OLEditionResult>>{};
     for (final edition in editions) {
       editionsByLanguage
-          .putIfAbsent(_getLanguage(edition), () => [])
+          .putIfAbsent(getEditionLanguage(edition), () => [])
           .add(edition);
     }
 
@@ -428,7 +384,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
 
           return OLEditionsLanguageRow(
             key: ValueKey(language),
-            language: _getLanguageName(language),
+            language: getEditionLanguageName(language),
             // the number is not final until all editions are loaded
             allLabel: _allLoaded
                 ? '${LocaleKeys.all_years.tr()} ${languageEditions.length}'
