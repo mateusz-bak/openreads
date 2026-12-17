@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:openreads/model/ol_edition_result.dart';
+
 OLSearchResult openLibrarySearchResultFromJson(String str) =>
     OLSearchResult.fromJson(json.decode(str));
 
@@ -113,6 +115,10 @@ class OLSearchResultDoc {
     this.timeFacet,
     this.timeKey,
     this.subtitle,
+    this.seriesName,
+    this.seriesPosition,
+    this.alreadyReadCount,
+    this.edition,
   });
 
   final String? key;
@@ -192,6 +198,11 @@ class OLSearchResultDoc {
   final List<String>? timeFacet;
   final List<String>? timeKey;
   final String? subtitle;
+  final List<String>? seriesName;
+  final List<String>? seriesPosition;
+  final int? alreadyReadCount;
+  // edition in the app language that best matches the query
+  final OLEditionResult? edition;
 
   factory OLSearchResultDoc.fromJson(Map<String, dynamic> json) =>
       OLSearchResultDoc(
@@ -391,6 +402,16 @@ class OLSearchResultDoc {
             ? null
             : List<String>.from(json["time_key"].map((x) => x)),
         subtitle: json["subtitle"],
+        seriesName: json["series_name"] == null
+            ? null
+            : List<String>.from(json["series_name"].map((x) => x)),
+        seriesPosition: json["series_position"] == null
+            ? null
+            : List<String>.from(json["series_position"].map((x) => x)),
+        alreadyReadCount: json["already_read_count"],
+        edition: (json["editions"]?["docs"] as List?)?.isNotEmpty == true
+            ? OLEditionResult.fromSearchJson(json["editions"]["docs"][0])
+            : null,
       );
 }
 
