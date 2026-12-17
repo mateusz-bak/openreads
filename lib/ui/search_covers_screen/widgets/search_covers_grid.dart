@@ -1,19 +1,18 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
+import 'package:openreads/ui/common/app_skeletonizer.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class SearchCoversGrid extends StatefulWidget {
   const SearchCoversGrid({
@@ -30,6 +29,9 @@ class SearchCoversGrid extends StatefulWidget {
 class _SearchCoversGridState extends State<SearchCoversGrid> {
   // tiles rebuilt after scrolling keep their size instead of jumping
   final Map<String, double> _aspectRatios = {};
+
+  // no skeleton for these after scrolling back, they take no space
+  final Set<String> _failedCovers = {};
 
   void _rememberAspectRatio(String imageURL, ImageProvider imageProvider) {
     if (_aspectRatios.containsKey(imageURL)) return;
@@ -93,38 +95,20 @@ class _SearchCoversGridState extends State<SearchCoversGrid> {
     BuildContext context,
   ) {
     return PagedChildBuilderDelegate<String>(
-      firstPageProgressIndicatorBuilder: (_) => Center(
-        child: Platform.isIOS
-            ? CupertinoActivityIndicator(
-                radius: 20,
-                color: Theme.of(context).colorScheme.primary,
-              )
-            : LoadingAnimationWidget.staggeredDotsWave(
-                color: Theme.of(context).colorScheme.primary,
-                size: 50,
-              ),
-      ),
+      firstPageProgressIndicatorBuilder: (_) => _buildGridSkeleton(),
+      newPageProgressIndicatorBuilder: (_) => _buildCoverSkeleton(),
       firstPageErrorIndicatorBuilder: (_) => _buildError(
         onRetry: widget.pagingController.refresh,
       ),
       newPageErrorIndicatorBuilder: (_) => _buildError(
         onRetry: widget.pagingController.fetchNextPage,
       ),
-      itemBuilder: (context, imageURL, _) => InkWell(
-        onTap: () async {
-          final file = await DefaultCacheManager().getSingleFile(imageURL);
-          final bytes = await file.readAsBytes();
-
-          _editSelectedCover(context: context, bytes: bytes);
-        },
-        borderRadius: BorderRadius.circular(cornerRadius),
-        child: _aspectRatios.containsKey(imageURL)
-            ? AspectRatio(
-                aspectRatio: _aspectRatios[imageURL]!,
-                child: _buildCover(imageURL),
-              )
-            : _buildCover(imageURL),
-      ),
+      itemBuilder: (context, imageURL, _) => _aspectRatios.containsKey(imageURL)
+          ? AspectRatio(
+              aspectRatio: _aspectRatios[imageURL]!,
+              child: _buildCover(imageURL),
+            )
+          : _buildCover(imageURL),
     );
   }
 
@@ -138,18 +122,74 @@ class _SearchCoversGridState extends State<SearchCoversGrid> {
     return CachedNetworkImage(
       imageUrl: imageURL,
       memCacheWidth: tileWidth,
+      fadeInDuration: context.motion(AppMotion.short),
+      // a fading skeleton would hold its size and then the tile would jump
+      fadeOutDuration: Duration.zero,
       imageBuilder: (context, imageProvider) {
         // imageBuilder gets the full size provider, resize it the same way
         final resizedImage = ResizeImage(imageProvider, width: tileWidth);
 
         _rememberAspectRatio(imageURL, resizedImage);
 
-        return ClipRRect(
+        return InkWell(
+          onTap: () async {
+            final file = await DefaultCacheManager().getSingleFile(imageURL);
+            final bytes = await file.readAsBytes();
+
+            if (!context.mounted) return;
+            _editSelectedCover(context: context, bytes: bytes);
+          },
           borderRadius: BorderRadius.circular(cornerRadius),
-          child: Image(image: resizedImage, fit: BoxFit.cover),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(cornerRadius),
+            child: Image(image: resizedImage, fit: BoxFit.cover),
+          ),
         );
       },
-      errorWidget: (context, url, error) => const SizedBox(),
+      placeholder: (context, url) => _failedCovers.contains(url)
+          ? const SizedBox()
+          : _buildCoverSkeleton(),
+      errorWidget: (context, url, error) {
+        _failedCovers.add(url);
+
+        return const SizedBox();
+      },
+    );
+  }
+
+  Widget _buildGridSkeleton() {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Column(
+        children: List.generate(
+          3,
+          (_) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                Expanded(child: _buildCoverSkeleton()),
+                const SizedBox(width: 10),
+                Expanded(child: _buildCoverSkeleton()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // most covers are 2:3
+  Widget _buildCoverSkeleton() {
+    return AspectRatio(
+      aspectRatio: 2 / 3,
+      child: AppSkeletonizer(
+        zone: true,
+        child: Bone(
+          width: double.infinity,
+          height: double.infinity,
+          uniRadius: cornerRadius,
+        ),
+      ),
     );
   }
 

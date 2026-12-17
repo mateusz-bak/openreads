@@ -4,6 +4,7 @@ class AppMotion {
   static const Duration short = Durations.short4;
   static const Duration medium = Durations.medium2;
   static const Duration long = Durations.long2;
+  static const Duration extraLong = Durations.extralong4;
 
   static const Curve enter = Easing.emphasizedDecelerate;
   static const Curve standard = Easing.standard;

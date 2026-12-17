@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/constants/constants.dart';
@@ -308,22 +307,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   Widget _buildCover() {
-    if (_isCoverDownloading) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 50),
-        child: Platform.isIOS
-            ? CupertinoActivityIndicator(
-                radius: 20,
-                color: Theme.of(context).colorScheme.primary,
-              )
-            : LoadingAnimationWidget.threeArchedCircle(
-                color: Theme.of(context).colorScheme.primary,
-                size: 36,
-              ),
-      );
-    } else {
-      return const CoverViewEdit();
-    }
+    return AnimatedSwitcher(
+      duration: context.motion(AppMotion.medium),
+      switchInCurve: AppMotion.standard,
+      switchOutCurve: AppMotion.standard,
+      child:
+          _isCoverDownloading ? const CoverSkeleton() : const CoverViewEdit(),
+    );
   }
 
   void _addNewTag() {
