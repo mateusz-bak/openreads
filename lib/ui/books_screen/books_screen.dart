@@ -827,6 +827,7 @@ class _BooksScreenState extends State<BooksScreen>
               ),
             ),
             const SizedBox(height: 8),
+            const CompleteBookDetailsCard(),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
