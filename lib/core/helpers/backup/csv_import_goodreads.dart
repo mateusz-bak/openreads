@@ -203,6 +203,7 @@ class CSVImportGoodreads {
         rating: _getRating(i, csv, headers),
         pages: _getPages(i, csv, headers),
         publicationYear: _getPublicationYear(i, csv, headers),
+        originalPublicationYear: _getOriginalPublicationYear(i, csv, headers),
         myReview: _getMyReview(i, csv, headers),
         status: _getStatus(i, csv, headers, notFinishedShelf: notFinishedShelf),
         tags: _getTags(i, csv, headers, notFinishedShelf: notFinishedShelf),
@@ -292,6 +293,16 @@ class CSVImportGoodreads {
     return publicationYearField.isNotEmpty
         ? int.parse(publicationYearField)
         : null;
+  }
+
+  static int? _getOriginalPublicationYear(
+      int i, List<List<dynamic>> csv, List headers) {
+    // Example Original Publication Year fields:
+    // 1965
+    final index = headers.indexOf('Original Publication Year');
+    if (index == -1) return null;
+
+    return int.tryParse(csv[i][index].toString());
   }
 
   static String? _getMyReview(int i, List<List<dynamic>> csv, List headers) {

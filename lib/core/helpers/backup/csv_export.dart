@@ -97,8 +97,10 @@ class CSVExport {
         ('pages'),
         ('publisher'),
         ('publication_year'),
+        ('original_publication_year'),
         ('isbn'),
-        ('olid'),
+        ('ol_work_id'),
+        ('ol_edition_id'),
         ('tags'),
         ('my_review'),
         ('notes'),
@@ -136,8 +138,12 @@ class CSVExport {
         newRow.add(book.publicationYear != null
             ? book.publicationYear.toString()
             : '');
+        newRow.add(book.originalPublicationYear != null
+            ? book.originalPublicationYear.toString()
+            : '');
         newRow.add(book.isbn ?? '');
-        newRow.add(book.olEditionId ?? book.olWorkId ?? '');
+        newRow.add(book.olWorkId ?? '');
+        newRow.add(book.olEditionId ?? '');
         newRow.add(book.tags ?? '');
         newRow.add(book.myReview ?? '');
         newRow.add(book.notes ?? '');
