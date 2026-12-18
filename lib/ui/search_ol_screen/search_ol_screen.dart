@@ -85,7 +85,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       pages: pagesMedian,
       isbn: (isbn != null && isbn.isNotEmpty) ? isbn[0] : null,
       olWorkId: Book.parseOLWorkId(olid),
-      publicationYear: firstPublishYear,
+      originalPublicationYear: firstPublishYear,
       bookFormat: defaultBookFormat,
       readings: List<Reading>.empty(growable: true),
       tags: defaultTags.isNotEmpty ? defaultTags.join('|||||') : null,
@@ -136,9 +136,10 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           : (result.isbn10 != null && result.isbn10!.isNotEmpty)
               ? result.isbn10![0]
               : null,
+      olWorkId: Book.parseOLWorkId(work),
       olEditionId: Book.parseOLEditionId(result.key),
-      publicationYear:
-          firstPublishYear ?? int.tryParse(result.publishDate ?? ''),
+      originalPublicationYear: firstPublishYear,
+      publicationYear: int.tryParse(result.year ?? ''),
       bookFormat: result.physicalFormat ?? defaultBookFormat,
       readings: List<Reading>.empty(growable: true),
       tags: defaultTags.isNotEmpty == true ? defaultTags.join('|||||') : null,
@@ -225,6 +226,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       _searchingISBN = true;
     });
     final edition = await OpenLibraryService().getEditionByISBN(isbn: isbn);
+    final firstPublishYearLookup = _getFirstPublishYear(edition?.key);
 
     final authorKeys = List<String>.empty(growable: true);
     for (final author in edition?.authors ?? []) {
@@ -255,6 +257,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       }
     }
 
+    final firstPublishYear = await firstPublishYearLookup;
+
     if (edition != null) {
       setState(() {
         searchActivated = false;
@@ -267,6 +271,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
             ? edition.works![0].key
             : null,
         authors: authors.join(', '),
+        firstPublishYear: firstPublishYear,
       );
     } else {
       setState(() {
@@ -376,6 +381,22 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
   List<String> _getIsbns(OLSearchResultDoc item) {
     return [...?item.edition?.isbn13, ...?item.edition?.isbn10];
+  }
+
+  // editions have no first publish year
+  Future<int?> _getFirstPublishYear(String? editionKey) async {
+    final editionId = Book.parseOLEditionId(editionKey);
+    if (editionId == null) return null;
+
+    try {
+      final work = await OpenLibraryService().getWorkByQuery(
+        'edition_key:$editionId',
+      );
+      return work?.firstPublishYear;
+    } catch (error) {
+      // the book can still be added without it
+      return null;
+    }
   }
 
   Future<void> _onAddResultPressed(

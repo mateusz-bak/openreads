@@ -48,6 +48,18 @@ class OpenLibraryService {
     return openLibrarySearchResultFromJson(response.body);
   }
 
+  // the work with its first publish year and the matched edition,
+  // for queries like edition_key:OL7353617M or isbn:9780140328721
+  Future<OLSearchResultDoc?> getWorkByQuery(String query) async {
+    const fieldsParam =
+        '&fields=key,first_publish_year,editions,editions.key,editions.publish_date';
+
+    final uri = Uri.parse('$baseUrl/search.json?q=$query$fieldsParam');
+
+    final response = await get(uri);
+    return openLibrarySearchResultFromJson(response.body).docs.firstOrNull;
+  }
+
   Future<List<OLEditionResult>> getEditions({
     required String work,
     required int offset,
