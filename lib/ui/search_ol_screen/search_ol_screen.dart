@@ -45,6 +45,7 @@ class SearchOLScreen extends StatefulWidget {
 class _SearchOLScreenState extends State<SearchOLScreen>
     with AutomaticKeepAliveClientMixin {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
   int offset = 0;
   final _pageSize = 10;
   String? _searchTerm;
@@ -213,6 +214,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     } else {
       _searchTerm = _searchController.text;
 
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
       _pagingController.refresh();
     }
   }
@@ -460,6 +462,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     _pagingController.dispose();
     super.dispose();
   }
@@ -511,10 +514,12 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
   Scrollbar _buildSearchResults() {
     return Scrollbar(
+      controller: _scrollController,
       child: PagingListener(
         controller: _pagingController,
         builder: (context, state, fetchNextPage) =>
             PagedListView<int, OLSearchResultDoc>(
+          scrollController: _scrollController,
           state: state,
           fetchNextPage: fetchNextPage,
           builderDelegate: PagedChildBuilderDelegate<OLSearchResultDoc>(
