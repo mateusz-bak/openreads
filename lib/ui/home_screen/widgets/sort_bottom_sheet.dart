@@ -94,7 +94,7 @@ String _getSortDropdownText(SortType sortType) {
     case SortType.byPublisher:
       return LocaleKeys.publisher.tr();
     case SortType.byPublicationYear:
-      return LocaleKeys.enter_publication_year.tr();
+      return LocaleKeys.first_published.tr();
     case SortType.byDateAdded:
       return LocaleKeys.date_added.tr();
     case SortType.byDateModified:

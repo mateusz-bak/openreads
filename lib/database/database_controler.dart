@@ -210,7 +210,7 @@ class DatabaseController {
     var result = await db.query(
       "booksTable",
       where: 'tags IS NOT NULL AND deleted = 0',
-      orderBy: 'publication_year ASC',
+      orderBy: 'original_publication_year ASC',
     );
 
     final booksWithTag = List<Book>.empty(growable: true);
@@ -237,7 +237,7 @@ class DatabaseController {
     var result = await db.query(
       "booksTable",
       where: 'deleted = 0',
-      orderBy: 'publication_year ASC',
+      orderBy: 'original_publication_year ASC',
     );
 
     final normalizedAuthor = normalizeForSearch(author);
@@ -254,7 +254,7 @@ class DatabaseController {
     var result = await db.query(
       "booksTable",
       where: 'deleted = 0 AND publisher IS NOT NULL',
-      orderBy: 'publication_year ASC',
+      orderBy: 'original_publication_year ASC',
     );
 
     final normalizedPublisher = normalizeForSearch(publisher);

@@ -105,7 +105,7 @@ class BookCardList extends StatelessWidget {
         true,
       );
     } else if (sortType == SortType.byPublicationYear) {
-      return (book.publicationYear != null)
+      return (book.originalPublicationYear != null)
           ? _buildPublicationYearAttribute()
           : const SizedBox();
     }
@@ -121,11 +121,11 @@ class BookCardList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
-          LocaleKeys.enter_publication_year.tr(),
+          LocaleKeys.first_published.tr(),
           style: const TextStyle(fontSize: 12),
         ),
         Text(
-          book.publicationYear.toString(),
+          book.originalPublicationYear.toString(),
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
