@@ -5,8 +5,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
-import 'package:openreads/core/themes/app_motion.dart';
-import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/current_book_cubit.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
@@ -14,8 +12,6 @@ import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
 import 'package:openreads/model/ol_lookup_result.dart';
 import 'package:openreads/resources/open_library_service.dart';
-import 'package:openreads/ui/add_book_screen/add_book_screen.dart';
-import 'package:openreads/ui/book_screen/book_screen.dart';
 import 'package:openreads/ui/settings_screen/widgets/widgets.dart';
 
 class DownloadMissingCoversScreen extends StatefulWidget {
@@ -56,7 +52,7 @@ class _DownloadMissingCoversScreenState
 
     final allBooks = widget.bookIDs == null
         ? await bookCubit.allBooks.first
-        : await _getListOfBooksFromListOfIDs(widget.bookIDs!);
+        : await bookCubit.getBooksByIDs(widget.bookIDs!);
     if (!mounted) return;
 
     final books = allBooks.where((book) => !book.hasCover).toList();
@@ -88,20 +84,6 @@ class _DownloadMissingCoversScreenState
 
   bool _canTryAgain(OLLookupResult cover) {
     return cover.reason == OLLookupProblem.downloadFailed && !cover.isLoading;
-  }
-
-  Future<List<Book>> _getListOfBooksFromListOfIDs(List<int> bookIDs) async {
-    final listOfBooks = List<Book>.empty(growable: true);
-
-    for (final bookID in bookIDs) {
-      final book = await bookCubit.getBook(bookID);
-
-      if (book != null && !book.deleted) {
-        listOfBooks.add(book);
-      }
-    }
-
-    return listOfBooks;
   }
 
   Future<void> _downloadCovers(List<Book> books) async {
@@ -389,34 +371,6 @@ class _DownloadMissingCoversScreenState
     if (currentBook.isbn != book.isbn) _onIsbnChanged(currentBook);
   }
 
-  Future<void> _openBook(Book book, String heroTag) async {
-    final currentBook = await bookCubit.getBook(book.id!);
-    if (currentBook == null || !mounted) return;
-
-    context.read<CurrentBookCubit>().setBook(currentBook);
-
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BookScreen(heroTag: heroTag),
-      ),
-    );
-  }
-
-  Future<void> _editBook(Book book) async {
-    final currentBook = await bookCubit.getBook(book.id!);
-    if (currentBook == null || !mounted) return;
-
-    context.read<EditBookCubit>().setBook(currentBook);
-
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AddBookScreen(editingExistingBook: true),
-      ),
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -436,155 +390,26 @@ class _DownloadMissingCoversScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          LocaleKeys.download_missing_covers.tr(),
-          style: const TextStyle(fontSize: 18),
-        ),
-      ),
-      body: Column(
-        children: [
-          _isDownloading ? _buildProgressBar() : const SizedBox(height: 4),
-          Expanded(
-            child: Scrollbar(
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: _isStarted
-                        ? _buildDownloadedCovers()
-                        : _buildExplanation(),
-                  ),
-                  if (_missingCovers.isNotEmpty)
-                    SliverToBoxAdapter(child: _buildMissingCoversHeader()),
-                  OLLookupProblemsList(
-                    key: const ValueKey('missing_covers'),
-                    results: _missingCovers.values.toList(),
-                    onBookPressed: (book) =>
-                        _openBook(book, 'ol_lookup_book_${book.id}'),
-                    onEditPressed: _editBook,
-                    onTryAgainPressed: _tryAgain,
-                  ),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: MediaQuery.of(context).padding.bottom + 20,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProgressBar() {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(
-        begin: 0,
-        end: _totalBooks == 0 ? 0 : _checkedBooks / _totalBooks,
-      ),
-      duration: context.motion(AppMotion.medium),
-      curve: AppMotion.standard,
-      builder: (context, value, _) => LinearProgressIndicator(
-        minHeight: 4,
-        // nothing is checked until the first lookup ends
-        value: value == 0 ? null : value,
-      ),
-    );
-  }
-
-  Widget _buildExplanation() {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            LocaleKeys.download_missing_covers_explanation.tr(),
-            style: const TextStyle(fontSize: 16),
-          ),
-          const SizedBox(height: 20),
-          _buildStartButton(),
-        ],
-      ),
-    );
-  }
-
-  ElevatedButton _buildStartButton() {
-    return ElevatedButton(
-      onPressed: _startCoverDownload,
-      style: ElevatedButton.styleFrom(
-        elevation: 0,
-        backgroundColor: Theme.of(context).colorScheme.secondary,
-        foregroundColor: Theme.of(context).colorScheme.onSecondary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cornerRadius),
-        ),
-      ),
-      child: Text(LocaleKeys.start_button.tr()),
-    );
-  }
-
-  Widget _buildDownloadedCovers() {
     final listedBooks = _downloadedBooks.length + _missingCovers.length;
     final loadingBooks =
         _missingCovers.values.where((cover) => cover.isLoading).length;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${LocaleKeys.downloaded_covers.tr()} (${_downloadedBooks.length})',
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-              const SizedBox(width: 20),
-              Text(
-                '${listedBooks - loadingBooks}/${listedBooks + _unlistedBooks}',
-                style: const TextStyle(fontSize: 16),
-              ),
-            ],
-          ),
-        ),
-        if (_isDownloading || _downloadedBooks.isNotEmpty)
-          UpdatedBooksRow(
-            books: _downloadedBooks,
-            onBookPressed: _openBook,
-          ),
-      ],
-    );
-  }
-
-  Widget _buildMissingCoversHeader() {
-    final canTryAgain =
-        !_isDownloading && _missingCovers.values.any(_canTryAgain);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${LocaleKeys.no_cover.tr()} (${_missingCovers.length})',
-                style: const TextStyle(fontSize: 16),
-              ),
-            ),
-            if (canTryAgain)
-              TextButton(
-                onPressed: _tryAgainAll,
-                child: Text(LocaleKeys.try_again.tr()),
-              ),
-          ],
-        ),
-      ),
+    return OLLookupView(
+      title: LocaleKeys.download_missing_covers.tr(),
+      explanation: LocaleKeys.download_missing_covers_explanation.tr(),
+      updatedTitle: LocaleKeys.downloaded_covers.tr(),
+      problemsTitle: LocaleKeys.no_cover.tr(),
+      isStarted: _isStarted,
+      isRunning: _isDownloading,
+      progress: _totalBooks == 0 ? 0 : _checkedBooks / _totalBooks,
+      checkedBooks: listedBooks - loadingBooks,
+      totalBooks: listedBooks + _unlistedBooks,
+      updatedBooks: _downloadedBooks,
+      problems: _missingCovers.values.toList(),
+      canTryAgain: !_isDownloading && _missingCovers.values.any(_canTryAgain),
+      onStartPressed: _startCoverDownload,
+      onTryAgainAllPressed: _tryAgainAll,
+      onTryAgainPressed: _tryAgain,
     );
   }
 }

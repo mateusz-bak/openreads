@@ -271,6 +271,17 @@ class BookCubit extends Cubit {
     return book;
   }
 
+  Future<List<Book>> getBooksByIDs(List<int> ids) async {
+    final books = List<Book>.empty(growable: true);
+
+    for (final id in ids) {
+      final book = await repository.getBook(id);
+      if (book != null && !book.deleted) books.add(book);
+    }
+
+    return books;
+  }
+
   List<int> _getFinishedYears(List<Book> books) {
     final years = List<int>.empty(growable: true);
 
