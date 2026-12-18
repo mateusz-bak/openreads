@@ -398,8 +398,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (authorSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -441,8 +443,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (ratingSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -486,8 +490,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (pagesSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -524,8 +530,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (dateAddedSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -562,8 +570,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (dateModifiedSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -620,8 +630,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (startDateSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -678,8 +690,10 @@ class _BooksScreenState extends State<BooksScreen>
       if (finishDateSorting == 0) {
         // secondary sorting, by release date
         int releaseSorting = 0;
-        if ((a.publicationYear != null) && (b.publicationYear != null)) {
-          releaseSorting = a.publicationYear!.compareTo(b.publicationYear!);
+        if ((a.originalPublicationYear != null) &&
+            (b.originalPublicationYear != null)) {
+          releaseSorting =
+              a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
           if (!isAsc) {
             releaseSorting *= -1;
           }
@@ -745,14 +759,14 @@ class _BooksScreenState extends State<BooksScreen>
     List<Book> booksWithPublicationDate = List.empty(growable: true);
 
     for (Book book in list) {
-      (book.publicationYear != null)
+      (book.originalPublicationYear != null)
           ? booksWithPublicationDate.add(book)
           : booksWithoutPublicationDate.add(book);
     }
 
     booksWithPublicationDate.sort((a, b) {
       int publicationYearSorting =
-          a.publicationYear!.compareTo(b.publicationYear!);
+          a.originalPublicationYear!.compareTo(b.originalPublicationYear!);
       if (!isAsc) {
         publicationYearSorting *= -1;
       }
