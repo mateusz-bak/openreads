@@ -9,3 +9,4 @@ export 'book_card_grid_detailed.dart';
 export 'book_tag_chip.dart';
 export 'this_list_is_empty.dart';
 export 'number_of_books.dart';
+export 'complete_book_details_card.dart';
