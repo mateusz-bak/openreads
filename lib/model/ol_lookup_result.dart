@@ -1,8 +1,8 @@
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/model/book.dart';
 
-class MissingCover {
-  const MissingCover({
+class OLLookupResult {
+  const OLLookupResult({
     required this.book,
     required this.reason,
     this.coverUrl,
@@ -10,15 +10,15 @@ class MissingCover {
   });
 
   final Book book;
-  final MissingCoverReason reason;
+  final OLLookupProblem reason;
   final String? coverUrl;
   final bool isLoading;
 
-  MissingCover copyWith({
+  OLLookupResult copyWith({
     Book? book,
     bool? isLoading,
   }) {
-    return MissingCover(
+    return OLLookupResult(
       book: book ?? this.book,
       reason: reason,
       coverUrl: coverUrl,

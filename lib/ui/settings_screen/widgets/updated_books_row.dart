@@ -5,10 +5,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/model/book.dart';
-import 'package:openreads/ui/settings_screen/widgets/missing_cover_view.dart';
+import 'package:openreads/ui/settings_screen/widgets/updated_book_cover.dart';
 
-class DownloadedCoversRow extends StatefulWidget {
-  const DownloadedCoversRow({
+class UpdatedBooksRow extends StatefulWidget {
+  const UpdatedBooksRow({
     super.key,
     required this.books,
     required this.onBookPressed,
@@ -20,10 +20,10 @@ class DownloadedCoversRow extends StatefulWidget {
   final Future<void> Function(Book book, String heroTag) onBookPressed;
 
   @override
-  State<DownloadedCoversRow> createState() => _DownloadedCoversRowState();
+  State<UpdatedBooksRow> createState() => _UpdatedBooksRowState();
 }
 
-class _DownloadedCoversRowState extends State<DownloadedCoversRow> {
+class _UpdatedBooksRowState extends State<UpdatedBooksRow> {
   static const double _coverWidth = 112;
   static const double _spacing = 10;
 
@@ -98,7 +98,7 @@ class _DownloadedCoversRowState extends State<DownloadedCoversRow> {
     _addWaitingCovers();
   }
 
-  String _getHeroTag(Book book) => 'missing_cover_${book.id}';
+  String _getHeroTag(Book book) => 'ol_lookup_book_${book.id}';
 
   @override
   void initState() {
@@ -107,7 +107,7 @@ class _DownloadedCoversRowState extends State<DownloadedCoversRow> {
   }
 
   @override
-  void didUpdateWidget(DownloadedCoversRow oldWidget) {
+  void didUpdateWidget(UpdatedBooksRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateCovers());
   }
@@ -123,7 +123,7 @@ class _DownloadedCoversRowState extends State<DownloadedCoversRow> {
     final scrollBehavior = ScrollConfiguration.of(context);
 
     return SizedBox(
-      height: DownloadedCoversRow.height,
+      height: UpdatedBooksRow.height,
       child: NotificationListener<ScrollEndNotification>(
         onNotification: (_) {
           Future(_addWaitingCovers);
@@ -187,8 +187,8 @@ class _DownloadedCoversRowState extends State<DownloadedCoversRow> {
         padding: const EdgeInsetsDirectional.only(end: _spacing),
         child: SizedBox(
           width: _coverWidth,
-          height: DownloadedCoversRow.height,
-          child: MissingCoverView(
+          height: UpdatedBooksRow.height,
+          child: UpdatedBookCover(
             book: book,
             heroTag: _getHeroTag(book),
             onPressed: () => _onBookPressed(book),
