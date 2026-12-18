@@ -18,6 +18,7 @@ import 'package:openreads/logic/cubit/developer_mode_cubit.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/ui/common/data_loss_warning_dialog.dart';
 import 'package:openreads/ui/developer_screen/developer_screen.dart';
+import 'package:openreads/ui/settings_screen/complete_book_details_screen.dart';
 import 'package:openreads/ui/settings_screen/download_missing_covers_screen.dart';
 import 'package:openreads/ui/settings_screen/set_book_lists_order_screen.dart';
 import 'package:openreads/ui/settings_screen/set_default_book_tags_screen.dart';
@@ -589,6 +590,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  SettingsTile _buildCompleteBookDetails(BuildContext context) {
+    return SettingsTile.navigation(
+      title: Text(
+        LocaleKeys.complete_book_details.tr(),
+        style: const TextStyle(fontSize: 16),
+      ),
+      leading: const Icon(Icons.manage_search),
+      onPressed: (context) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const CompleteBookDetailsScreen(),
+          ),
+        );
+      },
+    );
+  }
+
   SettingsTile _buildTabOrderSetting(BuildContext context) {
     return SettingsTile.navigation(
       title: Text(
@@ -834,6 +853,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           _buildTabOrderSetting(context),
                           _buildDefaultTags(context),
                           _buildDownloadMissingCovers(context),
+                          _buildCompleteBookDetails(context),
                         ],
                       ),
                       SettingsSection(

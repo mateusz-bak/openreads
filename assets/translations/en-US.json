@@ -318,5 +318,8 @@
     "more_editions": "More editions",
     "first_published": "First published",
     "ol_work_id": "Open Library work ID",
-    "ol_edition_id": "Open Library edition ID"
+    "ol_edition_id": "Open Library edition ID",
+    "complete_book_details": "Complete book details",
+    "complete_book_details_explanation": "Find first published years and Open Library IDs for your books.",
+    "updated_books": "Updated"
 }
