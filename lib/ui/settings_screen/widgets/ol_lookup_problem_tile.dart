@@ -3,43 +3,43 @@ import 'package:flutter/material.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
-import 'package:openreads/model/missing_cover.dart';
+import 'package:openreads/model/ol_lookup_result.dart';
 
-class MissingCoverTile extends StatelessWidget {
-  const MissingCoverTile({
+class OLLookupProblemTile extends StatelessWidget {
+  const OLLookupProblemTile({
     super.key,
-    required this.missingCover,
+    required this.result,
     required this.onPressed,
     required this.onEditPressed,
     required this.onTryAgainPressed,
   });
 
-  final MissingCover missingCover;
+  final OLLookupResult result;
   final Function() onPressed;
   final Function() onEditPressed;
   final Function() onTryAgainPressed;
 
   String _getReasonText() {
-    switch (missingCover.reason) {
-      case MissingCoverReason.noIsbn:
+    switch (result.reason) {
+      case OLLookupProblem.noIsbn:
         return LocaleKeys.no_isbn.tr();
-      case MissingCoverReason.notFound:
+      case OLLookupProblem.notFound:
         return LocaleKeys.cover_not_found_in_ol.tr();
-      case MissingCoverReason.downloadFailed:
+      case OLLookupProblem.downloadFailed:
         return LocaleKeys.download_failed.tr();
-      case MissingCoverReason.removed:
+      case OLLookupProblem.removed:
         return LocaleKeys.no_cover.tr();
     }
   }
 
   String _getButtonText() {
-    switch (missingCover.reason) {
-      case MissingCoverReason.noIsbn:
+    switch (result.reason) {
+      case OLLookupProblem.noIsbn:
         return LocaleKeys.edit_book.tr();
-      case MissingCoverReason.notFound:
-      case MissingCoverReason.removed:
+      case OLLookupProblem.notFound:
+      case OLLookupProblem.removed:
         return LocaleKeys.edit_cover.tr();
-      case MissingCoverReason.downloadFailed:
+      case OLLookupProblem.downloadFailed:
         return LocaleKeys.try_again.tr();
     }
   }
@@ -69,7 +69,7 @@ class MissingCoverTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    missingCover.book.title,
+                    result.book.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -98,7 +98,7 @@ class MissingCoverTile extends StatelessWidget {
   }
 
   Widget _buildButton() {
-    if (missingCover.isLoading) {
+    if (result.isLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
         child: SizedBox(
@@ -110,7 +110,7 @@ class MissingCoverTile extends StatelessWidget {
     }
 
     return FilledButton.tonal(
-      onPressed: missingCover.reason == MissingCoverReason.downloadFailed
+      onPressed: result.reason == OLLookupProblem.downloadFailed
           ? onTryAgainPressed
           : onEditPressed,
       style: FilledButton.styleFrom(

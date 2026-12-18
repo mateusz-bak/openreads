@@ -12,7 +12,7 @@ import 'package:openreads/logic/cubit/current_book_cubit.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
-import 'package:openreads/model/missing_cover.dart';
+import 'package:openreads/model/ol_lookup_result.dart';
 import 'package:openreads/resources/open_library_service.dart';
 import 'package:openreads/ui/add_book_screen/add_book_screen.dart';
 import 'package:openreads/ui/book_screen/book_screen.dart';
@@ -44,7 +44,7 @@ class _DownloadMissingCoversScreenState
   StreamSubscription<List<Book>>? _booksSubscription;
 
   final _downloadedBooks = <Book>[];
-  final _missingCovers = <int, MissingCover>{};
+  final _missingCovers = <int, OLLookupResult>{};
 
   bool _hasIsbn(Book book) => book.isbn?.trim().isNotEmpty ?? false;
 
@@ -65,7 +65,7 @@ class _DownloadMissingCoversScreenState
       _unlistedBooks = books.where(_hasIsbn).length;
 
       for (final book in books.where((book) => !_hasIsbn(book))) {
-        _setMissingCover(book, MissingCoverReason.noIsbn);
+        _setMissingCover(book, OLLookupProblem.noIsbn);
       }
     });
 
@@ -86,9 +86,8 @@ class _DownloadMissingCoversScreenState
     await _downloadCovers(failedCovers.map((cover) => cover.book).toList());
   }
 
-  bool _canTryAgain(MissingCover cover) {
-    return cover.reason == MissingCoverReason.downloadFailed &&
-        !cover.isLoading;
+  bool _canTryAgain(OLLookupResult cover) {
+    return cover.reason == OLLookupProblem.downloadFailed && !cover.isLoading;
   }
 
   Future<List<Book>> _getListOfBooksFromListOfIDs(List<int> bookIDs) async {
@@ -122,7 +121,7 @@ class _DownloadMissingCoversScreenState
 
     Future<void> onBookChecked(
       Book book,
-      MissingCoverReason? reason, {
+      OLLookupProblem? reason, {
       String? url,
     }) async {
       uncheckedBooks.remove(book.id);
@@ -148,7 +147,7 @@ class _DownloadMissingCoversScreenState
         if (!mounted) return;
 
         failedInRow =
-            reason == MissingCoverReason.downloadFailed ? failedInRow + 1 : 0;
+            reason == OLLookupProblem.downloadFailed ? failedInRow + 1 : 0;
 
         await onBookChecked(book, reason, url: url);
         if (!mounted) return;
@@ -190,7 +189,7 @@ class _DownloadMissingCoversScreenState
       for (final book in batch) {
         if (coverUrls[book.isbn] != null) continue;
 
-        await onBookChecked(book, MissingCoverReason.notFound);
+        await onBookChecked(book, OLLookupProblem.notFound);
         if (!mounted) return;
       }
     }
@@ -199,7 +198,7 @@ class _DownloadMissingCoversScreenState
     if (!mounted) return;
 
     for (final book in uncheckedBooks.values.toList()) {
-      await onBookChecked(book, MissingCoverReason.downloadFailed);
+      await onBookChecked(book, OLLookupProblem.downloadFailed);
       if (!mounted) return;
     }
 
@@ -208,10 +207,10 @@ class _DownloadMissingCoversScreenState
     });
   }
 
-  Future<void> _tryAgain(MissingCover missingCover) async {
+  Future<void> _tryAgain(OLLookupResult missingCover) async {
     final book = missingCover.book;
     var url = missingCover.coverUrl;
-    MissingCoverReason? reason = MissingCoverReason.downloadFailed;
+    OLLookupProblem? reason = OLLookupProblem.downloadFailed;
 
     setState(() {
       _missingCovers[book.id!] = missingCover.copyWith(isLoading: true);
@@ -222,7 +221,7 @@ class _DownloadMissingCoversScreenState
       url = coverUrls?[book.isbn];
 
       if (coverUrls != null && url == null) {
-        reason = MissingCoverReason.notFound;
+        reason = OLLookupProblem.notFound;
       }
     }
 
@@ -233,7 +232,7 @@ class _DownloadMissingCoversScreenState
 
   Future<void> _saveResult(
     Book book,
-    MissingCoverReason? reason, {
+    OLLookupProblem? reason, {
     String? coverUrl,
   }) async {
     // the book could be edited or deleted in the meantime
@@ -248,7 +247,7 @@ class _DownloadMissingCoversScreenState
       } else {
         _setMissingCover(
           currentBook,
-          reason ?? MissingCoverReason.removed,
+          reason ?? OLLookupProblem.removed,
           coverUrl: coverUrl,
         );
       }
@@ -264,11 +263,11 @@ class _DownloadMissingCoversScreenState
   void _onIsbnChanged(Book book) {
     if (_hasIsbn(book)) {
       _tryAgain(
-        MissingCover(book: book, reason: MissingCoverReason.downloadFailed),
+        OLLookupResult(book: book, reason: OLLookupProblem.downloadFailed),
       );
     } else {
       setState(() {
-        _setMissingCover(book, MissingCoverReason.noIsbn);
+        _setMissingCover(book, OLLookupProblem.noIsbn);
       });
     }
   }
@@ -291,17 +290,17 @@ class _DownloadMissingCoversScreenState
     }
   }
 
-  Future<MissingCoverReason?> _downloadCover(Book book, String url) async {
+  Future<OLLookupProblem?> _downloadCover(Book book, String url) async {
     try {
       final isDownloaded = await bookCubit.downloadCover(book, url);
-      if (!isDownloaded) return MissingCoverReason.notFound;
+      if (!isDownloaded) return OLLookupProblem.notFound;
 
       final currentBook = await bookCubit.getBook(book.id!);
       if (currentBook != null && mounted) _updateOpenBook(currentBook);
 
       return null;
     } catch (error) {
-      return MissingCoverReason.downloadFailed;
+      return OLLookupProblem.downloadFailed;
     }
   }
 
@@ -332,10 +331,10 @@ class _DownloadMissingCoversScreenState
 
   void _setMissingCover(
     Book book,
-    MissingCoverReason reason, {
+    OLLookupProblem reason, {
     String? coverUrl,
   }) {
-    _missingCovers[book.id!] = MissingCover(
+    _missingCovers[book.id!] = OLLookupResult(
       book: book,
       reason: reason,
       coverUrl: coverUrl,
@@ -384,7 +383,7 @@ class _DownloadMissingCoversScreenState
 
     setState(() {
       _downloadedBooks.removeWhere((e) => e.id == book.id);
-      _setMissingCover(currentBook, MissingCoverReason.removed);
+      _setMissingCover(currentBook, OLLookupProblem.removed);
     });
 
     if (currentBook.isbn != book.isbn) _onIsbnChanged(currentBook);
@@ -458,11 +457,11 @@ class _DownloadMissingCoversScreenState
                   ),
                   if (_missingCovers.isNotEmpty)
                     SliverToBoxAdapter(child: _buildMissingCoversHeader()),
-                  MissingCoversList(
+                  OLLookupProblemsList(
                     key: const ValueKey('missing_covers'),
-                    missingCovers: _missingCovers.values.toList(),
+                    results: _missingCovers.values.toList(),
                     onBookPressed: (book) =>
-                        _openBook(book, 'missing_cover_${book.id}'),
+                        _openBook(book, 'ol_lookup_book_${book.id}'),
                     onEditPressed: _editBook,
                     onTryAgainPressed: _tryAgain,
                   ),
@@ -554,7 +553,7 @@ class _DownloadMissingCoversScreenState
           ),
         ),
         if (_isDownloading || _downloadedBooks.isNotEmpty)
-          DownloadedCoversRow(
+          UpdatedBooksRow(
             books: _downloadedBooks,
             onBookPressed: _openBook,
           ),

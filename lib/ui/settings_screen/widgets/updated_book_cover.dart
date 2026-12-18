@@ -5,8 +5,8 @@ import 'package:openreads/model/book.dart';
 import 'package:openreads/ui/common/motion/press_scale.dart';
 import 'package:openreads/ui/common/no_cover_card.dart';
 
-class MissingCoverView extends StatelessWidget {
-  const MissingCoverView({
+class UpdatedBookCover extends StatelessWidget {
+  const UpdatedBookCover({
     super.key,
     required this.book,
     required this.heroTag,
