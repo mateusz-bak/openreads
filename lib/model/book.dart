@@ -1,10 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
-import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/model/reading.dart';
 import 'package:openreads/model/book_from_backup_v3.dart';
@@ -22,8 +20,10 @@ class Book {
   int? pages;
   String? publisher;
   int? publicationYear;
+  int? originalPublicationYear;
   String? isbn;
-  String? olid;
+  String? olWorkId;
+  String? olEditionId;
   String? tags;
   String? myReview;
   String? notes;
@@ -48,8 +48,10 @@ class Book {
     this.pages,
     this.publisher,
     this.publicationYear,
+    this.originalPublicationYear,
     this.isbn,
-    this.olid,
+    this.olWorkId,
+    this.olEditionId,
     this.tags,
     this.myReview,
     this.notes,
@@ -99,8 +101,14 @@ class Book {
       pages: json['pages'],
       publisher: json['publisher'],
       publicationYear: json['publication_year'],
+      originalPublicationYear: json['original_publication_year'],
       isbn: json['isbn'],
-      olid: json['olid'],
+      olWorkId: json.containsKey('ol_work_id')
+          ? json['ol_work_id']
+          : parseOLWorkId(json['olid']),
+      olEditionId: json.containsKey('ol_edition_id')
+          ? json['ol_edition_id']
+          : parseOLEditionId(json['olid']),
       tags: json['tags'],
       myReview: json['my_review'],
       notes: json['notes'],
@@ -140,8 +148,10 @@ class Book {
     int? pages,
     String? publisher,
     int? publicationYear,
+    int? originalPublicationYear,
     String? isbn,
-    String? olid,
+    String? olWorkId,
+    String? olEditionId,
     String? tags,
     String? myReview,
     String? notes,
@@ -166,8 +176,11 @@ class Book {
       pages: pages ?? this.pages,
       publisher: publisher ?? this.publisher,
       publicationYear: publicationYear ?? this.publicationYear,
+      originalPublicationYear:
+          originalPublicationYear ?? this.originalPublicationYear,
       isbn: isbn ?? this.isbn,
-      olid: olid ?? this.olid,
+      olWorkId: olWorkId ?? this.olWorkId,
+      olEditionId: olEditionId ?? this.olEditionId,
       tags: tags ?? this.tags,
       myReview: myReview ?? this.myReview,
       notes: notes ?? this.notes,
@@ -195,8 +208,10 @@ class Book {
       pages: pages,
       publisher: publisher,
       publicationYear: publicationYear,
+      originalPublicationYear: originalPublicationYear,
       isbn: isbn,
-      olid: olid,
+      olWorkId: olWorkId,
+      olEditionId: olEditionId,
       tags: tags,
       myReview: myReview,
       notes: notes,
@@ -231,7 +246,8 @@ class Book {
       publisher: oldBook.bookPublisher,
       publicationYear: oldBook.bookPublishYear,
       isbn: oldBook.bookISBN13 ?? oldBook.bookISBN10,
-      olid: oldBook.bookOLID,
+      olWorkId: parseOLWorkId(oldBook.bookOLID),
+      olEditionId: parseOLEditionId(oldBook.bookOLID),
       tags: oldBook.bookTags != null && oldBook.bookTags != 'null'
           ? jsonDecode(oldBook.bookTags!).join('|||||')
           : null, //TODO: improve saving tags
@@ -281,8 +297,10 @@ class Book {
       'pages': pages,
       'publisher': publisher,
       'publication_year': publicationYear,
+      'original_publication_year': originalPublicationYear,
       'isbn': isbn,
-      'olid': olid,
+      'ol_work_id': olWorkId,
+      'ol_edition_id': olEditionId,
       'tags': tags,
       'my_review': myReview,
       'notes': notes,
@@ -301,6 +319,18 @@ class Book {
       'date_added': dateAdded.toIso8601String(),
       'date_modified': dateModified.toIso8601String(),
     };
+  }
+
+  static String? parseOLWorkId(String? olid) => _parseOLID(olid, 'W');
+
+  static String? parseOLEditionId(String? olid) => _parseOLID(olid, 'M');
+
+  // accepts OL123W as well as /works/OL123W
+  static String? _parseOLID(String? olid, String type) {
+    final id = olid?.trim().split('/').last.toUpperCase();
+    if (id == null || !id.startsWith('OL') || !id.endsWith(type)) return null;
+
+    return id;
   }
 
   File? getCoverFile() {

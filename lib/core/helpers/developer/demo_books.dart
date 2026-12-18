@@ -99,7 +99,7 @@ class DemoBooks {
       subtitle: json['subtitle'],
       author: json['author'],
       isbn: json['isbn'],
-      olid: json['olid'],
+      olEditionId: json['olEditionId'],
       status: status,
       pages: json['pages'],
       publicationYear: json['publicationYear'],

@@ -264,10 +264,12 @@ class BookScreen extends StatelessWidget {
             children: [
               _buildBookFormatDetail(state),
               _buildPublisherDetail(state, context),
+              _buildOriginalPublicationYearDetail(state),
               _buildPublicationYearDetail(state),
               _buildPagesDetail(state),
               _buildISBNDetail(state),
-              _buildOLIDDetail(state),
+              _buildOLWorkIdDetail(state),
+              _buildOLEditionIdDetail(state),
             ],
           ),
         ),
@@ -335,11 +337,20 @@ class BookScreen extends StatelessWidget {
         : const SizedBox();
   }
 
-  Widget _buildOLIDDetail(Book state) {
-    return (state.olid != null)
+  Widget _buildOLWorkIdDetail(Book state) {
+    return (state.olWorkId != null)
         ? BookDetail(
-            title: LocaleKeys.open_library_ID.tr(),
-            text: (state.olid ?? "").toString(),
+            title: LocaleKeys.ol_work_id.tr(),
+            text: state.olWorkId ?? "",
+          )
+        : const SizedBox();
+  }
+
+  Widget _buildOLEditionIdDetail(Book state) {
+    return (state.olEditionId != null)
+        ? BookDetail(
+            title: LocaleKeys.ol_edition_id.tr(),
+            text: state.olEditionId ?? "",
           )
         : const SizedBox();
   }
@@ -388,6 +399,15 @@ class BookScreen extends StatelessWidget {
                 ),
               ),
             ),
+          )
+        : const SizedBox();
+  }
+
+  Widget _buildOriginalPublicationYearDetail(Book state) {
+    return (state.originalPublicationYear != null)
+        ? BookDetail(
+            title: LocaleKeys.first_published.tr(),
+            text: (state.originalPublicationYear ?? "").toString(),
           )
         : const SizedBox();
   }

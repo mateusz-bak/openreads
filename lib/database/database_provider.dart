@@ -34,7 +34,7 @@ class DatabaseProvider {
 
     return await openDatabase(
       path,
-      version: 9,
+      version: 10,
       onCreate: (Database db, int version) async {
         await db.execute("CREATE TABLE booksTable ("
             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -53,7 +53,9 @@ class DatabaseProvider {
             "pages INTEGER, "
             "publication_year INTEGER, "
             "isbn TEXT, "
-            "olid TEXT, "
+            "ol_work_id TEXT, "
+            "ol_edition_id TEXT, "
+            "original_publication_year INTEGER, "
             "tags TEXT, "
             "my_review TEXT, "
             "notes TEXT, "
@@ -92,6 +94,9 @@ class DatabaseProvider {
               break;
             case 8:
               _updateBookDatabaseV8toLatest(batch);
+              break;
+            case 9:
+              _updateBookDatabaseV9toLatest(batch);
               break;
           }
 
@@ -142,6 +147,15 @@ class DatabaseProvider {
     "ALTER TABLE booksTable ADD publisher TEXT",
   ];
 
+  final migrationScriptsV10 = [
+    "ALTER TABLE booksTable ADD ol_work_id TEXT",
+    "ALTER TABLE booksTable ADD ol_edition_id TEXT",
+    "ALTER TABLE booksTable ADD original_publication_year INTEGER",
+    "UPDATE booksTable SET olid = UPPER(TRIM(REPLACE(REPLACE(olid, '/works/', ''), '/books/', '')))",
+    "UPDATE booksTable SET ol_work_id = olid WHERE olid GLOB 'OL*W'",
+    "UPDATE booksTable SET ol_edition_id = olid WHERE olid GLOB 'OL*M'",
+  ];
+
   void _updateBookDatabaseV1toLatest(Batch batch) {
     _executeBatch(
       batch,
@@ -152,7 +166,8 @@ class DatabaseProvider {
           migrationScriptsV6 +
           migrationScriptsV7 +
           migrationScriptsV8 +
-          migrationScriptsV9,
+          migrationScriptsV9 +
+          migrationScriptsV10,
     );
   }
 
@@ -165,7 +180,8 @@ class DatabaseProvider {
           migrationScriptsV6 +
           migrationScriptsV7 +
           migrationScriptsV8 +
-          migrationScriptsV9,
+          migrationScriptsV9 +
+          migrationScriptsV10,
     );
   }
 
@@ -177,7 +193,8 @@ class DatabaseProvider {
           migrationScriptsV6 +
           migrationScriptsV7 +
           migrationScriptsV8 +
-          migrationScriptsV9,
+          migrationScriptsV9 +
+          migrationScriptsV10,
     );
   }
 
@@ -188,7 +205,8 @@ class DatabaseProvider {
           migrationScriptsV6 +
           migrationScriptsV7 +
           migrationScriptsV8 +
-          migrationScriptsV9,
+          migrationScriptsV9 +
+          migrationScriptsV10,
     );
   }
 
@@ -198,28 +216,39 @@ class DatabaseProvider {
       migrationScriptsV6 +
           migrationScriptsV7 +
           migrationScriptsV8 +
-          migrationScriptsV9,
+          migrationScriptsV9 +
+          migrationScriptsV10,
     );
   }
 
   void _updateBookDatabaseV6toLatest(Batch batch) {
     _executeBatch(
       batch,
-      migrationScriptsV7 + migrationScriptsV8 + migrationScriptsV9,
+      migrationScriptsV7 +
+          migrationScriptsV8 +
+          migrationScriptsV9 +
+          migrationScriptsV10,
     );
   }
 
   void _updateBookDatabaseV7toLatest(Batch batch) {
     _executeBatch(
       batch,
-      migrationScriptsV8 + migrationScriptsV9,
+      migrationScriptsV8 + migrationScriptsV9 + migrationScriptsV10,
     );
   }
 
   void _updateBookDatabaseV8toLatest(Batch batch) {
     _executeBatch(
       batch,
-      migrationScriptsV9,
+      migrationScriptsV9 + migrationScriptsV10,
+    );
+  }
+
+  void _updateBookDatabaseV9toLatest(Batch batch) {
+    _executeBatch(
+      batch,
+      migrationScriptsV10,
     );
   }
 }
