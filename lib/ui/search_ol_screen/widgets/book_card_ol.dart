@@ -42,6 +42,13 @@ class _BookCardOLState extends State<BookCardOL>
   static const double _editionWidth = 80;
   static const int _editionsLimit = 1000; // the most Open Library allows
   static const double _sectionInset = 5;
+  static const double _coverSwapOffset = 40;
+  static const double _textSwapOffset = 16;
+  static const Curve _swapEnterCurve = Interval(
+    0.12,
+    1,
+    curve: Curves.easeOutBack,
+  );
 
   bool _isAdding = false;
   bool _isExpanded = false;
@@ -285,46 +292,110 @@ class _BookCardOLState extends State<BookCardOL>
                 _buildStackedEdition(context, 2),
                 _buildStackedEdition(context, 1),
               ],
-              cover != null
-                  ? Skeleton.replace(
-                      replacement: const Bone(
-                        width: _coverWidth,
-                        height: _coverHeight,
-                        uniRadius: 2,
-                      ),
-                      child: _buildCoverHero(
-                        isSkeleton,
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: CachedNetworkImage(
-                            imageUrl: '${coverBaseUrl}b/id/$cover-M.jpg',
-                            fit: BoxFit.contain,
-                            fadeInDuration: context.motion(AppMotion.short),
-                            fadeOutDuration: context.motion(AppMotion.short),
-                            placeholder: (context, url) =>
-                                const AppSkeletonizer(
-                              zone: true,
-                              child: Bone(
-                                width: _coverWidth,
-                                height: _coverHeight,
-                                uniRadius: 2,
+              _buildCoverSwitcher(
+                context,
+                cover,
+                cover != null
+                    ? Skeleton.replace(
+                        replacement: const Bone(
+                          width: _coverWidth,
+                          height: _coverHeight,
+                          uniRadius: 2,
+                        ),
+                        child: _buildCoverHero(
+                          isSkeleton,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: CachedNetworkImage(
+                              imageUrl: '${coverBaseUrl}b/id/$cover-M.jpg',
+                              fit: BoxFit.contain,
+                              fadeInDuration: context.motion(AppMotion.short),
+                              fadeOutDuration: context.motion(AppMotion.short),
+                              placeholder: (context, url) =>
+                                  const AppSkeletonizer(
+                                zone: true,
+                                child: Bone(
+                                  width: _coverWidth,
+                                  height: _coverHeight,
+                                  uniRadius: 2,
+                                ),
                               ),
+                              errorWidget: (context, url, error) =>
+                                  NoCoverCard(title: _title),
                             ),
-                            errorWidget: (context, url, error) =>
-                                NoCoverCard(title: _title),
                           ),
                         ),
+                      )
+                    : SizedBox(
+                        width: _coverWidth,
+                        height: _coverHeight,
+                        child: NoCoverCard(title: _title),
                       ),
-                    )
-                  : SizedBox(
-                      width: _coverWidth,
-                      height: _coverHeight,
-                      child: NoCoverCard(title: _title),
-                    ),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCoverSwitcher(BuildContext context, int? cover, Widget child) {
+    final switcher = AnimatedSwitcher(
+      duration: context.motion(AppMotion.long),
+      reverseDuration: context.motion(AppMotion.medium),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.bottomLeft,
+        children: [...previous, if (current != null) current],
+      ),
+      transitionBuilder: (child, animation) =>
+          _buildSwap(_coverSwapOffset, child, animation),
+      // editions without a cover share the no cover card, it doesn't slide
+      child: KeyedSubtree(
+        key: ValueKey(cover != null ? _edition?.key : null),
+        child: child,
+      ),
+    );
+
+    // AnimatedSize throws when its duration is zero
+    if (context.reduceMotion) return switcher;
+
+    // the stacked editions follow the height of the new cover
+    return AnimatedSize(
+      duration: AppMotion.medium,
+      curve: AppMotion.standard,
+      alignment: Alignment.bottomLeft,
+      clipBehavior: Clip.none,
+      child: switcher,
+    );
+  }
+
+  // the old child slides out to the left, the new one comes in from the right
+  Widget _buildSwap(
+    double distance,
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final isLeaving = animation.status == AnimationStatus.reverse;
+        final progress = isLeaving
+            ? 1 - AppMotion.standard.transform(1 - animation.value)
+            : _swapEnterCurve.transform(animation.value);
+        final offset = distance * (1 - progress);
+
+        return HeroMode(
+          enabled: !isLeaving,
+          child: Opacity(
+            opacity: progress.clamp(0, 1),
+            child: Transform.translate(
+              offset: Offset(isLeaving ? -offset : offset, 0),
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -377,27 +448,25 @@ class _BookCardOLState extends State<BookCardOL>
             overflow: TextOverflow.ellipsis,
             style: detailsStyle,
           ),
-        Text(
+        _buildSwitchingText(
+          context,
           _title,
           maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
         ),
         if (_subtitle != null)
-          Text(
+          _buildSwitchingText(
+            context,
             _subtitle!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 13),
           ),
         if (_originalTitle != null)
-          Text(
+          _buildSwitchingText(
+            context,
             _originalTitle!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: detailsStyle.copyWith(fontStyle: FontStyle.italic),
           ),
         const SizedBox(height: 5),
@@ -410,13 +479,33 @@ class _BookCardOLState extends State<BookCardOL>
         const SizedBox(height: 5),
         for (final line in [_editionLine, _formatAndPages])
           if (line.isNotEmpty)
-            Text(
-              line,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: detailsStyle,
-            ),
+            _buildSwitchingText(context, line, style: detailsStyle),
       ],
+    );
+  }
+
+  Widget _buildSwitchingText(
+    BuildContext context,
+    String text, {
+    int maxLines = 1,
+    required TextStyle style,
+  }) {
+    return AnimatedSwitcher(
+      duration: context.motion(AppMotion.long),
+      reverseDuration: context.motion(AppMotion.short),
+      transitionBuilder: (child, animation) =>
+          _buildSwap(_textSwapOffset, child, animation),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topLeft,
+        children: [...previous, if (current != null) current],
+      ),
+      child: Text(
+        text,
+        key: ValueKey(text),
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
     );
   }
 
