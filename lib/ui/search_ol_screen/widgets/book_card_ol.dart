@@ -11,6 +11,7 @@ import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/model/ol_search_result.dart';
 import 'package:openreads/resources/open_library_service.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
+import 'package:openreads/ui/common/motion/grow_in.dart';
 import 'package:openreads/ui/common/motion/press_scale.dart';
 import 'package:openreads/ui/common/no_cover_card.dart';
 import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
@@ -58,6 +59,7 @@ class _BookCardOLState extends State<BookCardOL>
   bool _hasAppLanguageEditions = false;
   OLEditionResult? _selectedEdition;
   OLEditionResult? _fullMatchedEdition;
+  final Set<String> _loadingCovers = {};
 
   OLSearchResultDoc get _work => widget.result;
 
@@ -273,6 +275,7 @@ class _BookCardOLState extends State<BookCardOL>
 
   Widget _buildCover(BuildContext context, bool isSkeleton) {
     final cover = _cover;
+    final coverUrl = '${coverBaseUrl}b/id/$cover-M.jpg';
 
     // the cover keeps its own shape, the slot keeps the card from jumping
     return SizedBox(
@@ -307,19 +310,33 @@ class _BookCardOLState extends State<BookCardOL>
                           ClipRRect(
                             borderRadius: BorderRadius.circular(2),
                             child: CachedNetworkImage(
-                              imageUrl: '${coverBaseUrl}b/id/$cover-M.jpg',
+                              imageUrl: coverUrl,
                               fit: BoxFit.contain,
-                              fadeInDuration: context.motion(AppMotion.short),
+                              fadeInDuration: Duration.zero,
                               fadeOutDuration: context.motion(AppMotion.short),
-                              placeholder: (context, url) =>
-                                  const AppSkeletonizer(
-                                zone: true,
-                                child: Bone(
-                                  width: _coverWidth,
-                                  height: _coverHeight,
-                                  uniRadius: 2,
-                                ),
-                              ),
+                              placeholder: (context, url) {
+                                _loadingCovers.add(url);
+
+                                return const AppSkeletonizer(
+                                  zone: true,
+                                  child: Bone(
+                                    width: _coverWidth,
+                                    height: _coverHeight,
+                                    uniRadius: 2,
+                                  ),
+                                );
+                              },
+                              // covers already in the cache show up at once
+                              imageBuilder: (context, image) {
+                                final coverImage = Image(
+                                  image: image,
+                                  fit: BoxFit.contain,
+                                );
+
+                                return _loadingCovers.contains(coverUrl)
+                                    ? GrowIn(child: coverImage)
+                                    : coverImage;
+                              },
                               errorWidget: (context, url, error) =>
                                   NoCoverCard(title: _title),
                             ),
