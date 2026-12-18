@@ -319,4 +319,7 @@ abstract class LocaleKeys {
   static const no_isbn = 'no_isbn';
   static const download_failed = 'download_failed';
   static const more_editions = 'more_editions';
+  static const first_published = 'first_published';
+  static const ol_work_id = 'ol_work_id';
+  static const ol_edition_id = 'ol_edition_id';
 }

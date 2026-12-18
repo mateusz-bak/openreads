@@ -51,7 +51,7 @@
     "enter_author": "Enter the author",
     "enter_publisher": "Enter the publisher",
     "enter_pages": "Number of pages",
-    "enter_publication_year": "Publication year",
+    "enter_publication_year": "Edition year",
     "enter_description": "Enter the description",
     "isbn": "ISBN",
     "open_library_ID": "Open Library ID",
@@ -315,5 +315,8 @@
     "editions_loading_error": "Could not load all editions",
     "no_isbn": "No ISBN",
     "download_failed": "Download failed",
-    "more_editions": "More editions"
+    "more_editions": "More editions",
+    "first_published": "First published",
+    "ol_work_id": "Open Library work ID",
+    "ol_edition_id": "Open Library edition ID"
 }

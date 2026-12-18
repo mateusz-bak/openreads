@@ -137,7 +137,7 @@ class CSVExport {
             ? book.publicationYear.toString()
             : '');
         newRow.add(book.isbn ?? '');
-        newRow.add(book.olid ?? '');
+        newRow.add(book.olEditionId ?? book.olWorkId ?? '');
         newRow.add(book.tags ?? '');
         newRow.add(book.myReview ?? '');
         newRow.add(book.notes ?? '');
