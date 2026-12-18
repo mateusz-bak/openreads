@@ -12,12 +12,17 @@ class UpdatedBooksRow extends StatefulWidget {
     super.key,
     required this.books,
     required this.onBookPressed,
+    this.captionBuilder,
   });
 
   static const double height = 168;
+  static const double _captionHeight = 24;
 
   final List<Book> books;
   final Future<void> Function(Book book, String heroTag) onBookPressed;
+  final String? Function(Book book)? captionBuilder;
+
+  double get _height => height + (captionBuilder != null ? _captionHeight : 0);
 
   @override
   State<UpdatedBooksRow> createState() => _UpdatedBooksRowState();
@@ -123,7 +128,7 @@ class _UpdatedBooksRowState extends State<UpdatedBooksRow> {
     final scrollBehavior = ScrollConfiguration.of(context);
 
     return SizedBox(
-      height: UpdatedBooksRow.height,
+      height: widget._height,
       child: NotificationListener<ScrollEndNotification>(
         onNotification: (_) {
           Future(_addWaitingCovers);
@@ -187,12 +192,35 @@ class _UpdatedBooksRowState extends State<UpdatedBooksRow> {
         padding: const EdgeInsetsDirectional.only(end: _spacing),
         child: SizedBox(
           width: _coverWidth,
-          height: UpdatedBooksRow.height,
-          child: UpdatedBookCover(
-            book: book,
-            heroTag: _getHeroTag(book),
-            onPressed: () => _onBookPressed(book),
+          height: widget._height,
+          child: Column(
+            children: [
+              SizedBox(
+                height: UpdatedBooksRow.height,
+                child: UpdatedBookCover(
+                  book: book,
+                  heroTag: _getHeroTag(book),
+                  onPressed: () => _onBookPressed(book),
+                ),
+              ),
+              if (widget.captionBuilder != null) _buildCaption(book),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCaption(Book book) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        widget.captionBuilder!(book) ?? '',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 12,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
     );

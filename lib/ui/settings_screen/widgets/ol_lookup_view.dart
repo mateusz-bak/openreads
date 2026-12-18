@@ -33,6 +33,7 @@ class OLLookupView extends StatelessWidget {
     required this.onStartPressed,
     required this.onTryAgainAllPressed,
     required this.onTryAgainPressed,
+    this.captionBuilder,
   });
 
   final String title;
@@ -50,6 +51,7 @@ class OLLookupView extends StatelessWidget {
   final Function() onStartPressed;
   final Function() onTryAgainAllPressed;
   final Function(OLLookupResult result) onTryAgainPressed;
+  final String? Function(Book book)? captionBuilder;
 
   Future<void> _openBook(
     BuildContext context,
@@ -201,6 +203,7 @@ class OLLookupView extends StatelessWidget {
           UpdatedBooksRow(
             books: updatedBooks,
             onBookPressed: (book, heroTag) => _openBook(context, book, heroTag),
+            captionBuilder: captionBuilder,
           ),
       ],
     );

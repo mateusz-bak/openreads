@@ -29,12 +29,15 @@ class OLLookupProblemTile extends StatelessWidget {
         return LocaleKeys.download_failed.tr();
       case OLLookupProblem.removed:
         return LocaleKeys.no_cover.tr();
+      case OLLookupProblem.bookNotFound:
+        return LocaleKeys.no_search_results.tr();
     }
   }
 
   String _getButtonText() {
     switch (result.reason) {
       case OLLookupProblem.noIsbn:
+      case OLLookupProblem.bookNotFound:
         return LocaleKeys.edit_book.tr();
       case OLLookupProblem.notFound:
       case OLLookupProblem.removed:
@@ -52,17 +55,7 @@ class OLLookupProblemTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer
-                    .withAlpha(80),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            _buildCover(context),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -93,6 +86,31 @@ class OLLookupProblemTile extends StatelessWidget {
             _buildButton(),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildCover(BuildContext context) {
+    final coverFile = result.book.getCoverFile();
+
+    if (coverFile != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: Image.file(
+          coverFile,
+          width: 40,
+          height: 60,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    return Container(
+      width: 40,
+      height: 60,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer.withAlpha(80),
+        borderRadius: BorderRadius.circular(2),
       ),
     );
   }

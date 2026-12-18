@@ -322,4 +322,8 @@ abstract class LocaleKeys {
   static const first_published = 'first_published';
   static const ol_work_id = 'ol_work_id';
   static const ol_edition_id = 'ol_edition_id';
+  static const complete_book_details = 'complete_book_details';
+  static const complete_book_details_explanation =
+      'complete_book_details_explanation';
+  static const updated_books = 'updated_books';
 }

@@ -1,1 +1,1 @@
-enum OLLookupProblem { noIsbn, notFound, downloadFailed, removed }
+enum OLLookupProblem { noIsbn, notFound, downloadFailed, removed, bookNotFound }
