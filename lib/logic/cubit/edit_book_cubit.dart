@@ -74,13 +74,14 @@ class EditBookCubit extends Cubit<Book> {
 
   void setOLWorkId(String olWorkId) {
     final book = state.copyWith();
-    book.olWorkId = olWorkId.isNotEmpty ? olWorkId : null;
+    book.olWorkId = olWorkId.isNotEmpty ? olWorkId.toUpperCase() : null;
     emit(book);
   }
 
   void setOLEditionId(String olEditionId) {
     final book = state.copyWith();
-    book.olEditionId = olEditionId.isNotEmpty ? olEditionId : null;
+    book.olEditionId =
+        olEditionId.isNotEmpty ? olEditionId.toUpperCase() : null;
     emit(book);
   }
 
