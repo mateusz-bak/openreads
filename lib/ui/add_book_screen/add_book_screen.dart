@@ -727,9 +727,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
         ),
         BookStatusRow(
           animDuration: context.motion(AppMotion.medium),
-          defaultHeight: Constants.formHeight,
         ),
-        const SizedBox(height: 10),
         BookRatingBar(
           animDuration: context.motion(AppMotion.medium),
         ),

@@ -118,7 +118,9 @@ class _SparkBurstPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final progress = AppMotion.enter.transform(animation.value);
-    final alpha = (255 * (1 - animation.value)).round();
+    // faded in, so slow first frames don't show the sparks bunched up
+    final fadeIn = min(1.0, animation.value / 0.15);
+    final alpha = (255 * fadeIn * (1 - animation.value)).round();
     final paint = Paint();
 
     for (var i = 0; i < distances.length; i++) {
