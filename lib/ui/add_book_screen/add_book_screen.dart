@@ -66,6 +66,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final _olWorkIdCtrl = TextEditingController();
   final _olEditionIdCtrl = TextEditingController();
   final _tagsCtrl = TextEditingController();
+
+  // readings added after the form opens grow in
+  Set<Reading> _readingsOnOpen = {};
   final _myReviewCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
 
@@ -535,6 +538,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _isTitleGroupOpen = book.title.isEmpty;
     _setDefaultTags(book);
     _setDefaultReading(book);
+    _readingsOnOpen = context.read<EditBookCubit>().state.readings.toSet();
     _prefillBookDetails(book);
     _attachListeners();
     _downloadInitData();
@@ -745,8 +749,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 ...state.readings.asMap().entries.map(
                   (entry) {
                     return ReadingRow(
+                      key: ObjectKey(entry.value),
                       index: entry.key,
+                      count: state.readings.length,
                       reading: entry.value,
+                      growIn: !_readingsOnOpen.contains(entry.value),
                     );
                   },
                 ),

@@ -214,7 +214,7 @@ class EditBookCubit extends Cubit<Book> {
   void addNewReading(Reading reading) {
     List<Reading> readings = state.readings;
 
-    readings.add(reading);
+    readings.insert(0, reading);
 
     final book = state.copyWith();
     book.readings = readings;
