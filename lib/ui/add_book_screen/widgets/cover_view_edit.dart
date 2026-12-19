@@ -140,6 +140,11 @@ class _CoverViewEditState extends State<CoverViewEdit> {
     _setCoverLoading(false);
   }
 
+  void _removeCover(BuildContext context) {
+    Navigator.of(context).pop();
+    _deleteCover(context);
+  }
+
   _loadCoverFromOpenLibrary(BuildContext context) async {
     Navigator.of(context).pop();
 
@@ -224,6 +229,7 @@ class _CoverViewEditState extends State<CoverViewEdit> {
             searchForCoverOnline: () => _searchForCoverOnline(context),
             loadCoverFromOpenLibrary: () => _loadCoverFromOpenLibrary(context),
             editCurrentCover: () => _editCurrentCover(context),
+            removeCover: () => _removeCover(context),
           );
         },
       );
@@ -239,6 +245,7 @@ class _CoverViewEditState extends State<CoverViewEdit> {
             searchForCoverOnline: () => _searchForCoverOnline(context),
             loadCoverFromOpenLibrary: () => _loadCoverFromOpenLibrary(context),
             editCurrentCover: () => _editCurrentCover(context),
+            removeCover: () => _removeCover(context),
           );
         },
       );
