@@ -2,13 +2,13 @@
 
 import 'dart:io';
 
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/resources/open_library_service.dart';
@@ -25,12 +25,10 @@ import 'package:openreads/ui/search_covers_screen/search_covers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CoverViewEdit extends StatefulWidget {
-  const CoverViewEdit({
-    super.key,
-    this.fadeInBackground = true,
-  });
+  const CoverViewEdit({super.key});
 
-  final bool fadeInBackground;
+  static const double width = 130;
+  static const double height = 195;
 
   static showInfoSnackbar(String message) {
     final snackBar = SnackBar(content: Text(message));
@@ -254,147 +252,136 @@ class _CoverViewEditState extends State<CoverViewEdit> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _isCoverLoading
-            ? const LinearProgressIndicator(minHeight: 3)
-            : const SizedBox(height: 3),
-        const SizedBox(height: 5),
-        Builder(builder: (context) {
-          return BlocBuilder<EditBookCoverCubit, Uint8List?>(
-            buildWhen: (p, c) {
-              return p != c;
-            },
-            builder: (context, state) {
-              if (state != null) {
-                return _buildCoverViewEdit(
-                  context,
-                  () => showCoverLoadBottomSheet(context),
-                );
-              } else {
-                return CoverPlaceholder(
-                  defaultHeight: Constants.formHeight,
-                  onPressed: () => showCoverLoadBottomSheet(context),
-                );
-              }
-            },
-          );
-        }),
-      ],
-    );
-  }
+    final colorScheme = Theme.of(context).colorScheme;
 
-  Widget _buildCoverViewEdit(
-    BuildContext context,
-    Function() onTap,
-  ) {
-    return LayoutBuilder(builder: (context, boxConstraints) {
-      return InkWell(
-        onTap: onTap,
-        child: Stack(
-          children: [
-            SizedBox(
-              width: boxConstraints.maxWidth,
-              height: boxConstraints.maxWidth / 1.2,
+    return BlocBuilder<EditBookCoverCubit, Uint8List?>(
+      buildWhen: (p, c) => p != c,
+      builder: (context, cover) {
+        final box = SizedBox(
+          width: CoverViewEdit.width,
+          height: CoverViewEdit.height,
+          child: Material(
+            color: cover != null
+                ? Colors.transparent
+                : colorScheme.primary.withAlpha(26),
+            borderRadius: BorderRadius.circular(cornerRadius),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => showCoverLoadBottomSheet(context),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  BlocBuilder<EditBookCoverCubit, Uint8List?>(
-                    builder: (context, state) {
-                      return _buildBlurHash(
-                        context,
-                        context.read<EditBookCubit>().state.blurHash,
-                        boxConstraints,
-                      );
-                    },
-                  ),
+                  cover != null
+                      ? _buildCoverImage(cover)
+                      : _buildNoCover(colorScheme),
+                  if (cover != null || _isCoverLoading)
+                    Positioned(
+                      right: 4,
+                      bottom: 4,
+                      child: _buildBadge(colorScheme),
+                    ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Center(
-                child: Container(
-                  height: (boxConstraints.maxWidth / 1.2) - 40,
-                  width: boxConstraints.maxWidth - 40,
-                  decoration: const BoxDecoration(
-                    color: Colors.transparent,
-                  ),
-                  child: Stack(
-                    children: [
-                      BlocBuilder<EditBookCoverCubit, Uint8List?>(
-                        builder: (context, state) {
-                          return Center(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(cornerRadius),
-                              child: (state != null)
-                                  ? Image.memory(
-                                      state,
-                                      fit: BoxFit.contain,
-                                      height:
-                                          (boxConstraints.maxWidth / 1.2) - 40,
-                                      frameBuilder: (
-                                        BuildContext context,
-                                        Widget child,
-                                        int? frame,
-                                        bool wasSynchronouslyLoaded,
-                                      ) {
-                                        if (wasSynchronouslyLoaded) {
-                                          return child;
-                                        }
-                                        return AnimatedOpacity(
-                                          opacity: frame == null ? 0 : 1,
-                                          duration:
-                                              context.motion(AppMotion.medium),
-                                          curve: AppMotion.enter,
-                                          child: child,
-                                        );
-                                      },
-                                    )
-                                  : const SizedBox(),
-                            ),
-                          );
-                        },
-                      ),
-                      Positioned(
-                        right: 1,
-                        bottom: 1,
-                        child: IconButton(
-                          style: IconButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            backgroundColor: Colors.red.shade400,
-                          ),
-                          icon: const FaIcon(FontAwesomeIcons.trash),
-                          onPressed: () => _deleteCover(context),
-                          iconSize: 16,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
+          ),
+        );
+
+        if (cover == null) return _buildDottedBorder(colorScheme, box);
+
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(cornerRadius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(51),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
-            ),
-          ],
-        ),
-      );
-    });
+            ],
+          ),
+          child: box,
+        );
+      },
+    );
   }
 
-  Widget _buildBlurHash(
-    BuildContext context,
-    String? blurHashString,
-    BoxConstraints boxConstraints,
-  ) {
-    if (blurHashString == null) {
-      return const SizedBox();
-    }
-
-    return SizedBox(
-      width: boxConstraints.maxWidth,
-      height: boxConstraints.maxWidth / 1.2,
-      child: CoverBackground(
-        blurHash: blurHashString,
-        fadeIn: widget.fadeInBackground,
+  Widget _buildDottedBorder(ColorScheme colorScheme, Widget child) {
+    return DottedBorder(
+      options: RoundedRectDottedBorderOptions(
+        radius: Radius.circular(cornerRadius),
+        dashPattern: const [8, 6],
+        color: colorScheme.onSurface.withAlpha(77),
+        strokeWidth: 2,
+        padding: EdgeInsets.zero,
       ),
+      child: child,
+    );
+  }
+
+  Widget _buildCoverImage(Uint8List cover) {
+    return Image.memory(
+      cover,
+      fit: BoxFit.cover,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded) return child;
+
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: context.motion(AppMotion.medium),
+          curve: AppMotion.enter,
+          child: child,
+        );
+      },
+    );
+  }
+
+  Widget _buildNoCover(ColorScheme colorScheme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.image, size: 28, color: colorScheme.primary),
+          const SizedBox(height: 6),
+          Text(
+            LocaleKeys.click_to_add_cover.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBadge(ColorScheme colorScheme) {
+    return Container(
+      width: 32,
+      height: 32,
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: colorScheme.secondaryContainer,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(51),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: _isCoverLoading
+          ? CircularProgressIndicator(
+              strokeWidth: 2,
+              color: colorScheme.onSecondaryContainer,
+            )
+          : Icon(
+              Icons.edit,
+              size: 18,
+              color: colorScheme.onSecondaryContainer,
+            ),
     );
   }
 }

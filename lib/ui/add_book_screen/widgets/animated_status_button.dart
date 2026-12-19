@@ -25,7 +25,7 @@ class AnimatedStatusButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double width = MediaQuery.of(context).size.width - 50;
+    double width = MediaQuery.of(context).size.width - 70;
     final selectedWidth = (2 / 5) * width;
     final unselectedWidth = (1 / 5) * width;
     final defaultWidth = (1 / 4) * width;
@@ -49,10 +49,10 @@ class AnimatedStatusButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(cornerRadius),
             color: isSelected
                 ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+                : Theme.of(context).colorScheme.surface,
           ),
           child: Padding(
-            padding: const EdgeInsets.all(2),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -64,16 +64,15 @@ class AnimatedStatusButton extends StatelessWidget {
                         ? Theme.of(context).colorScheme.onPrimary
                         : null,
                   ),
-                  FittedBox(
-                    child: Text(
-                      text,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.onPrimary
-                            : null,
-                      ),
+                  Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : null,
                     ),
                   ),
                 ],

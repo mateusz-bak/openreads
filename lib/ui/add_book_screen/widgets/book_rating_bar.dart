@@ -33,10 +33,7 @@ class BookRatingBar extends StatelessWidget {
                   width: double.infinity,
                   clipBehavior: Clip.hardEdge,
                   decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceVariant
-                        .withOpacity(0.5),
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(cornerRadius),
                   ),
                   child: Center(

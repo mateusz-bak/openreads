@@ -9,10 +9,13 @@ class BlurHashBackground extends StatelessWidget {
     super.key,
     required this.blurHash,
     this.opacity = 1.0,
+    this.fade,
   });
 
   final String blurHash;
   final double opacity;
+
+  final double Function(double x, double y)? fade;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +24,7 @@ class BlurHashBackground extends StatelessWidget {
         painter: _BlurHashPainter(
           blurHash: blurHash,
           opacity: opacity,
+          fade: fade,
         ),
         child: const SizedBox.expand(),
       ),
@@ -34,10 +38,12 @@ class _BlurHashPainter extends CustomPainter {
   _BlurHashPainter({
     required this.blurHash,
     required this.opacity,
+    this.fade,
   });
 
   final String blurHash;
   final double opacity;
+  final double Function(double x, double y)? fade;
 
   static const _columns = 12;
   static const _rows = 12;
@@ -63,12 +69,13 @@ class _BlurHashPainter extends CustomPainter {
 
   List<Color> _buildColors() {
     final hash = BlurHash.decode(blurHash);
-    final alpha = (opacity * 255).round();
     final colors = <Color>[];
 
     for (var y = 0; y <= _rows; y++) {
       for (var x = 0; x <= _columns; x++) {
         final rgb = hash.linearRgbAt(x / _columns, y / _rows).toRgb();
+        final pointFade = fade?.call(x / _columns, y / _rows) ?? 1;
+        final alpha = (opacity * pointFade * 255).round();
 
         colors.add(
           Color.fromARGB(alpha, rgb.r.toInt(), rgb.g.toInt(), rgb.b.toInt()),
@@ -104,6 +111,8 @@ class _BlurHashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BlurHashPainter oldDelegate) {
-    return oldDelegate.blurHash != blurHash || oldDelegate.opacity != opacity;
+    return oldDelegate.blurHash != blurHash ||
+        oldDelegate.opacity != opacity ||
+        oldDelegate.fade != fade;
   }
 }
