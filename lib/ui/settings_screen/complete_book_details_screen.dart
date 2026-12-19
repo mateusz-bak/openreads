@@ -135,18 +135,33 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
     });
   }
 
+  Future<OLSearchResultDoc?> _getWork(String query) async {
+    final (work, _) = await (
+      OpenLibraryService().getWorkByQuery(query),
+      // Open Library allows 1 request per second
+      Future.delayed(const Duration(seconds: 1)),
+    ).wait;
+
+    return work;
+  }
+
   Future<OLLookupProblem?> _lookUpBook(Book book) async {
-    final query = CompleteBookDetailsScreen._getQuery(book);
+    var query = CompleteBookDetailsScreen._getQuery(book);
     if (query == null) return null;
 
     OLSearchResultDoc? work;
+    var isWorkFallback = false;
 
     try {
-      (work, _) = await (
-        OpenLibraryService().getWorkByQuery(query),
-        // Open Library allows 1 request per second
-        Future.delayed(const Duration(seconds: 1)),
-      ).wait;
+      work = await _getWork(query);
+
+      // the edition or ISBN can be missing in Open Library, the work not
+      final workQuery = 'key:/works/${book.olWorkId}';
+      if (work == null && book.olWorkId != null && query != workQuery) {
+        query = workQuery;
+        isWorkFallback = true;
+        work = await _getWork(query);
+      }
     } catch (error) {
       if (mounted) _setNotFound(book, OLLookupProblem.downloadFailed);
       return OLLookupProblem.downloadFailed;
@@ -174,6 +189,8 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
       currentBook,
       work,
       isWorkOnly: query.startsWith('key:'),
+      // the book's own edition is unknown, its year can be right
+      canFixEditionYear: !isWorkFallback,
     );
 
     if (completedBook != null) {
@@ -201,6 +218,7 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
     Book book,
     OLSearchResultDoc work, {
     required bool isWorkOnly,
+    required bool canFixEditionYear,
   }) {
     final completedBook = book.copyWith();
     final firstPublishYear = work.firstPublishYear;
@@ -215,7 +233,8 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
     }
 
     // an edition without a year can't tell which year was saved
-    final isEditionYearFixed = book.publicationYear != null &&
+    final isEditionYearFixed = canFixEditionYear &&
+        book.publicationYear != null &&
         book.publicationYear == firstPublishYear &&
         book.publicationYear != editionYear &&
         (isWorkOnly || editionYear != null);
