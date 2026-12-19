@@ -36,6 +36,10 @@ class EditBookCubit extends Cubit<Book> {
     emit(state.copyWith(rating: (rating * 10).toInt()));
   }
 
+  void setFavourite(bool favourite) {
+    emit(state.copyWith(favourite: favourite));
+  }
+
   void setBookFormat(BookFormat bookFormat) {
     emit(state.copyWith(bookFormat: bookFormat));
   }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/book.dart';
+import 'package:openreads/ui/add_book_screen/widgets/book_favourite_chip.dart';
 
 class BookFormSummary extends StatelessWidget {
   const BookFormSummary({
@@ -101,6 +102,8 @@ class BookFormSummary extends StatelessWidget {
                 ),
               ),
             ),
+          const SizedBox(height: 8),
+          const BookFavouriteChip(),
         ],
       ),
     );

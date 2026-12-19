@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 
-void launchSparkBurst(BuildContext context) {
+void launchSparkBurst(BuildContext context, {bool small = false}) {
   if (context.reduceMotion) return;
 
   final box = context.findRenderObject();
@@ -21,6 +21,7 @@ void launchSparkBurst(BuildContext context) {
   entry = OverlayEntry(
     builder: (_) => SparkBurst(
       origin: origin,
+      small: small,
       colors: [
         colorScheme.primary,
         colorScheme.secondary,
@@ -43,9 +44,11 @@ class SparkBurst extends StatefulWidget {
     required this.origin,
     required this.colors,
     required this.onCompleted,
+    this.small = false,
   });
 
   final Offset origin;
+  final bool small;
   final List<Color> colors;
   final VoidCallback onCompleted;
 
@@ -55,8 +58,6 @@ class SparkBurst extends StatefulWidget {
 
 class _SparkBurstState extends State<SparkBurst>
     with SingleTickerProviderStateMixin {
-  static const int sparksCount = 18;
-
   late final List<double> _distances;
   late final AnimationController _controller;
 
@@ -66,13 +67,15 @@ class _SparkBurstState extends State<SparkBurst>
 
     final random = Random();
     _distances = List.generate(
-      sparksCount,
-      (_) => 80 + random.nextDouble() * 60,
+      widget.small ? 8 : 18,
+      (_) => widget.small
+          ? 22 + random.nextDouble() * 10
+          : 80 + random.nextDouble() * 60,
     );
 
     _controller = AnimationController(
       vsync: this,
-      duration: Durations.extralong1,
+      duration: widget.small ? AppMotion.long : Durations.extralong1,
     );
     _controller.forward().whenComplete(widget.onCompleted);
   }
@@ -94,6 +97,7 @@ class _SparkBurstState extends State<SparkBurst>
           origin: widget.origin,
           colors: widget.colors,
           distances: _distances,
+          sparkRadius: widget.small ? 2.5 : 5,
         ),
       ),
     );
@@ -106,14 +110,14 @@ class _SparkBurstPainter extends CustomPainter {
     required this.origin,
     required this.colors,
     required this.distances,
+    required this.sparkRadius,
   }) : super(repaint: animation);
 
   final Animation<double> animation;
   final Offset origin;
   final List<Color> colors;
   final List<double> distances;
-
-  static const double sparkRadius = 5;
+  final double sparkRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
