@@ -662,6 +662,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   const SizedBox(height: 24),
                   _buildDetailsGroup(),
                   const SizedBox(height: 48),
+                  const KeyboardGap(),
                 ],
               ),
             ),
