@@ -325,12 +325,11 @@ class Book {
 
   static String? parseOLEditionId(String? olid) => _parseOLID(olid, 'M');
 
-  // accepts OL123W as well as /works/OL123W
+  // accepts OL123W as well as /works/OL123W or a whole URL with a title
   static String? _parseOLID(String? olid, String type) {
-    final id = olid?.trim().split('/').last.toUpperCase();
-    if (id == null || !id.startsWith('OL') || !id.endsWith(type)) return null;
+    if (olid == null) return null;
 
-    return id;
+    return RegExp('OL[0-9]+$type').firstMatch(olid.toUpperCase())?.group(0);
   }
 
   File? getCoverFile() {
