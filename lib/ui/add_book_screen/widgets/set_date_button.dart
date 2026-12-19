@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_theme.dart';
+import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/main.dart';
 
 class SetDateButton extends StatefulWidget {
@@ -27,6 +29,14 @@ class SetDateButton extends StatefulWidget {
 }
 
 class _SetDateButtonState extends State<SetDateButton> {
+  String _getDateText(DateTime date) {
+    if (DateUtils.isSameDay(date, DateTime.now())) {
+      return LocaleKeys.today.tr();
+    }
+
+    return dateFormat.format(date);
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -59,7 +69,7 @@ class _SetDateButtonState extends State<SetDateButton> {
                     Expanded(
                       child: Text(
                         widget.date != null
-                            ? dateFormat.format(widget.date!)
+                            ? _getDateText(widget.date!)
                             : widget.text,
                         maxLines: 1,
                         style: const TextStyle(fontSize: 11),
