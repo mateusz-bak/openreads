@@ -4,8 +4,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:openreads/core/constants/constants.dart';
+import 'package:openreads/core/helpers/helpers.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
@@ -18,17 +18,81 @@ class ReadingRow extends StatefulWidget {
   const ReadingRow({
     super.key,
     required this.index,
+    required this.count,
     required this.reading,
+    required this.growIn,
   });
 
   final int index;
+  final int count;
   final Reading reading;
+  final bool growIn;
 
   @override
   State<ReadingRow> createState() => _ReadingRowState();
 }
 
-class _ReadingRowState extends State<ReadingRow> {
+class _ReadingRowState extends State<ReadingRow>
+    with SingleTickerProviderStateMixin {
+  static const double _gap = 12;
+  static const double _headerHeight = 56;
+  static const double _dotCenter = _gap + _headerHeight / 2;
+
+  static const Duration _moveDuration = Durations.long4;
+
+  late final AnimationController _growController = AnimationController(
+    vsync: this,
+    value: widget.growIn ? 0 : 1,
+  );
+  late final Animation<double> _grow = CurvedAnimation(
+    parent: _growController,
+    curve: AppMotion.standard,
+  );
+
+  bool _isOpen = false;
+
+  bool get _isDimmed => widget.count > 1 && widget.index > 0;
+
+  void _delete() async {
+    if (_growController.status == AnimationStatus.reverse) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    await _growController.reverse();
+    if (!mounted) return;
+
+    context.read<EditBookCubit>().removeReading(widget.index);
+  }
+
+  void _toggle() {
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    setState(() => _isOpen = !_isOpen);
+  }
+
+  String _getName() {
+    if (widget.index == 0 && widget.reading.finishDate == null) {
+      return LocaleKeys.reading_now.tr();
+    }
+
+    if (widget.index == widget.count - 1) return LocaleKeys.first_read.tr();
+
+    return LocaleKeys.re_read.tr();
+  }
+
+  String _getDates() {
+    final startDate = widget.reading.startDate;
+    final finishDate = widget.reading.finishDate;
+
+    final start = startDate != null
+        ? formatDateOrToday(startDate)
+        : LocaleKeys.start_date.tr();
+    final finish = finishDate != null
+        ? formatDateOrToday(finishDate)
+        : LocaleKeys.finish_date.tr();
+
+    return '$start - $finish';
+  }
+
   void _showStartDatePicker() async {
     FocusManager.instance.primaryFocus?.unfocus();
 
@@ -133,84 +197,232 @@ class _ReadingRowState extends State<ReadingRow> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    _growController.duration = context.motion(_moveDuration);
+    if (widget.growIn && _growController.value == 0) _growController.forward();
+  }
+
+  @override
+  void dispose() {
+    _growController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
-      child: Row(
+    final isTimeline = widget.count > 1;
+
+    return FadeTransition(
+      opacity: _grow,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Expanded(
-            child: Column(
-              children: [
-                const SizedBox(height: 0),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                  child: Container(
-                    clipBehavior: Clip.hardEdge,
-                    decoration: const BoxDecoration(),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: SetDateButton(
-                            defaultHeight: Constants.formHeight,
-                            icon: FontAwesomeIcons.play.data,
-                            date: widget.reading.startDate,
-                            text: LocaleKeys.start_date.tr(),
-                            onPressed: _showStartDatePicker,
-                            onClearPressed: _clearStartDate,
-                            showClearButton: (widget.reading.startDate != null)
-                                ? true
-                                : false,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SetDateButton(
-                            defaultHeight: Constants.formHeight,
-                            icon: FontAwesomeIcons.flagCheckered.data,
-                            date: widget.reading.finishDate,
-                            text: LocaleKeys.finish_date.tr(),
-                            onPressed: _showFinishDatePicker,
-                            onClearPressed: _clearFinishDate,
-                            showClearButton: (widget.reading.finishDate != null)
-                                ? true
-                                : false,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: BookReadingTimeField(
-                        defaultHeight: Constants.formHeight,
-                        changeReadingTime: _changeReadingTime,
-                        resetTime: _resetTime,
-                        readingTime: widget.reading.customReadingTime,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          SizeTransition(
+            sizeFactor: _grow,
+            alignment: Alignment.topCenter,
+            child: AnimatedPadding(
+              padding: EdgeInsets.fromLTRB(isTimeline ? 38 : 10, _gap, 10, 0),
+              duration: context.motion(_moveDuration),
+              curve: AppMotion.standard,
+              child: _buildBox(),
             ),
           ),
-          FilledButton.tonal(
-            onPressed: () {
-              context.read<EditBookCubit>().removeReading(widget.index);
-            },
-            style: ButtonStyle(
-              shape: MaterialStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(cornerRadius),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: isTimeline ? 1 : 0,
+                duration: context.motion(_moveDuration),
+                curve: AppMotion.standard,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: _buildTimeline(),
                 ),
               ),
             ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Icon(Icons.delete),
-            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildTimeline() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isNewest = widget.index == 0;
+    final isOldest = widget.index == widget.count - 1;
+
+    final dotColor = isNewest
+        ? colorScheme.primary
+        : isOldest
+            ? colorScheme.outlineVariant
+            : colorScheme.primary.withAlpha(140);
+
+    return [
+      if (!isOldest)
+        PositionedDirectional(
+          start: 18,
+          top: _dotCenter,
+          bottom: -_dotCenter,
+          width: 2,
+          child: ColoredBox(color: colorScheme.outlineVariant),
+        ),
+      PositionedDirectional(
+        start: 13,
+        top: _dotCenter - 6,
+        width: 12,
+        height: 12,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: dotColor,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildBox() {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color:
+          _isDimmed ? colorScheme.surface.withAlpha(140) : colorScheme.surface,
+      borderRadius: BorderRadius.circular(cornerRadius),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          _buildHeader(),
+          AnimatedSize(
+            duration: context.motion(_moveDuration),
+            curve: AppMotion.standard,
+            alignment: Alignment.topCenter,
+            child: _isOpen
+                ? _buildDetails()
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final readingTime = getReadingTime(widget.reading);
+    final hasDates =
+        widget.reading.startDate != null || widget.reading.finishDate != null;
+
+    return InkWell(
+      onTap: _toggle,
+      borderRadius: BorderRadius.circular(cornerRadius),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _headerHeight),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (widget.count > 1)
+                            TextSpan(
+                              text: '${_getName()} · ',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          TextSpan(text: _getDates()),
+                        ],
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: hasDates && !_isDimmed
+                            ? colorScheme.onSurface
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (readingTime != null)
+                      Text(
+                        readingTime.toString(),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              AnimatedRotation(
+                turns: _isOpen ? 0.5 : 0,
+                duration: context.motion(_moveDuration),
+                curve: AppMotion.standard,
+                child: Icon(
+                  Icons.expand_more,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetails() {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: SetDateButton(
+                  defaultHeight: 52,
+                  date: widget.reading.startDate,
+                  text: LocaleKeys.start_date.tr(),
+                  onPressed: _showStartDatePicker,
+                  onClearPressed: _clearStartDate,
+                  showClearButton: widget.reading.startDate != null,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SetDateButton(
+                  defaultHeight: 52,
+                  date: widget.reading.finishDate,
+                  text: LocaleKeys.finish_date.tr(),
+                  onPressed: _showFinishDatePicker,
+                  onClearPressed: _clearFinishDate,
+                  showClearButton: widget.reading.finishDate != null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: BookReadingTimeField(
+                  defaultHeight: 44,
+                  changeReadingTime: _changeReadingTime,
+                  resetTime: _resetTime,
+                  readingTime: widget.reading.customReadingTime,
+                ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: _delete,
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -333,4 +333,7 @@ abstract class LocaleKeys {
   static const review_and_notes = 'review_and_notes';
   static const favourite = 'favourite';
   static const today = 'today';
+  static const reading_now = 'reading_now';
+  static const first_read = 'first_read';
+  static const re_read = 're_read';
 }

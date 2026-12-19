@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:openreads/core/helpers/cross_platform/alert_dialog.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
@@ -45,78 +44,74 @@ class _BookReadingTimeField extends State<BookReadingTimeField> {
         ? widget.readingTime.toString()
         : LocaleKeys.set_custom_reading_time.tr();
 
-    return Column(children: [
-      const SizedBox(height: 10),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-        child: SizedBox(
-          height: widget.defaultHeight,
-          child: Stack(
-            children: [
-              InkWell(
-                customBorder: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(cornerRadius),
+    return SizedBox(
+      height: widget.defaultHeight,
+      child: Stack(
+        children: [
+          InkWell(
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(cornerRadius),
+            ),
+            onTap: () => buildShowDialog(context),
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(cornerRadius),
+                color: Theme.of(context).colorScheme.surfaceContainer,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
                 ),
-                onTap: () => buildShowDialog(context),
-                child: Ink(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(cornerRadius),
-                    color: Theme.of(context).colorScheme.surface,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 10,
-                    ),
-                    child: Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          FaIcon(
-                            FontAwesomeIcons.solidClock,
-                            color: Theme.of(context).colorScheme.primary,
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      FittedBox(
+                        child: Text(
+                          formattedText,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: widget.readingTime != null
+                                ? null
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                           ),
-                          const SizedBox(width: 15),
-                          FittedBox(
-                            child: Text(
-                              formattedText,
-                              maxLines: 1,
-                              style: const TextStyle(fontSize: 14),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
-              Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    (widget.readingTime != null)
-                        ? IconButton(
-                            icon: const Icon(
-                              Icons.close,
-                              size: 20,
-                            ),
-                            onPressed: () {
-                              _setTextControllers(null);
-
-                              widget.resetTime();
-                            },
-                          )
-                        : const SizedBox(),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      )
-    ]);
+          Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                (widget.readingTime != null)
+                    ? IconButton(
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          _setTextControllers(null);
+
+                          widget.resetTime();
+                        },
+                      )
+                    : const SizedBox(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

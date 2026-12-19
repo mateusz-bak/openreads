@@ -16,6 +16,8 @@ import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/main.dart';
 import 'package:openreads/model/book.dart';
+import 'package:openreads/model/reading.dart';
+import 'package:openreads/model/reading_time.dart';
 import 'package:openreads/core/constants/edition_languages.dart';
 import 'package:openreads/model/ol_edition_result.dart';
 
@@ -100,6 +102,27 @@ DateTime? getLatestStartDate(Book book) {
   return readingsWithStartDate
       .map((e) => e.startDate)
       .reduce((value, element) => value!.isAfter(element!) ? value : element);
+}
+
+String formatDateOrToday(DateTime date) {
+  if (DateUtils.isSameDay(date, DateTime.now())) {
+    return LocaleKeys.today.tr();
+  }
+
+  return dateFormat.format(date);
+}
+
+ReadingTime? getReadingTime(Reading reading) {
+  if (reading.customReadingTime != null) return reading.customReadingTime;
+
+  final startDate = reading.startDate;
+  final finishDate = reading.finishDate;
+  if (startDate == null || finishDate == null) return null;
+  if (finishDate.isBefore(startDate)) return null;
+
+  final days = finishDate.difference(startDate).inDays + 1;
+
+  return ReadingTime.toMilliSeconds(days, 0, 0);
 }
 
 Future<CroppedFile?> cropImage(BuildContext context, Uint8List cover) async {
