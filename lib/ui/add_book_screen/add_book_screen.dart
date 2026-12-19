@@ -60,9 +60,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final _pagesCtrl = TextEditingController();
   final _publisherCtrl = TextEditingController();
   final _pubYearCtrl = TextEditingController();
+  final _firstPubYearCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
   final _isbnCtrl = TextEditingController();
-  final _olidCtrl = TextEditingController();
+  final _olWorkIdCtrl = TextEditingController();
+  final _olEditionIdCtrl = TextEditingController();
   final _tagsCtrl = TextEditingController();
   final _myReviewCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -88,10 +90,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _authorCtrl.text = book.author;
     _publisherCtrl.text = book.publisher ?? '';
     _pubYearCtrl.text = (book.publicationYear ?? '').toString();
+    _firstPubYearCtrl.text = (book.originalPublicationYear ?? '').toString();
     _pagesCtrl.text = (book.pages ?? '').toString();
     _descriptionCtrl.text = book.description ?? '';
     _isbnCtrl.text = book.isbn ?? '';
-    _olidCtrl.text = book.olEditionId ?? '';
+    _olWorkIdCtrl.text = book.olWorkId ?? '';
+    _olEditionIdCtrl.text = book.olEditionId ?? '';
     _myReviewCtrl.text = book.myReview ?? '';
     _notesCtrl.text = book.notes ?? '';
 
@@ -469,8 +473,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
       context.read<EditBookCubit>().setISBN(_isbnCtrl.text);
     });
 
-    _olidCtrl.addListener(() {
-      context.read<EditBookCubit>().setOLEditionId(_olidCtrl.text);
+    _olWorkIdCtrl.addListener(() {
+      context.read<EditBookCubit>().setOLWorkId(_olWorkIdCtrl.text);
+    });
+
+    _olEditionIdCtrl.addListener(() {
+      context.read<EditBookCubit>().setOLEditionId(_olEditionIdCtrl.text);
     });
 
     _publisherCtrl.addListener(() {
@@ -479,6 +487,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
     _pubYearCtrl.addListener(() {
       context.read<EditBookCubit>().setPublicationYear(_pubYearCtrl.text);
+    });
+
+    _firstPubYearCtrl.addListener(() {
+      context
+          .read<EditBookCubit>()
+          .setOriginalPublicationYear(_firstPubYearCtrl.text);
     });
 
     _myReviewCtrl.addListener(() {
@@ -535,9 +549,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _pagesCtrl.dispose();
     _publisherCtrl.dispose();
     _pubYearCtrl.dispose();
+    _firstPubYearCtrl.dispose();
     _descriptionCtrl.dispose();
     _isbnCtrl.dispose();
-    _olidCtrl.dispose();
+    _olWorkIdCtrl.dispose();
+    _olEditionIdCtrl.dispose();
     _tagsCtrl.dispose();
     _myReviewCtrl.dispose();
     _notesCtrl.dispose();
@@ -652,9 +668,29 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   padding: EdgeInsets.all(10),
                   child: Divider(),
                 ),
-                BookTypeDropdown(
-                  bookTypes: bookTypes,
-                  changeBookType: _changeBookType,
+                Row(
+                  children: [
+                    Expanded(
+                      child: BookTypeDropdown(
+                        bookTypes: bookTypes,
+                        changeBookType: _changeBookType,
+                        padding: const EdgeInsets.fromLTRB(10, 0, 5, 0),
+                      ),
+                    ),
+                    Expanded(
+                      child: BookTextField(
+                        controller: _pagesCtrl,
+                        hint: LocaleKeys.enter_pages.tr(),
+                        icon: FontAwesomeIcons.solidFileLines.data,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: <TextInputFormatter>[
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        maxLength: 10,
+                        padding: const EdgeInsets.fromLTRB(5, 0, 10, 0),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 StreamBuilder<List<String>>(
@@ -676,14 +712,18 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   children: [
                     Expanded(
                       child: BookTextField(
-                        controller: _pagesCtrl,
-                        hint: LocaleKeys.enter_pages.tr(),
-                        icon: FontAwesomeIcons.solidFileLines.data,
-                        keyboardType: TextInputType.number,
+                        controller: _firstPubYearCtrl,
+                        hint: LocaleKeys.first_published.tr(),
+                        icon: FontAwesomeIcons.clockRotateLeft.data,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          signed: true,
+                        ),
                         inputFormatters: <TextInputFormatter>[
-                          FilteringTextInputFormatter.digitsOnly
+                          // allow optional leading '-' for BCE years
+                          FilteringTextInputFormatter.allow(
+                              RegExp(r'^-?\d{0,4}')),
                         ],
-                        maxLength: 10,
+                        maxLength: 5,
                         padding: const EdgeInsets.fromLTRB(10, 0, 5, 0),
                       ),
                     ),
@@ -785,13 +825,31 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                BookTextField(
-                  controller: _olidCtrl,
-                  hint: LocaleKeys.open_library_ID.tr(),
-                  icon: FontAwesomeIcons.o.data,
-                  keyboardType: TextInputType.text,
-                  maxLength: 20,
-                  textCapitalization: TextCapitalization.characters,
+                Row(
+                  children: [
+                    Expanded(
+                      child: BookTextField(
+                        controller: _olWorkIdCtrl,
+                        hint: LocaleKeys.ol_work_id.tr(),
+                        icon: FontAwesomeIcons.layerGroup.data,
+                        keyboardType: TextInputType.text,
+                        maxLength: 20,
+                        textCapitalization: TextCapitalization.characters,
+                        padding: const EdgeInsets.fromLTRB(10, 0, 5, 0),
+                      ),
+                    ),
+                    Expanded(
+                      child: BookTextField(
+                        controller: _olEditionIdCtrl,
+                        hint: LocaleKeys.ol_edition_id.tr(),
+                        icon: FontAwesomeIcons.o.data,
+                        keyboardType: TextInputType.text,
+                        maxLength: 20,
+                        textCapitalization: TextCapitalization.characters,
+                        padding: const EdgeInsets.fromLTRB(5, 0, 10, 0),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 StreamBuilder<List<String>>(
