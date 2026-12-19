@@ -331,5 +331,7 @@
     "today": "Today",
     "reading_now": "Reading now",
     "first_read": "First read",
-    "re_read": "Re-read"
+    "re_read": "Re-read",
+    "discard_changes": "Discard changes?",
+    "discard": "Discard"
 }

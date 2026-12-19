@@ -9,12 +9,15 @@ class FormGroup extends StatefulWidget {
     required this.children,
     this.summary,
     this.initiallyOpen = false,
+    this.openRequest = 0,
   });
 
   final String title;
   final List<Widget> children;
   final String? summary;
   final bool initiallyOpen;
+
+  final int openRequest;
 
   @override
   State<FormGroup> createState() => _FormGroupState();
@@ -49,6 +52,13 @@ class _FormGroupState extends State<FormGroup> {
       curve: AppMotion.standard,
       alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
     );
+  }
+
+  @override
+  void didUpdateWidget(FormGroup oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.openRequest != oldWidget.openRequest) _isOpen = true;
   }
 
   @override

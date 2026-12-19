@@ -21,12 +21,15 @@ class ReadingRow extends StatefulWidget {
     required this.count,
     required this.reading,
     required this.growIn,
+    this.showErrorRequest = 0,
   });
 
   final int index;
   final int count;
   final Reading reading;
   final bool growIn;
+
+  final int showErrorRequest;
 
   @override
   State<ReadingRow> createState() => _ReadingRowState();
@@ -61,6 +64,20 @@ class _ReadingRowState extends State<ReadingRow>
     if (!mounted) return;
 
     context.read<EditBookCubit>().removeReading(widget.index);
+  }
+
+  void _showError() async {
+    setState(() => _isOpen = true);
+
+    await Future.delayed(context.motion(_moveDuration));
+    if (!mounted) return;
+
+    await Scrollable.ensureVisible(
+      context,
+      alignment: 0.5,
+      duration: context.motion(AppMotion.medium),
+      curve: AppMotion.standard,
+    );
   }
 
   void _toggle() {
@@ -202,6 +219,17 @@ class _ReadingRowState extends State<ReadingRow>
 
     _growController.duration = context.motion(_moveDuration);
     if (widget.growIn && _growController.value == 0) _growController.forward();
+  }
+
+  @override
+  void didUpdateWidget(ReadingRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.showErrorRequest != 0 &&
+        widget.showErrorRequest != oldWidget.showErrorRequest &&
+        isFinishBeforeStart(widget.reading)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showError());
+    }
   }
 
   @override
@@ -374,6 +402,8 @@ class _ReadingRowState extends State<ReadingRow>
   }
 
   Widget _buildDetails() {
+    final hasError = isFinishBeforeStart(widget.reading);
+
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
@@ -399,10 +429,12 @@ class _ReadingRowState extends State<ReadingRow>
                   onPressed: _showFinishDatePicker,
                   onClearPressed: _clearFinishDate,
                   showClearButton: widget.reading.finishDate != null,
+                  hasError: hasError,
                 ),
               ),
             ],
           ),
+          if (hasError) _buildError(),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -425,6 +457,22 @@ class _ReadingRowState extends State<ReadingRow>
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildError() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          LocaleKeys.finish_date_before_start.tr(),
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
       ),
     );
   }
