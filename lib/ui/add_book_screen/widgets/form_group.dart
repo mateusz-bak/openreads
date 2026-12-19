@@ -33,9 +33,20 @@ class _FormGroupState extends State<FormGroup> {
     if (_isOpen) _scrollIntoView();
   }
 
+  Future<void> _waitForKeyboardToClose() async {
+    // about a second at most, in case the keyboard stays
+    for (var frame = 0; frame < 60; frame++) {
+      if (!mounted || View.of(context).viewInsets.bottom == 0) return;
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  }
+
   void _scrollIntoView() async {
     final duration = context.motion(AppMotion.medium);
     await Future.delayed(duration);
+
+    // scrolled on the full screen, the closing keyboard moves the form too
+    await _waitForKeyboardToClose();
     if (!mounted || !_isOpen) return;
 
     await Scrollable.ensureVisible(
