@@ -15,12 +15,14 @@ class EditCoverOptions extends StatelessWidget {
     required this.searchForCoverOnline,
     required this.loadCoverFromOpenLibrary,
     required this.editCurrentCover,
+    required this.removeCover,
   });
 
   final void Function() loadCoverFromStorage;
   final void Function() searchForCoverOnline;
   final void Function() loadCoverFromOpenLibrary;
   final void Function() editCurrentCover;
+  final void Function() removeCover;
 
   @override
   Widget build(BuildContext context) {
@@ -72,13 +74,25 @@ class EditCoverOptions extends StatelessWidget {
             BlocBuilder<EditBookCubit, Book>(
               builder: (blocContext, state) {
                 if (state.hasCover) {
-                  return ListTile(
-                    title: Text(LocaleKeys.edit_current_cover.tr()),
-                    leading: FaIcon(
-                      FontAwesomeIcons.image,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    onTap: editCurrentCover,
+                  return Column(
+                    children: [
+                      ListTile(
+                        title: Text(LocaleKeys.edit_current_cover.tr()),
+                        leading: FaIcon(
+                          FontAwesomeIcons.image,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        onTap: editCurrentCover,
+                      ),
+                      ListTile(
+                        title: Text(LocaleKeys.remove_cover.tr()),
+                        leading: FaIcon(
+                          FontAwesomeIcons.trash,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        onTap: removeCover,
+                      ),
+                    ],
                   );
                 } else {
                   return const SizedBox();
