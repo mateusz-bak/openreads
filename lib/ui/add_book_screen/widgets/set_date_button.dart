@@ -41,10 +41,7 @@ class _SetDateButtonState extends State<SetDateButton> {
             child: Ink(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(cornerRadius),
-                color: Theme.of(context)
-                    .colorScheme
-                    .surfaceVariant
-                    .withOpacity(0.5),
+                color: Theme.of(context).colorScheme.surface,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(

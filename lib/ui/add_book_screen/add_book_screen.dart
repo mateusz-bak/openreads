@@ -70,6 +70,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final _notesCtrl = TextEditingController();
 
   bool _isCoverDownloading = false;
+  bool _isTitleGroupOpen = false;
 
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
   late final String coverUrl =
@@ -352,61 +353,56 @@ class _AddBookScreenState extends State<AddBookScreen> {
           ? hasPreview
               ? _buildCoverPreview()
               : const CoverSkeleton()
-          : CoverViewEdit(fadeInBackground: !hasPreview),
+          : const CoverViewEdit(),
     );
   }
 
   // the smaller cover from search is cached, so the cover can fly in
   // while the full size one downloads
   Widget _buildCoverPreview() {
-    final blurHash = context.read<EditBookCubit>().state.blurHash;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: AspectRatio(
-        aspectRatio: 1.2,
-        child: Stack(
-          children: [
-            if (blurHash != null)
-              Positioned.fill(child: CoverBackground(blurHash: blurHash)),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: LayoutBuilder(builder: (context, constraints) {
-                return Center(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      _buildCoverPreviewImage(constraints),
-                      Positioned(
-                        right: 5,
-                        bottom: 5,
-                        child: _buildCoverDownloadIndicator(),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            ),
-          ],
-        ),
+    return SizedBox(
+      width: CoverViewEdit.width,
+      height: CoverViewEdit.height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _buildCoverPreviewImage(),
+          Positioned(
+            right: 4,
+            bottom: 4,
+            child: _buildCoverDownloadIndicator(),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildCoverDownloadIndicator() {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       width: 32,
       height: 32,
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(7),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: colorScheme.secondaryContainer,
         shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(51),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
-      child: const CircularProgressIndicator(strokeWidth: 2),
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: colorScheme.onSecondaryContainer,
+      ),
     );
   }
 
-  Widget _buildCoverPreviewImage(BoxConstraints constraints) {
+  Widget _buildCoverPreviewImage() {
     return Hero(
       tag: widget.heroTag!,
       transitionOnUserGestures: true,
@@ -420,12 +416,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
         borderRadius: BorderRadius.circular(cornerRadius),
         child: CachedNetworkImage(
           imageUrl: coverPreviewUrl,
-          height: constraints.maxHeight,
-          fit: BoxFit.contain,
-          placeholder: (context, url) => SizedBox(
-            width: constraints.maxHeight * 2 / 3,
-            height: constraints.maxHeight,
-          ),
+          width: CoverViewEdit.width,
+          height: CoverViewEdit.height,
+          fit: BoxFit.cover,
         ),
       ),
     );
@@ -533,6 +526,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
   void initState() {
     final book = context.read<EditBookCubit>().state;
 
+    _isTitleGroupOpen = book.title.isEmpty;
     _setDefaultTags(book);
     _prefillBookDetails(book);
     _attachListeners();
@@ -565,367 +559,22 @@ class _AddBookScreenState extends State<AddBookScreen> {
   Widget build(BuildContext context) {
     return KeyboardDismissible(
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.editingExistingBook
-                ? LocaleKeys.edit_book.tr()
-                : LocaleKeys.add_new_book.tr(),
-            style: const TextStyle(fontSize: 18),
-          ),
-          actions: [
-            BlocBuilder<EditBookCubit, Book>(
-              builder: (context, state) {
-                return TextButton(
-                  onPressed: (state.id != null)
-                      ? () => _updateBook(state)
-                      : () => _saveNewBook(state),
-                  child: Text(
-                    LocaleKeys.save.tr(),
-                    style: const TextStyle(fontSize: 16),
-                  ),
-                );
-              },
-            )
-          ],
-        ),
+        appBar: _buildAppBar(),
         body: SafeArea(
           child: SingleChildScrollView(
             child: Column(
               children: <Widget>[
-                _buildCover(),
-                const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Divider(),
-                ),
-                BookTextField(
-                  controller: _titleCtrl,
-                  hint: LocaleKeys.enter_title.tr(),
-                  icon: Icons.book,
-                  keyboardType: TextInputType.text,
-                  autofocus:
-                      (widget.fromOpenLibrary || widget.editingExistingBook)
-                          ? false
-                          : true,
-                  maxLines: 5,
-                  maxLength: 255,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                const SizedBox(height: 10),
-                BookTextField(
-                  controller: _subtitleCtrl,
-                  hint: LocaleKeys.enter_subtitle.tr(),
-                  icon: Icons.book,
-                  keyboardType: TextInputType.text,
-                  maxLines: 5,
-                  maxLength: 255,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                const SizedBox(height: 10),
-                StreamBuilder<List<String>>(
-                    stream: bookCubit.authors,
-                    builder: (context, AsyncSnapshot<List<String>?> snapshot) {
-                      return BookTextField(
-                        controller: _authorCtrl,
-                        hint: LocaleKeys.enter_author.tr(),
-                        icon: Icons.person,
-                        keyboardType: TextInputType.text,
-                        maxLines: 5,
-                        maxLength: 255,
-                        textCapitalization: TextCapitalization.words,
-                        suggestions: snapshot.data,
-                      );
-                    }),
-                const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Divider(),
-                ),
-                BookStatusRow(
-                  animDuration: context.motion(AppMotion.medium),
-                  defaultHeight: Constants.formHeight,
-                ),
-                const SizedBox(height: 10),
-                BookRatingBar(
-                  animDuration: context.motion(AppMotion.medium),
-                ),
-                BlocBuilder<EditBookCubit, Book>(
-                  builder: (context, state) {
-                    return Column(
-                      children: [
-                        ...state.readings.asMap().entries.map(
-                          (entry) {
-                            return ReadingRow(
-                              index: entry.key,
-                              reading: entry.value,
-                            );
-                          },
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                _buildAddNewReadingButton(context),
-                const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Divider(),
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BookTypeDropdown(
-                        bookTypes: bookTypes,
-                        changeBookType: _changeBookType,
-                        padding: const EdgeInsets.fromLTRB(10, 0, 5, 0),
-                      ),
-                    ),
-                    Expanded(
-                      child: BookTextField(
-                        controller: _pagesCtrl,
-                        hint: LocaleKeys.enter_pages.tr(),
-                        icon: FontAwesomeIcons.solidFileLines.data,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: <TextInputFormatter>[
-                          FilteringTextInputFormatter.digitsOnly
-                        ],
-                        maxLength: 10,
-                        padding: const EdgeInsets.fromLTRB(5, 0, 10, 0),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                StreamBuilder<List<String>>(
-                    stream: bookCubit.publishers,
-                    builder: (context, AsyncSnapshot<List<String>?> snapshot) {
-                      return BookTextField(
-                        controller: _publisherCtrl,
-                        hint: LocaleKeys.enter_publisher.tr(),
-                        icon: Icons.library_books,
-                        keyboardType: TextInputType.text,
-                        maxLines: 5,
-                        maxLength: 255,
-                        textCapitalization: TextCapitalization.sentences,
-                        suggestions: snapshot.data,
-                      );
-                    }),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BookTextField(
-                        controller: _firstPubYearCtrl,
-                        hint: LocaleKeys.first_published.tr(),
-                        icon: FontAwesomeIcons.clockRotateLeft.data,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          signed: true,
-                        ),
-                        inputFormatters: <TextInputFormatter>[
-                          // allow optional leading '-' for BCE years
-                          FilteringTextInputFormatter.allow(
-                              RegExp(r'^-?\d{0,4}')),
-                        ],
-                        maxLength: 5,
-                        padding: const EdgeInsets.fromLTRB(10, 0, 5, 0),
-                      ),
-                    ),
-                    Expanded(
-                      child: BookTextField(
-                        controller: _pubYearCtrl,
-                        hint: LocaleKeys.enter_publication_year.tr(),
-                        icon: FontAwesomeIcons.solidCalendar.data,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          signed: true,
-                        ),
-                        inputFormatters: <TextInputFormatter>[
-                          // allow optional leading '-' for BCE years
-                          FilteringTextInputFormatter.allow(
-                              RegExp(r'^-?\d{0,4}')),
-                        ],
-                        // allow space for a leading '-' (e.g. -500)
-                        maxLength: 5,
-                        padding: const EdgeInsets.fromLTRB(5, 0, 10, 0),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                BookTextField(
-                  controller: _descriptionCtrl,
-                  hint: LocaleKeys.enter_description.tr(),
-                  icon: FontAwesomeIcons.solidKeyboard.data,
-                  keyboardType: TextInputType.multiline,
-                  maxLength: Constants.maxLongTextLength,
-                  hideCounter: false,
-                  maxLines: 15,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BookTextField(
-                        controller: _isbnCtrl,
-                        hint: LocaleKeys.isbn.tr(),
-                        icon: FontAwesomeIcons.i.data,
-                        textCapitalization: TextCapitalization.characters,
-                        keyboardType: TextInputType.text,
-                        maxLength: 20,
-                      ),
-                    ),
-                    Opacity(
-                      opacity:
-                          (Platform.isAndroid || Platform.isIOS) ? 1.0 : 0.5,
-                      child: InkWell(
-                        customBorder: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(cornerRadius),
-                        ),
-                        onTap: () async {
-                          if (!(Platform.isAndroid || Platform.isIOS)) {
-                            errorSnackBar(LocaleKeys
-                                .action_not_supported_on_platform_error
-                                .tr());
-                            return;
-                          }
-
-                          final isbn = await Navigator.push<String>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const BarcodeScannerScreen(),
-                            ),
-                          );
-
-                          if (!mounted) return;
-
-                          if (isbn != null) {
-                            setState(() {
-                              _isbnCtrl.text = isbn;
-                            });
-                          }
-                        },
-                        child: Container(
-                          height: 60,
-                          width: 60,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(cornerRadius),
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceVariant
-                                .withOpacity(0.5),
-                          ),
-                          child: Icon(
-                            FontAwesomeIcons.barcode.data,
-                            size: 28,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                BookTextField(
-                  controller: _olWorkIdCtrl,
-                  hint: LocaleKeys.ol_work_id.tr(),
-                  icon: FontAwesomeIcons.layerGroup.data,
-                  keyboardType: TextInputType.text,
-                  maxLength: 20,
-                  textCapitalization: TextCapitalization.characters,
-                ),
-                const SizedBox(height: 10),
-                BookTextField(
-                  controller: _olEditionIdCtrl,
-                  hint: LocaleKeys.ol_edition_id.tr(),
-                  icon: FontAwesomeIcons.o.data,
-                  keyboardType: TextInputType.text,
-                  maxLength: 20,
-                  textCapitalization: TextCapitalization.characters,
-                ),
-                const SizedBox(height: 10),
-                StreamBuilder<List<String>>(
-                  stream: bookCubit.tags,
-                  builder: (context, AsyncSnapshot<List<String>?> snapshot) {
-                    return TagsField(
-                      controller: _tagsCtrl,
-                      hint: LocaleKeys.enter_tags.tr(),
-                      icon: FontAwesomeIcons.tags.data,
-                      keyboardType: TextInputType.text,
-                      maxLength: Constants.maxTagLength,
-                      onSubmitted: (_) => _addNewTag(),
-                      onEditingComplete: () {},
-                      unselectTag: (tag) => _unselectTag(tag),
-                      allTags: snapshot.data,
-                    );
-                  },
-                ),
-                const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Divider(),
-                ),
-                BookTextField(
-                  controller: _myReviewCtrl,
-                  hint: LocaleKeys.my_review.tr(),
-                  icon: FontAwesomeIcons.solidKeyboard.data,
-                  keyboardType: TextInputType.multiline,
-                  maxLength: Constants.maxLongTextLength,
-                  hideCounter: false,
-                  maxLines: 15,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                const SizedBox(height: 10),
-                BookTextField(
-                  controller: _notesCtrl,
-                  hint: LocaleKeys.notes.tr(),
-                  icon: FontAwesomeIcons.noteSticky.data,
-                  keyboardType: TextInputType.multiline,
-                  maxLength: Constants.maxLongTextLength,
-                  hideCounter: false,
-                  maxLines: 15,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                const SizedBox(height: 30),
-                Row(
-                  children: [
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 10,
-                      child: FilledButton.tonal(
-                        onPressed: () => Navigator.pop(context),
-                        style: ButtonStyle(
-                          shape:
-                              MaterialStateProperty.all(RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(cornerRadius),
-                          )),
-                        ),
-                        child: Center(child: Text(LocaleKeys.cancel.tr())),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 19,
-                      child: BlocBuilder<EditBookCubit, Book>(
-                        builder: (context, state) {
-                          return FilledButton(
-                            onPressed: (state.id != null)
-                                ? () => _updateBook(state)
-                                : () => _saveNewBook(state),
-                            style: ButtonStyle(
-                              shape: MaterialStateProperty.all(
-                                  RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(cornerRadius),
-                              )),
-                            ),
-                            child: Center(child: Text(LocaleKeys.save.tr())),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                ),
-                const SizedBox(height: 50.0),
+                _buildTop(),
+                _buildTitleGroup(),
+                const SizedBox(height: 24),
+                _buildReadingCard(),
+                _buildHeading(LocaleKeys.enter_tags.tr()),
+                _buildTags(),
+                _buildHeading(LocaleKeys.review_and_notes.tr()),
+                _buildReviewAndNotes(),
+                const SizedBox(height: 24),
+                _buildDetailsGroup(),
+                const SizedBox(height: 48),
               ],
             ),
           ),
@@ -934,25 +583,437 @@ class _AddBookScreenState extends State<AddBookScreen> {
     );
   }
 
-  Padding _buildAddNewReadingButton(BuildContext context) {
+  AppBar _buildAppBar() {
+    return AppBar(
+      leading: const CloseButton(),
+      title: Text(
+        widget.editingExistingBook
+            ? LocaleKeys.edit_book.tr()
+            : LocaleKeys.add_new_book.tr(),
+        style: const TextStyle(fontSize: 18),
+      ),
+      actions: [
+        BlocBuilder<EditBookCubit, Book>(
+          builder: (context, state) {
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilledButton(
+                onPressed: (state.id != null)
+                    ? () => _updateBook(state)
+                    : () => _saveNewBook(state),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(cornerRadius),
+                  ),
+                ),
+                child: Text(LocaleKeys.save.tr()),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTop() {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: -40,
+          child: BookFormGlow(fadeIn: widget.heroTag == null),
+        ),
+        Column(
+          children: [
+            BookFormSummary(cover: _buildCover()),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeading(String text) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-      child: FilledButton.tonal(
+      padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTitleGroup() {
+    return FormGroup(
+      title: LocaleKeys.edit_title_and_author.tr(),
+      initiallyOpen: _isTitleGroupOpen,
+      children: [
+        BookTextField(
+          minHeight: Constants.formHeight,
+          controller: _titleCtrl,
+          hint: LocaleKeys.enter_title.tr(),
+          keyboardType: TextInputType.text,
+          autofocus: (widget.fromOpenLibrary || widget.editingExistingBook)
+              ? false
+              : true,
+          maxLines: 5,
+          maxLength: 255,
+          textCapitalization: TextCapitalization.sentences,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        const SizedBox(height: 8),
+        BookTextField(
+          minHeight: Constants.formHeight,
+          controller: _subtitleCtrl,
+          hint: LocaleKeys.enter_subtitle.tr(),
+          keyboardType: TextInputType.text,
+          maxLines: 5,
+          maxLength: 255,
+          textCapitalization: TextCapitalization.sentences,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        const SizedBox(height: 8),
+        StreamBuilder<List<String>>(
+          stream: bookCubit.authors,
+          builder: (context, AsyncSnapshot<List<String>?> snapshot) {
+            return BookTextField(
+              minHeight: Constants.formHeight,
+              controller: _authorCtrl,
+              hint: LocaleKeys.enter_author.tr(),
+              keyboardType: TextInputType.text,
+              maxLines: 5,
+              maxLength: 255,
+              textCapitalization: TextCapitalization.words,
+              suggestions: snapshot.data,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReadingCard() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: _buildReadingCardContent(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReadingCardContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Text(
+            LocaleKeys.your_reading.tr(),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+        ),
+        BookStatusRow(
+          animDuration: context.motion(AppMotion.medium),
+          defaultHeight: Constants.formHeight,
+        ),
+        const SizedBox(height: 10),
+        BookRatingBar(
+          animDuration: context.motion(AppMotion.medium),
+        ),
+        BlocBuilder<EditBookCubit, Book>(
+          builder: (context, state) {
+            return Column(
+              children: [
+                ...state.readings.asMap().entries.map(
+                  (entry) {
+                    return ReadingRow(
+                      index: entry.key,
+                      reading: entry.value,
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+        _buildAddNewReadingButton(),
+      ],
+    );
+  }
+
+  Widget _buildAddNewReadingButton() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+      child: TextButton.icon(
         onPressed: () {
           context.read<EditBookCubit>().addNewReading(Reading());
         },
-        style: ButtonStyle(
-          shape: MaterialStateProperty.all(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(cornerRadius),
-          )),
+        icon: const Icon(Icons.add, size: 20),
+        label: Text(LocaleKeys.add_additional_reading_time.tr()),
+      ),
+    );
+  }
+
+  Widget _buildTags() {
+    return StreamBuilder<List<String>>(
+      stream: bookCubit.tags,
+      builder: (context, AsyncSnapshot<List<String>?> snapshot) {
+        return TagsField(
+          controller: _tagsCtrl,
+          hint: LocaleKeys.enter_tags.tr(),
+          icon: FontAwesomeIcons.tags.data,
+          keyboardType: TextInputType.text,
+          maxLength: Constants.maxTagLength,
+          onSubmitted: (_) => _addNewTag(),
+          onEditingComplete: () {},
+          unselectTag: (tag) => _unselectTag(tag),
+          allTags: snapshot.data,
+        );
+      },
+    );
+  }
+
+  Widget _buildReviewAndNotes() {
+    return Column(
+      children: [
+        BookTextField(
+          minHeight: Constants.formHeight,
+          controller: _myReviewCtrl,
+          hint: LocaleKeys.my_review.tr(),
+          keyboardType: TextInputType.multiline,
+          maxLength: Constants.maxLongTextLength,
+          hideCounter: false,
+          maxLines: 15,
+          textCapitalization: TextCapitalization.sentences,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        const SizedBox(height: 8),
+        BookTextField(
+          minHeight: Constants.formHeight,
+          controller: _notesCtrl,
+          hint: LocaleKeys.notes.tr(),
+          keyboardType: TextInputType.multiline,
+          maxLength: Constants.maxLongTextLength,
+          hideCounter: false,
+          maxLines: 15,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+      ],
+    );
+  }
+
+  String _getDetailsSummary(Book book) {
+    return [
+      bookTypes[book.bookFormat.index],
+      if (book.pages != null)
+        '${book.pages} ${LocaleKeys.pages_lowercase.tr()}',
+      if (book.isbn != null && book.isbn!.isNotEmpty)
+        '${LocaleKeys.isbn.tr()} ${book.isbn}',
+    ].join(' · ');
+  }
+
+  Widget _buildDetailsGroup() {
+    return BlocBuilder<EditBookCubit, Book>(
+      buildWhen: (p, c) =>
+          p.bookFormat != c.bookFormat ||
+          p.pages != c.pages ||
+          p.isbn != c.isbn,
+      builder: (context, book) {
+        return FormGroup(
+          title: LocaleKeys.book_details.tr(),
+          summary: _getDetailsSummary(book),
           children: [
-            const Icon(Icons.add),
-            const SizedBox(width: 10),
-            Text(LocaleKeys.add_additional_reading_time.tr()),
+            Row(
+              children: [
+                Expanded(
+                  child: BookTypeDropdown(
+                    bookTypes: bookTypes,
+                    changeBookType: _changeBookType,
+                    padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
+                  ),
+                ),
+                Expanded(
+                  child: BookTextField(
+                    minHeight: Constants.formHeight,
+                    controller: _pagesCtrl,
+                    hint: LocaleKeys.enter_pages.tr(),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: <TextInputFormatter>[
+                      FilteringTextInputFormatter.digitsOnly
+                    ],
+                    maxLength: 10,
+                    padding: const EdgeInsets.fromLTRB(4, 0, 8, 0),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            StreamBuilder<List<String>>(
+              stream: bookCubit.publishers,
+              builder: (context, AsyncSnapshot<List<String>?> snapshot) {
+                return BookTextField(
+                  minHeight: Constants.formHeight,
+                  controller: _publisherCtrl,
+                  hint: LocaleKeys.enter_publisher.tr(),
+                  keyboardType: TextInputType.text,
+                  maxLines: 5,
+                  maxLength: 255,
+                  textCapitalization: TextCapitalization.sentences,
+                  suggestions: snapshot.data,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildYearField(
+                    _firstPubYearCtrl,
+                    LocaleKeys.first_published.tr(),
+                    const EdgeInsets.fromLTRB(8, 0, 4, 0),
+                  ),
+                ),
+                Expanded(
+                  child: _buildYearField(
+                    _pubYearCtrl,
+                    LocaleKeys.enter_publication_year.tr(),
+                    const EdgeInsets.fromLTRB(4, 0, 8, 0),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            BookTextField(
+              minHeight: Constants.formHeight,
+              controller: _descriptionCtrl,
+              hint: LocaleKeys.enter_description.tr(),
+              keyboardType: TextInputType.multiline,
+              maxLength: Constants.maxLongTextLength,
+              hideCounter: false,
+              maxLines: 15,
+              textCapitalization: TextCapitalization.sentences,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: BookTextField(
+                    minHeight: Constants.formHeight,
+                    controller: _isbnCtrl,
+                    hint: LocaleKeys.isbn.tr(),
+                    textCapitalization: TextCapitalization.characters,
+                    keyboardType: TextInputType.text,
+                    maxLength: 20,
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                  ),
+                ),
+                _buildBarcodeButton(),
+                const SizedBox(width: 8),
+              ],
+            ),
+            const SizedBox(height: 8),
+            BookTextField(
+              minHeight: Constants.formHeight,
+              controller: _olWorkIdCtrl,
+              hint: LocaleKeys.ol_work_id.tr(),
+              keyboardType: TextInputType.text,
+              maxLength: 20,
+              textCapitalization: TextCapitalization.characters,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            const SizedBox(height: 8),
+            BookTextField(
+              minHeight: Constants.formHeight,
+              controller: _olEditionIdCtrl,
+              hint: LocaleKeys.ol_edition_id.tr(),
+              keyboardType: TextInputType.text,
+              maxLength: 20,
+              textCapitalization: TextCapitalization.characters,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _buildYearField(
+    TextEditingController controller,
+    String hint,
+    EdgeInsets padding,
+  ) {
+    return BookTextField(
+      minHeight: Constants.formHeight,
+      controller: controller,
+      hint: hint,
+      keyboardType: const TextInputType.numberWithOptions(signed: true),
+      inputFormatters: <TextInputFormatter>[
+        // allow optional leading '-' for BCE years
+        FilteringTextInputFormatter.allow(RegExp(r'^-?\d{0,4}')),
+      ],
+      // allow space for a leading '-' (e.g. -500)
+      maxLength: 5,
+      padding: padding,
+    );
+  }
+
+  Widget _buildBarcodeButton() {
+    return Opacity(
+      opacity: (Platform.isAndroid || Platform.isIOS) ? 1.0 : 0.5,
+      child: InkWell(
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cornerRadius),
+        ),
+        onTap: () async {
+          if (!(Platform.isAndroid || Platform.isIOS)) {
+            errorSnackBar(
+                LocaleKeys.action_not_supported_on_platform_error.tr());
+            return;
+          }
+
+          final isbn = await Navigator.push<String>(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const BarcodeScannerScreen(),
+            ),
+          );
+
+          if (!mounted) return;
+
+          if (isbn != null) {
+            setState(() {
+              _isbnCtrl.text = isbn;
+            });
+          }
+        },
+        child: Container(
+          height: 60,
+          width: 60,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(cornerRadius),
+            color:
+                Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+          ),
+          child: Icon(
+            FontAwesomeIcons.barcode.data,
+            size: 28,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ),
       ),
     );

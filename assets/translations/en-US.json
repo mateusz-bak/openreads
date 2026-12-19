@@ -322,5 +322,9 @@
     "complete_book_details": "Complete book details",
     "complete_book_details_explanation": "Find first published years and Open Library IDs for your books.",
     "updated_books": "Updated",
-    "remove_cover": "Remove cover"
+    "remove_cover": "Remove cover",
+    "your_reading": "Your reading",
+    "edit_title_and_author": "Edit title and author",
+    "book_details": "Book details",
+    "review_and_notes": "Review and notes"
 }

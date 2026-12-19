@@ -22,6 +22,7 @@ class BookTextField extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 10),
     this.onSubmitted,
     this.suggestions,
+    this.minHeight,
   });
 
   final TextEditingController controller;
@@ -38,6 +39,7 @@ class BookTextField extends StatefulWidget {
   final Function(String)? onSubmitted;
   final EdgeInsets padding;
   final List<String>? suggestions;
+  final double? minHeight;
 
   @override
   State<BookTextField> createState() => _BookTextFieldState();
@@ -77,6 +79,8 @@ class _BookTextFieldState extends State<BookTextField> {
     return Padding(
       padding: widget.padding,
       child: Container(
+        constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
+        alignment: widget.minHeight != null ? Alignment.center : null,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),

@@ -327,4 +327,8 @@ abstract class LocaleKeys {
       'complete_book_details_explanation';
   static const updated_books = 'updated_books';
   static const remove_cover = 'remove_cover';
+  static const your_reading = 'your_reading';
+  static const edit_title_and_author = 'edit_title_and_author';
+  static const book_details = 'book_details';
+  static const review_and_notes = 'review_and_notes';
 }
