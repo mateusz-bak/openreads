@@ -2,6 +2,7 @@ export 'set_date_button.dart';
 export 'book_text_field.dart';
 export 'cover_background.dart';
 export 'book_form_glow.dart';
+export 'book_favourite_chip.dart';
 export 'book_form_summary.dart';
 export 'form_group.dart';
 export 'cover_skeleton.dart';

@@ -331,4 +331,5 @@ abstract class LocaleKeys {
   static const edit_title_and_author = 'edit_title_and_author';
   static const book_details = 'book_details';
   static const review_and_notes = 'review_and_notes';
+  static const favourite = 'favourite';
 }
