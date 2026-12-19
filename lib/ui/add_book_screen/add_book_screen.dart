@@ -825,31 +825,22 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BookTextField(
-                        controller: _olWorkIdCtrl,
-                        hint: LocaleKeys.ol_work_id.tr(),
-                        icon: FontAwesomeIcons.layerGroup.data,
-                        keyboardType: TextInputType.text,
-                        maxLength: 20,
-                        textCapitalization: TextCapitalization.characters,
-                        padding: const EdgeInsets.fromLTRB(10, 0, 5, 0),
-                      ),
-                    ),
-                    Expanded(
-                      child: BookTextField(
-                        controller: _olEditionIdCtrl,
-                        hint: LocaleKeys.ol_edition_id.tr(),
-                        icon: FontAwesomeIcons.o.data,
-                        keyboardType: TextInputType.text,
-                        maxLength: 20,
-                        textCapitalization: TextCapitalization.characters,
-                        padding: const EdgeInsets.fromLTRB(5, 0, 10, 0),
-                      ),
-                    ),
-                  ],
+                BookTextField(
+                  controller: _olWorkIdCtrl,
+                  hint: LocaleKeys.ol_work_id.tr(),
+                  icon: FontAwesomeIcons.layerGroup.data,
+                  keyboardType: TextInputType.text,
+                  maxLength: 20,
+                  textCapitalization: TextCapitalization.characters,
+                ),
+                const SizedBox(height: 10),
+                BookTextField(
+                  controller: _olEditionIdCtrl,
+                  hint: LocaleKeys.ol_edition_id.tr(),
+                  icon: FontAwesomeIcons.o.data,
+                  keyboardType: TextInputType.text,
+                  maxLength: 20,
+                  textCapitalization: TextCapitalization.characters,
                 ),
                 const SizedBox(height: 10),
                 StreamBuilder<List<String>>(
