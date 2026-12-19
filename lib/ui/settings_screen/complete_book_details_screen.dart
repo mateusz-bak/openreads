@@ -221,11 +221,12 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
         (isWorkOnly || editionYear != null);
 
     if (isEditionYearFixed) completedBook.publicationYear = editionYear;
+    completedBook.publicationYear ??= editionYear;
 
     final isChanged = completedBook.olWorkId != book.olWorkId ||
         completedBook.olEditionId != book.olEditionId ||
         completedBook.originalPublicationYear != book.originalPublicationYear ||
-        isEditionYearFixed;
+        completedBook.publicationYear != book.publicationYear;
 
     if (!isChanged) return null;
 
