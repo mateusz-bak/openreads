@@ -11,6 +11,7 @@ class SetDateButton extends StatefulWidget {
     required this.onPressed,
     required this.onClearPressed,
     required this.showClearButton,
+    this.hasError = false,
   });
 
   final double defaultHeight;
@@ -19,6 +20,7 @@ class SetDateButton extends StatefulWidget {
   final Function() onPressed;
   final Function() onClearPressed;
   final bool showClearButton;
+  final bool hasError;
 
   @override
   State<SetDateButton> createState() => _SetDateButtonState();
@@ -40,7 +42,9 @@ class _SetDateButtonState extends State<SetDateButton> {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(cornerRadius),
-            color: colorScheme.surfaceContainer,
+            color: widget.hasError
+                ? colorScheme.error.withAlpha(20)
+                : colorScheme.surfaceContainer,
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
@@ -57,7 +61,9 @@ class _SetDateButtonState extends State<SetDateButton> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: date != null ? 12 : 14,
-                          color: colorScheme.onSurfaceVariant,
+                          color: widget.hasError
+                              ? colorScheme.error
+                              : colorScheme.onSurfaceVariant,
                         ),
                       ),
                       if (date != null)

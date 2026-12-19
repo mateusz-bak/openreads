@@ -118,11 +118,19 @@ ReadingTime? getReadingTime(Reading reading) {
   final startDate = reading.startDate;
   final finishDate = reading.finishDate;
   if (startDate == null || finishDate == null) return null;
-  if (finishDate.isBefore(startDate)) return null;
+  if (isFinishBeforeStart(reading)) return null;
 
   final days = finishDate.difference(startDate).inDays + 1;
 
   return ReadingTime.toMilliSeconds(days, 0, 0);
+}
+
+bool isFinishBeforeStart(Reading reading) {
+  final startDate = reading.startDate;
+  final finishDate = reading.finishDate;
+  if (startDate == null || finishDate == null) return false;
+
+  return finishDate.isBefore(startDate);
 }
 
 Future<CroppedFile?> cropImage(BuildContext context, Uint8List cover) async {

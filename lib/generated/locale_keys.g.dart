@@ -336,4 +336,6 @@ abstract class LocaleKeys {
   static const reading_now = 'reading_now';
   static const first_read = 'first_read';
   static const re_read = 're_read';
+  static const discard_changes = 'discard_changes';
+  static const discard = 'discard';
 }

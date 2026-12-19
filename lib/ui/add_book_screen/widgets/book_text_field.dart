@@ -23,6 +23,8 @@ class BookTextField extends StatefulWidget {
     this.onSubmitted,
     this.suggestions,
     this.minHeight,
+    this.focusNode,
+    this.errorText,
   });
 
   final TextEditingController controller;
@@ -40,6 +42,8 @@ class BookTextField extends StatefulWidget {
   final EdgeInsets padding;
   final List<String>? suggestions;
   final double? minHeight;
+  final FocusNode? focusNode;
+  final String? errorText;
 
   @override
   State<BookTextField> createState() => _BookTextFieldState();
@@ -47,7 +51,9 @@ class BookTextField extends StatefulWidget {
 
 class _BookTextFieldState extends State<BookTextField> {
   bool showClearButton = false;
-  final _focusNode = FocusNode();
+  final _ownFocusNode = FocusNode();
+
+  FocusNode get _focusNode => widget.focusNode ?? _ownFocusNode;
 
   @override
   void initState() {
@@ -70,27 +76,48 @@ class _BookTextFieldState extends State<BookTextField> {
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    _ownFocusNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: widget.padding,
-      child: Container(
-        constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
-        alignment: widget.minHeight != null ? Alignment.center : null,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(cornerRadius),
-        ),
-        child: Scrollbar(
-          child: widget.suggestions != null && widget.suggestions!.isNotEmpty
-              ? _buildTypeAheadField()
-              : _buildTextField(context, focusNode: _focusNode),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
+            alignment: widget.minHeight != null ? Alignment.center : null,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+            decoration: BoxDecoration(
+              color: widget.errorText != null
+                  ? colorScheme.error.withAlpha(20)
+                  : colorScheme.surfaceVariant.withOpacity(0.5),
+              borderRadius: BorderRadius.circular(cornerRadius),
+            ),
+            child: Scrollbar(
+              child:
+                  widget.suggestions != null && widget.suggestions!.isNotEmpty
+                      ? _buildTypeAheadField()
+                      : _buildTextField(context, focusNode: _focusNode),
+            ),
+          ),
+          if (widget.errorText != null) _buildError(colorScheme),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildError(ColorScheme colorScheme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Text(
+        widget.errorText!,
+        style: TextStyle(fontSize: 12, color: colorScheme.error),
       ),
     );
   }
@@ -98,6 +125,7 @@ class _BookTextFieldState extends State<BookTextField> {
   TypeAheadField<String> _buildTypeAheadField() {
     return TypeAheadField(
         controller: widget.controller,
+        focusNode: _focusNode,
         hideOnLoading: true,
         hideOnEmpty: true,
         itemBuilder: (context, suggestion) {
@@ -151,7 +179,12 @@ class _BookTextFieldState extends State<BookTextField> {
       onSubmitted: widget.onSubmitted ?? (_) {},
       decoration: InputDecoration(
         labelText: widget.hint,
-        labelStyle: const TextStyle(fontSize: 14),
+        labelStyle: TextStyle(
+          fontSize: 14,
+          color: widget.errorText != null
+              ? Theme.of(context).colorScheme.error
+              : null,
+        ),
         icon: (widget.icon != null)
             ? Icon(
                 widget.icon,

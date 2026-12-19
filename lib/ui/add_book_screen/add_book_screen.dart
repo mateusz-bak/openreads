@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,6 +69,18 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
   // readings added after the form opens grow in
   Set<Reading> _readingsOnOpen = {};
+
+  // compared on close to ask before discarding changes
+  Map<String, dynamic> _bookOnOpen = {};
+  Uint8List? _coverOnOpen;
+
+  final _titleFocus = FocusNode();
+  final _authorFocus = FocusNode();
+  String? _titleError;
+  String? _authorError;
+  int _titleGroupOpenRequest = 0;
+  int _readingErrorRequest = 0;
+  int _firstWrongReading = -1;
   final _myReviewCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
 
@@ -120,29 +133,96 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   bool _validate() {
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
-
     final book = context.read<EditBookCubit>().state;
 
-    if (book.title.isEmpty) {
-      _showSnackbar(LocaleKeys.title_cannot_be_empty.tr());
+    setState(() {
+      _titleError =
+          book.title.isEmpty ? LocaleKeys.title_cannot_be_empty.tr() : null;
+      _authorError =
+          book.author.isEmpty ? LocaleKeys.author_cannot_be_empty.tr() : null;
+    });
+
+    if (_titleError != null || _authorError != null) {
+      final focus = _titleError != null ? _titleFocus : _authorFocus;
+
+      setState(() => _titleGroupOpenRequest++);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) focus.requestFocus();
+      });
       return false;
     }
 
-    if (book.author.isEmpty) {
-      _showSnackbar(LocaleKeys.author_cannot_be_empty.tr());
+    final wrongReading = book.readings.indexWhere(isFinishBeforeStart);
+    if (wrongReading != -1) {
+      setState(() {
+        _firstWrongReading = wrongReading;
+        _readingErrorRequest++;
+      });
       return false;
-    }
-    for (final reading in book.readings) {
-      if (reading.startDate != null && reading.finishDate != null) {
-        if (reading.finishDate!.isBefore(reading.startDate!)) {
-          _showSnackbar(LocaleKeys.finish_date_before_start.tr());
-          return false;
-        }
-      }
     }
 
     return true;
+  }
+
+  Map<String, dynamic> _getComparableBook(Book book) {
+    // set by the cover download, the cover itself is compared instead
+    return book.toJSON()
+      ..remove('blur_hash')
+      ..remove('has_cover');
+  }
+
+  bool _hasChanges(Book book, Uint8List? cover) {
+    return !mapEquals(_getComparableBook(book), _bookOnOpen) ||
+        !identical(cover, _coverOnOpen);
+  }
+
+  void _onPopInvoked(bool didPop, Object? result) async {
+    if (didPop) return;
+
+    final discard = await _showDiscardDialog();
+    if (discard != true || !mounted) return;
+
+    Navigator.pop(context);
+  }
+
+  Future<bool?> _showDiscardDialog() {
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        // centred on the whole screen, as the keyboard is closing
+        return MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: buildPlatformSpecificAlertDialog(
+            title: Text(LocaleKeys.discard_changes.tr()),
+            actions: [
+              Platform.isIOS
+                  ? CupertinoDialogAction(
+                      isDefaultAction: true,
+                      child: Text(LocaleKeys.cancel.tr()),
+                      onPressed: () => Navigator.of(context).pop(false),
+                    )
+                  : TextButton(
+                      child: Text(LocaleKeys.cancel.tr()),
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+              Platform.isIOS
+                  ? CupertinoDialogAction(
+                      isDestructiveAction: true,
+                      child: Text(LocaleKeys.discard.tr()),
+                      onPressed: () => Navigator.of(context).pop(true),
+                    )
+                  : TextButton(
+                      child: Text(LocaleKeys.discard.tr()),
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _saveNewBook(Book book) async {
@@ -323,6 +403,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
     }
 
     // without a cover it removes the one left from the previous book
+    _coverOnOpen = cover;
     context.read<EditBookCoverCubit>().setCover(cover);
 
     setState(() {
@@ -338,6 +419,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
       setState(() {
         if (openLibraryWork.description != null) {
+          _bookOnOpen['description'] = openLibraryWork.description;
           _descriptionCtrl.text = openLibraryWork.description ?? '';
         }
       });
@@ -429,6 +511,10 @@ class _AddBookScreenState extends State<AddBookScreen> {
   _attachListeners() {
     _titleCtrl.addListener(() {
       context.read<EditBookCubit>().setTitle(_titleCtrl.text);
+
+      if (_titleError != null && _titleCtrl.text.isNotEmpty) {
+        setState(() => _titleError = null);
+      }
     });
 
     _subtitleCtrl.addListener(() {
@@ -437,6 +523,10 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
     _authorCtrl.addListener(() {
       context.read<EditBookCubit>().setAuthor(_authorCtrl.text);
+
+      if (_authorError != null && _authorCtrl.text.isNotEmpty) {
+        setState(() => _authorError = null);
+      }
     });
 
     _pagesCtrl.addListener(() {
@@ -524,6 +614,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _prefillBookDetails(book);
     _attachListeners();
     _downloadInitData();
+    _bookOnOpen = _getComparableBook(context.read<EditBookCubit>().state);
+    _coverOnOpen = context.read<EditBookCoverCubit>().state;
 
     super.initState();
   }
@@ -543,35 +635,55 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _olEditionIdCtrl.dispose();
     _myReviewCtrl.dispose();
     _notesCtrl.dispose();
+    _titleFocus.dispose();
+    _authorFocus.dispose();
 
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return KeyboardDismissible(
-      child: Scaffold(
-        appBar: _buildAppBar(),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              children: <Widget>[
-                _buildTop(),
-                _buildTitleGroup(),
-                const SizedBox(height: 24),
-                _buildReadingCard(),
-                _buildHeading(LocaleKeys.enter_tags.tr()),
-                _buildTags(),
-                _buildHeading(LocaleKeys.review_and_notes.tr()),
-                _buildReviewAndNotes(),
-                const SizedBox(height: 24),
-                _buildDetailsGroup(),
-                const SizedBox(height: 48),
-              ],
+    return _buildDiscardGuard(
+      child: KeyboardDismissible(
+        child: Scaffold(
+          appBar: _buildAppBar(),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  _buildTop(),
+                  _buildTitleGroup(),
+                  const SizedBox(height: 24),
+                  _buildReadingCard(),
+                  _buildHeading(LocaleKeys.enter_tags.tr()),
+                  _buildTags(),
+                  _buildHeading(LocaleKeys.review_and_notes.tr()),
+                  _buildReviewAndNotes(),
+                  const SizedBox(height: 24),
+                  _buildDetailsGroup(),
+                  const SizedBox(height: 48),
+                ],
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDiscardGuard({required Widget child}) {
+    return BlocBuilder<EditBookCoverCubit, Uint8List?>(
+      builder: (context, cover) {
+        return BlocBuilder<EditBookCubit, Book>(
+          builder: (context, book) {
+            return PopScope(
+              canPop: !_hasChanges(book, cover),
+              onPopInvokedWithResult: _onPopInvoked,
+              child: child,
+            );
+          },
+        );
+      },
     );
   }
 
@@ -646,10 +758,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
     return FormGroup(
       title: LocaleKeys.edit_title_and_author.tr(),
       initiallyOpen: _isTitleGroupOpen,
+      openRequest: _titleGroupOpenRequest,
       children: [
         BookTextField(
           minHeight: Constants.formHeight,
           controller: _titleCtrl,
+          focusNode: _titleFocus,
+          errorText: _titleError,
           hint: LocaleKeys.enter_title.tr(),
           keyboardType: TextInputType.text,
           autofocus: (widget.fromOpenLibrary || widget.editingExistingBook)
@@ -678,6 +793,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
             return BookTextField(
               minHeight: Constants.formHeight,
               controller: _authorCtrl,
+              focusNode: _authorFocus,
+              errorText: _authorError,
               hint: LocaleKeys.enter_author.tr(),
               keyboardType: TextInputType.text,
               maxLines: 5,
@@ -735,6 +852,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
                       count: state.readings.length,
                       reading: entry.value,
                       growIn: !_readingsOnOpen.contains(entry.value),
+                      showErrorRequest: entry.key == _firstWrongReading
+                          ? _readingErrorRequest
+                          : 0,
                     );
                   },
                 ),
