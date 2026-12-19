@@ -101,9 +101,26 @@ class _BookTypeDropdownState extends State<BookTypeDropdown> {
                       items: widget.bookTypes
                           .map((item) => DropdownItem<String>(
                                 value: item,
-                                child: Text(item,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 14)),
+                                intrinsicHeight: true,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 12),
+                                  child: Text(
+                                    item,
+                                    style: const TextStyle(fontSize: 14),
+                                  ),
+                                ),
+                              ))
+                          .toList(),
+                      selectedItemBuilder: (context) => widget.bookTypes
+                          .map((item) => Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  item,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 14),
+                                ),
                               ))
                           .toList(),
                       valueListenable: _valueNotifier,
