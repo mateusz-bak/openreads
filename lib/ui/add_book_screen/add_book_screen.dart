@@ -65,7 +65,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final _isbnCtrl = TextEditingController();
   final _olWorkIdCtrl = TextEditingController();
   final _olEditionIdCtrl = TextEditingController();
-  final _tagsCtrl = TextEditingController();
 
   // readings added after the form opens grow in
   Set<Reading> _readingsOnOpen = {};
@@ -427,23 +426,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
     );
   }
 
-  void _addNewTag() {
-    final tag = _tagsCtrl.text;
-
-    if (tag.isEmpty) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      return;
-    }
-
-    context.read<EditBookCubit>().addNewTag(_tagsCtrl.text);
-
-    _tagsCtrl.clear();
-  }
-
-  void _unselectTag(String tag) {
-    context.read<EditBookCubit>().removeTag(tag);
-  }
-
   _attachListeners() {
     _titleCtrl.addListener(() {
       context.read<EditBookCubit>().setTitle(_titleCtrl.text);
@@ -559,7 +541,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _isbnCtrl.dispose();
     _olWorkIdCtrl.dispose();
     _olEditionIdCtrl.dispose();
-    _tagsCtrl.dispose();
     _myReviewCtrl.dispose();
     _notesCtrl.dispose();
 
@@ -780,19 +761,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   Widget _buildTags() {
-    return StreamBuilder<List<String>>(
-      stream: bookCubit.tags,
-      builder: (context, AsyncSnapshot<List<String>?> snapshot) {
+    return StreamBuilder<List<Book>>(
+      stream: bookCubit.allBooks,
+      builder: (context, snapshot) {
         return TagsField(
-          controller: _tagsCtrl,
-          hint: LocaleKeys.enter_tags.tr(),
-          icon: FontAwesomeIcons.tags.data,
-          keyboardType: TextInputType.text,
-          maxLength: Constants.maxTagLength,
-          onSubmitted: (_) => _addNewTag(),
-          onEditingComplete: () {},
-          unselectTag: (tag) => _unselectTag(tag),
-          allTags: snapshot.data,
+          hint: LocaleKeys.search.tr(),
+          allBooks: snapshot.data,
         );
       },
     );

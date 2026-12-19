@@ -1,216 +1,232 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:openreads/core/constants/constants.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/themes/app_theme.dart';
-import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/book.dart';
 
-class TagsField extends StatelessWidget {
+class TagsField extends StatefulWidget {
   const TagsField({
     super.key,
-    this.controller,
-    this.hint,
-    this.icon,
-    required this.keyboardType,
-    required this.maxLength,
-    this.inputFormatters,
-    this.autofocus = false,
-    this.maxLines = 1,
-    this.hideCounter = true,
-    this.textInputAction,
-    this.textCapitalization = TextCapitalization.none,
-    this.onSubmitted,
-    this.onEditingComplete,
-    this.unselectTag,
-    this.allTags,
+    required this.hint,
+    this.allBooks,
   });
 
-  final TextEditingController? controller;
-  final String? hint;
-  final IconData? icon;
-  final TextInputType keyboardType;
-  final List<TextInputFormatter>? inputFormatters;
-  final bool autofocus;
-  final int maxLines;
-  final bool hideCounter;
-  final int maxLength;
-  final TextInputAction? textInputAction;
-  final TextCapitalization textCapitalization;
-  final Function(String)? onSubmitted;
-  final Function()? onEditingComplete;
+  final String hint;
+  final List<Book>? allBooks;
 
-  final Function(String)? unselectTag;
-  final List<String>? allTags;
+  @override
+  State<TagsField> createState() => _TagsFieldState();
+}
 
-  Widget _buildTagChip(
-    BuildContext context, {
-    required String tag,
-    required bool selected,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: FilterChip(
-        label: Text(
-          tag,
-          style: TextStyle(
-            color: selected ? Theme.of(context).colorScheme.onSecondary : null,
-          ),
-          overflow: TextOverflow.fade,
-          softWrap: true,
-          maxLines: 5,
-        ),
-        clipBehavior: Clip.none,
-        checkmarkColor:
-            selected ? Theme.of(context).colorScheme.onSecondary : null,
-        selected: selected,
-        selectedColor: Theme.of(context).colorScheme.secondary,
-        onSelected: (_) {
-          if (unselectTag == null) return;
-          unselectTag!(tag);
-        },
-      ),
-    );
+class _TagsFieldState extends State<TagsField> {
+  final _controller = TextEditingController();
+
+  // tags on open plus added ones, so a tapped chip does not move
+  final Set<String> _tagsOfBook = {};
+
+  void _addTag(String tag) {
+    _tagsOfBook.add(tag);
+    context.read<EditBookCubit>().addNewTag(tag);
+    _controller.clear();
   }
 
-  List<Widget> _generateTagChips(
-    BuildContext context,
-    List<String> tags,
-  ) {
-    final chips = List<Widget>.empty(growable: true);
+  void _onSubmitted(String text) {
+    final typed = text.trim();
 
-    tags.sort((a, b) => removeDiacritics(a.toLowerCase())
-        .compareTo(removeDiacritics(b.toLowerCase())));
-
-    for (var tag in tags) {
-      chips.add(_buildTagChip(
-        context,
-        tag: tag,
-        selected: true,
-      ));
+    if (typed.isEmpty) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      return;
     }
 
-    return chips;
+    final existing = _getAllTags().where(
+      (tag) => tag.toLowerCase() == typed.toLowerCase(),
+    );
+    _addTag(existing.isNotEmpty ? existing.first : typed);
+  }
+
+  void _onChipTapped(String tag, bool selected) {
+    if (selected) {
+      context.read<EditBookCubit>().removeTag(tag);
+    } else {
+      context.read<EditBookCubit>().addNewTag(tag);
+    }
+  }
+
+  List<String> _splitTags(String? tags) {
+    return tags?.split('|||||').where((t) => t.isNotEmpty).toList() ?? [];
+  }
+
+  List<String> _getAllTags() {
+    final uses = <String, int>{};
+
+    for (final book in widget.allBooks ?? <Book>[]) {
+      for (final tag in _splitTags(book.tags)) {
+        uses[tag] = (uses[tag] ?? 0) + 1;
+      }
+    }
+
+    for (final tag in _tagsOfBook) {
+      uses.putIfAbsent(tag, () => 0);
+    }
+
+    int ofBook(String tag) => _tagsOfBook.contains(tag) ? 1 : 0;
+
+    return uses.keys.toList()
+      ..sort((a, b) {
+        final byBook = ofBook(b) - ofBook(a);
+        if (byBook != 0) return byBook;
+
+        final byUse = uses[b]! - uses[a]!;
+        if (byUse != 0) return byUse;
+
+        return removeDiacritics(
+          a.toLowerCase(),
+        ).compareTo(removeDiacritics(b.toLowerCase()));
+      });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    _tagsOfBook.addAll(_splitTags(context.read<EditBookCubit>().state.tags));
+    _controller.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFilterField(),
+        BlocBuilder<EditBookCubit, Book>(
+          builder: (context, state) => _buildChips(_splitTags(state.tags)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterField() {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+          color: colorScheme.surfaceContainerHighest.withAlpha(128),
           borderRadius: BorderRadius.circular(cornerRadius),
-          // border: Border.all(color: dividerColor),
         ),
-        child: Column(
+        child: Row(
           children: [
-            Scrollbar(
-              child: TypeAheadField(
-                controller: controller,
-                debounceDuration: Duration.zero,
-                itemBuilder: (context, suggestion) {
-                  return Container(
-                    color: Theme.of(context).colorScheme.surfaceVariant,
-                    child: ListTile(
-                      title: Text(suggestion),
-                    ),
-                  );
-                },
-                suggestionsCallback: (pattern) =>
-                    allTags?.where((String option) {
-                      final selectedTags = context
-                              .read<EditBookCubit>()
-                              .state
-                              .tags
-                              ?.split('|||||')
-                              .where((t) => t.isNotEmpty)
-                              .toSet() ??
-                          <String>{};
-                      return normalizeForSearch(option)
-                              .contains(normalizeForSearch(pattern)) &&
-                          !selectedTags.contains(option);
-                    }).toList() ??
-                    [],
-                onSelected: (suggestion) {
-                  controller?.text = suggestion;
-                  if (onSubmitted != null) {
-                    onSubmitted!(suggestion);
-                  }
-                },
-                hideOnLoading: true,
-                hideOnEmpty: true,
-                decorationBuilder: (context, child) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(cornerRadius),
-                      // border: Border.all(color: dividerColor),
-                    ),
-                    child: child,
-                  );
-                },
-                builder: (context, control, focusNode) {
-                  return TextField(
-                    focusNode: focusNode,
-                    autofocus: autofocus,
-                    keyboardType: keyboardType,
-                    inputFormatters: inputFormatters,
-                    textCapitalization: textCapitalization,
-                    controller: control,
-                    minLines: 1,
-                    maxLines: maxLines,
-                    maxLength: maxLength,
-                    textInputAction: textInputAction,
-                    style: const TextStyle(fontSize: 14),
-                    onSubmitted: onSubmitted,
-                    onEditingComplete: onEditingComplete,
-                    decoration: InputDecoration(
-                      labelText: hint,
-                      labelStyle: const TextStyle(fontSize: 14),
-                      icon: (icon != null)
-                          ? Icon(
-                              icon,
-                              color: Theme.of(context).colorScheme.primary,
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      counterText: hideCounter ? "" : null,
-                    ),
-                  );
-                },
+            Icon(Icons.search, size: 18, color: colorScheme.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                maxLength: Constants.maxTagLength,
+                // keeps the chips row visible above the keyboard
+                scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 80),
+                style: const TextStyle(fontSize: 14),
+                onSubmitted: _onSubmitted,
+                decoration: InputDecoration.collapsed(
+                  hintText: widget.hint,
+                  hintStyle: TextStyle(
+                    fontSize: 14,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ).copyWith(counterText: ''),
               ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 5,
-                      horizontal: 2.5,
-                    ),
-                    child: BlocBuilder<EditBookCubit, Book>(
-                      builder: (context, state) {
-                        return state.tags != null
-                            ? Wrap(
-                                children: _generateTagChips(
-                                  context,
-                                  state.tags!.split('|||||'),
-                                ),
-                              )
-                            : const SizedBox();
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            )
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildChips(List<String> selectedTags) {
+    final typed = _controller.text.trim();
+    final query = normalizeForSearch(typed);
+    final allTags = _getAllTags();
+
+    final isNew = typed.isNotEmpty &&
+        !allTags.any((tag) => tag.toLowerCase() == typed.toLowerCase());
+    final shownTags = query.isEmpty
+        ? allTags
+        : allTags
+            .where((tag) => normalizeForSearch(tag).contains(query))
+            .toList();
+
+    if (!isNew && shownTags.isEmpty) return const SizedBox();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          spacing: 8,
+          children: [
+            if (isNew) _buildNewTagChip(typed),
+            for (final tag in shownTags)
+              _buildTagChip(tag, selectedTags.contains(tag)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNewTagChip(String tag) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ActionChip(
+      label: Text('+ $tag'),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: colorScheme.primary,
+      ),
+      side: BorderSide(color: colorScheme.outline),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(cornerRadius),
+      ),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      onPressed: () => _addTag(tag),
+    );
+  }
+
+  Widget _buildTagChip(String tag, bool selected) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return FilterChip(
+      label: Text(tag),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color:
+            selected ? colorScheme.onSecondaryContainer : colorScheme.onSurface,
+      ),
+      selected: selected,
+      selectedColor: colorScheme.secondaryContainer,
+      checkmarkColor: colorScheme.onSecondaryContainer,
+      side: BorderSide(
+        color: selected ? colorScheme.secondaryContainer : colorScheme.outline,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(cornerRadius),
+      ),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      onSelected: (_) => _onChipTapped(tag, selected),
     );
   }
 }
