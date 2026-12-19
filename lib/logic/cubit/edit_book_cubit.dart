@@ -12,7 +12,13 @@ import 'package:openreads/model/reading_time.dart';
 class EditBookCubit extends Cubit<Book> {
   EditBookCubit() : super(Book.empty());
 
-  setBook(Book book) => emit(book);
+  Reading? _defaultReading;
+  String? _defaultReadingSnapshot;
+
+  void setBook(Book book) {
+    _defaultReading = null;
+    emit(book);
+  }
 
   void updateBook(Uint8List? cover, BuildContext context) {
     if (state.id == null) return;
@@ -27,9 +33,42 @@ class EditBookCubit extends Cubit<Book> {
   }
 
   void setStatus(BookStatus status) {
-    final book = state.copyWith();
+    final readings = state.readings;
+    if (state.id == null) _setDefaultReading(readings, status);
 
-    emit(book.copyWith(status: status));
+    final book = state.copyWith(status: status);
+    book.readings = readings;
+
+    emit(book);
+  }
+
+  void _setDefaultReading(List<Reading> readings, BookStatus status) {
+    final oldReading = _defaultReading;
+    _defaultReading = null;
+
+    if (oldReading != null &&
+        readings.contains(oldReading) &&
+        oldReading.toString() == _defaultReadingSnapshot) {
+      readings.remove(oldReading);
+    }
+
+    if (readings.isNotEmpty) return;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final Reading reading;
+
+    if (status == BookStatus.read) {
+      reading = Reading(finishDate: today);
+    } else if (status == BookStatus.inProgress) {
+      reading = Reading(startDate: today);
+    } else {
+      return;
+    }
+
+    readings.add(reading);
+    _defaultReading = reading;
+    _defaultReadingSnapshot = reading.toString();
   }
 
   void setRating(double rating) {

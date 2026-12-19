@@ -332,4 +332,5 @@ abstract class LocaleKeys {
   static const book_details = 'book_details';
   static const review_and_notes = 'review_and_notes';
   static const favourite = 'favourite';
+  static const today = 'today';
 }

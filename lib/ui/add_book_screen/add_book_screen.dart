@@ -507,6 +507,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
     }
   }
 
+  void _setDefaultReading(Book book) {
+    if (book.id != null) return;
+
+    context.read<EditBookCubit>().setStatus(book.status);
+  }
+
   void _downloadInitData() {
     if (widget.fromOpenLibrary || widget.fromOpenLibraryEdition) {
       if (widget.coverOpenLibraryID != null) {
@@ -528,6 +534,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
     _isTitleGroupOpen = book.title.isEmpty;
     _setDefaultTags(book);
+    _setDefaultReading(book);
     _prefillBookDetails(book);
     _attachListeners();
     _downloadInitData();
