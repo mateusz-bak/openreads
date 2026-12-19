@@ -135,7 +135,7 @@ class _ReadingRowState extends State<ReadingRow> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
+      padding: const EdgeInsets.fromLTRB(0, 10, 10, 0),
       child: Row(
         children: [
           Expanded(
