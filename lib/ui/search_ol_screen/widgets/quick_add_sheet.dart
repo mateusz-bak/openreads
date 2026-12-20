@@ -1,0 +1,206 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:openreads/core/constants/enums/enums.dart';
+import 'package:openreads/core/themes/app_motion.dart';
+import 'package:openreads/core/themes/app_theme.dart';
+import 'package:openreads/generated/locale_keys.g.dart';
+import 'package:openreads/logic/cubit/edit_book_cubit.dart';
+import 'package:openreads/model/book.dart';
+import 'package:openreads/ui/add_book_screen/widgets/widgets.dart';
+import 'package:openreads/ui/common/no_cover_card.dart';
+
+class QuickAddSheet extends StatelessWidget {
+  const QuickAddSheet({
+    super.key,
+    required this.coverUrl,
+    required this.editionLine,
+    required this.onAddPressed,
+    required this.onEditPressed,
+  });
+
+  final String? coverUrl;
+  final String editionLine;
+  final Function() onAddPressed;
+  final Function() onEditPressed;
+
+  static const double _coverWidth = 64;
+  static const double _coverHeight = 96;
+
+  @override
+  Widget build(BuildContext context) {
+    final animDuration = context.motion(AppMotion.medium);
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildHeader(context),
+            const SizedBox(height: 20),
+            BookStatusRow(animDuration: animDuration),
+            BookRatingBar(animDuration: animDuration),
+            _buildDates(context, animDuration),
+            _buildButtons(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final book = context.read<EditBookCubit>().state;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCover(book),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    book.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    book.author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  if (editionLine.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      editionLine,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withAlpha(179),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCover(Book book) {
+    final noCover = NoCoverCard(title: book.title);
+
+    return SizedBox(
+      width: _coverWidth,
+      height: _coverHeight,
+      child: coverUrl == null
+          ? noCover
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: CachedNetworkImage(
+                imageUrl: coverUrl!,
+                fit: BoxFit.cover,
+                errorWidget: (context, url, error) => noCover,
+              ),
+            ),
+    );
+  }
+
+  Widget _buildDates(BuildContext context, Duration animDuration) {
+    // readings change in place, so every state rebuilds the dates
+    return BlocBuilder<EditBookCubit, Book>(
+      builder: (context, book) {
+        return AnimatedSwitcher(
+          duration: animDuration,
+          switchInCurve: AppMotion.standard,
+          switchOutCurve: AppMotion.standard,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SizeTransition(
+              sizeFactor: animation,
+              alignment: Alignment.topCenter,
+              child: child,
+            ),
+          ),
+          child: book.status != BookStatus.forLater
+              ? Padding(
+                  key: const ValueKey('dates'),
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(cornerRadius),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: ReadingDates(
+                        reading: book.readings.firstOrNull,
+                        index: 0,
+                        showFinishDate: book.status != BookStatus.inProgress,
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        );
+      },
+    );
+  }
+
+  Widget _buildButtons() {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(cornerRadius),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 10,
+            child: TextButton(
+              onPressed: onEditPressed,
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: shape,
+              ),
+              child: Text(LocaleKeys.edit_book.tr()),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 19,
+            child: FilledButton(
+              onPressed: onAddPressed,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: shape,
+              ),
+              child: Text(LocaleKeys.add_book.tr()),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

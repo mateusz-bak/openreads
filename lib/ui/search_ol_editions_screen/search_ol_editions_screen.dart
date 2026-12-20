@@ -5,7 +5,9 @@ import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
+import 'package:openreads/main.dart';
 import 'package:openreads/logic/cubit/default_book_status_cubit.dart';
+import 'package:openreads/logic/cubit/current_book_cubit.dart';
 import 'package:openreads/logic/cubit/default_book_tags_cubit.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/reading.dart';
@@ -14,6 +16,7 @@ import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/resources/open_library_service.dart';
 import 'package:openreads/ui/add_book_screen/add_book_screen.dart';
 import 'package:openreads/ui/add_book_screen/widgets/widgets.dart';
+import 'package:openreads/ui/book_screen/book_screen.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/common/keyboard_dismissable.dart';
 import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
@@ -173,6 +176,37 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
     setState(() => _selectedLanguage = null);
   }
 
+  List<Book> _getSavedBooks(List<Book> books) {
+    final workId = Book.parseOLWorkId(widget.olid);
+
+    return books.where((book) => book.olWorkId == workId).toList();
+  }
+
+  Set<String> _getEditionIds(List<Book> books) {
+    return books.map((book) => book.olEditionId).nonNulls.toSet();
+  }
+
+  // a saved edition is not added twice, it opens the book
+  void _onEditionPressed(OLEditionResult edition, List<Book> savedBooks) {
+    final editionId = Book.parseOLEditionId(edition.key);
+    final savedBook =
+        savedBooks.where((book) => book.olEditionId == editionId).firstOrNull;
+
+    if (savedBook == null) {
+      _saveEdition(edition);
+      return;
+    }
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.read<CurrentBookCubit>().setBook(savedBook);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BookScreen(heroTag: 'saved_${savedBook.id}'),
+      ),
+    );
+  }
+
   void _saveEdition(OLEditionResult result) {
     FocusManager.instance.primaryFocus?.unfocus();
 
@@ -263,7 +297,14 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
                 textInputAction: TextInputAction.search,
               ),
               _buildCoversSwitch(),
-              Expanded(child: _buildEditions()),
+              Expanded(
+                child: StreamBuilder<List<Book>>(
+                  stream: bookCubit.allBooks,
+                  builder: (context, snapshot) => _buildEditions(
+                    _getSavedBooks(snapshot.data ?? []),
+                  ),
+                ),
+              ),
               if (_hasError && _editions.isNotEmpty)
                 SafeArea(top: false, child: _buildError()),
             ],
@@ -300,7 +341,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
     );
   }
 
-  Widget _buildEditions() {
+  Widget _buildEditions(List<Book> savedBooks) {
     if (_hasError && _editions.isEmpty) return Center(child: _buildError());
 
     final showRows = _shouldShowRows();
@@ -319,14 +360,15 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
       );
     }
 
-    if (showRows) return _buildRows(editions);
+    if (showRows) return _buildRows(editions, savedBooks);
 
     return OLEditionsGrid(
       // each language starts from the top
       key: ValueKey(_selectedLanguage),
       editions: editions,
       skeletonsCount: _getSkeletonsCount(),
-      onEditionPressed: _saveEdition,
+      savedEditionIds: _getEditionIds(savedBooks),
+      onEditionPressed: (edition) => _onEditionPressed(edition, savedBooks),
     );
   }
 
@@ -365,7 +407,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
         : 3;
   }
 
-  Widget _buildRows(List<OLEditionResult> editions) {
+  Widget _buildRows(List<OLEditionResult> editions, List<Book> savedBooks) {
     final editionsByLanguage = <String, List<OLEditionResult>>{};
     for (final edition in editions) {
       editionsByLanguage
@@ -393,7 +435,9 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
                 : LocaleKeys.all_years.tr(),
             editions: languageEditions,
             onAllPressed: () => _openLanguage(language),
-            onEditionPressed: _saveEdition,
+            savedEditionIds: _getEditionIds(savedBooks),
+            onEditionPressed: (edition) =>
+                _onEditionPressed(edition, savedBooks),
           );
         },
       ),

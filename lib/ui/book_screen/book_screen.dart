@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/challenge_bloc/challenge_bloc.dart';
 import 'package:openreads/logic/cubit/current_book_cubit.dart';
@@ -212,39 +213,53 @@ class BookScreen extends StatelessWidget {
         appBar: const BookScreenAppBar(),
         body: BlocBuilder<CurrentBookCubit, Book>(
           builder: (context, state) {
-            if (state.hasCover != true) {
-              return SingleChildScrollView(
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: mediaQuery.padding.top +
-                          AppBar().preferredSize.height,
-                    ),
-                    _buildDetails(state, context),
-                  ],
-                ),
-              );
-            }
-
-            // body padding includes the app bar, the same as in CoverView
-            final bodyMediaQuery = MediaQuery.of(context);
-
-            return ParallaxCoverLayout(
-              coverHeight: (bodyMediaQuery.size.height / 2.5) +
-                  bodyMediaQuery.padding.top +
-                  20,
-              cover: Align(
-                alignment: Alignment.topCenter,
-                child: CoverView(
-                  heroTag: heroTag,
-                  book: state,
-                ),
+            return AnimatedSwitcher(
+              duration: context.motion(AppMotion.medium),
+              switchInCurve: AppMotion.standard,
+              switchOutCurve: AppMotion.standard,
+              child: KeyedSubtree(
+                key: ValueKey(state.hasCover),
+                child: _buildBody(state, mediaQuery, context),
               ),
-              child: _buildDetails(state, context),
             );
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildBody(
+    Book state,
+    MediaQueryData mediaQuery,
+    BuildContext context,
+  ) {
+    if (state.hasCover != true) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            SizedBox(
+              height: mediaQuery.padding.top + AppBar().preferredSize.height,
+            ),
+            _buildDetails(state, context),
+          ],
+        ),
+      );
+    }
+
+    // body padding includes the app bar, the same as in CoverView
+    final bodyMediaQuery = MediaQuery.of(context);
+
+    return ParallaxCoverLayout(
+      coverHeight:
+          (bodyMediaQuery.size.height / 2.5) + bodyMediaQuery.padding.top + 20,
+      cover: Align(
+        alignment: Alignment.topCenter,
+        child: CoverView(
+          heroTag: heroTag,
+          book: state,
+        ),
+      ),
+      child: _buildDetails(state, context),
     );
   }
 
