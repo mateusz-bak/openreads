@@ -412,6 +412,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
   }
 
   void _downloadWork() async {
+    if (_descriptionCtrl.text.isNotEmpty) return;
+
     if (widget.work != null) {
       final openLibraryWork = await OpenLibraryService().getWork(widget.work!);
 

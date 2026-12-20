@@ -219,7 +219,8 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
       title: result.title ?? widget.title,
       subtitle: result.subtitle,
       author: widget.author,
-      pages: result.numberOfPages,
+      pages: result.numberOfPages ?? widget.pagesMedian,
+      description: result.description,
       status: widget.status,
       favourite: false,
       isbn: (result.isbn13 != null && result.isbn13!.isNotEmpty)
