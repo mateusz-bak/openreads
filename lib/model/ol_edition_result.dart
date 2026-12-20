@@ -35,6 +35,7 @@ class OLEditionResult {
     this.created,
     this.lastModified,
     this.physicalFormat,
+    this.description,
   });
 
   final List<String>? publishers;
@@ -61,6 +62,7 @@ class OLEditionResult {
   final Created? created;
   final Created? lastModified;
   final BookFormat? physicalFormat;
+  final String? description;
 
   // Open Library uses -1 for a missing cover
   int? get cover => covers?.nonNulls.where((id) => id > 0).firstOrNull;
@@ -128,14 +130,28 @@ class OLEditionResult {
       lastModified: json["last_modified"] == null
           ? null
           : Created.fromJson(json["last_modified"]),
-      physicalFormat: json['physical_format'] != null
-          ? json['physical_format'] == 'Hardcover'
-              ? BookFormat.hardcover
-              : json['physical_format'] == 'Mass Market Paperback'
-                  ? BookFormat.paperback
-                  : null
-          : null,
+      physicalFormat: _parseFormat(json['physical_format']),
+      description: json["description"] is Map
+          ? json["description"]["value"]
+          : json["description"],
     );
+  }
+
+  // free text, like "paperback", "Mass Market Paperback" or "Audio CD"
+  static BookFormat? _parseFormat(dynamic value) {
+    if (value is! String) return null;
+    final format = value.toLowerCase();
+
+    if (format.contains('paperback')) return BookFormat.paperback;
+    if (format.contains('hardcover')) return BookFormat.hardcover;
+    if (['ebook', 'e-book', 'epub'].any(format.contains)) {
+      return BookFormat.ebook;
+    }
+    if (['audio', 'cd', 'cassette', 'mp3'].any(format.contains)) {
+      return BookFormat.audiobook;
+    }
+
+    return null;
   }
 
   factory OLEditionResult.fromSearchJson(Map<String, dynamic> json) {

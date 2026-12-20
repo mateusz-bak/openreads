@@ -80,6 +80,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     int? cover,
     List<String>? isbn,
     String? olid,
+    String? description,
     String? heroTag,
     required String editionLine,
   }) {
@@ -93,6 +94,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       status: widget.status,
       favourite: false,
       pages: pagesMedian,
+      description: description,
       isbn: (isbn != null && isbn.isNotEmpty) ? isbn[0] : null,
       olWorkId: Book.parseOLWorkId(olid),
       originalPublicationYear: firstPublishYear,
@@ -129,8 +131,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     String? authors,
     int? firstPublishYear,
     int? pagesMedian,
+    String? workDescription,
     String? heroTag,
-    // null for ISBN search, it has no card and opens the form
     String? editionLine,
   }) {
     if (!mounted) return;
@@ -145,6 +147,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       subtitle: result.subtitle,
       author: authors ?? '',
       pages: result.numberOfPages ?? pagesMedian,
+      description: result.description ?? workDescription,
       publisher: result.publishers?.firstOrNull,
       status: widget.status,
       favourite: false,
@@ -353,14 +356,17 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       if (author.key != null) authorKeys.add(author.key!);
     }
 
-    // many editions have no authors, they are only listed in the work
     final workKey = edition?.works != null && edition!.works!.isNotEmpty
         ? edition.works![0].key
         : null;
-    if (authorKeys.isEmpty && workKey != null) {
+    String? workDescription;
+    if (workKey != null) {
       try {
         final work = await OpenLibraryService().getWork(workKey);
-        authorKeys.addAll(work.authorKeys ?? []);
+        workDescription = work.description;
+
+        // many editions have no authors, they are only listed in the work
+        if (authorKeys.isEmpty) authorKeys.addAll(work.authorKeys ?? []);
       } catch (error) {
         // the book can still be added without authors
       }
@@ -392,6 +398,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
             : null,
         authors: authors.join(', '),
         firstPublishYear: firstPublishYear,
+        workDescription: workDescription,
       );
     } else {
       setState(() {
@@ -519,6 +526,16 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     }
   }
 
+  Future<String?> _getWorkDescription(String? work) async {
+    if (work == null) return null;
+
+    try {
+      return (await OpenLibraryService().getWork(work)).description;
+    } catch (error) {
+      return null;
+    }
+  }
+
   Future<void> _onAddResultPressed(
     OLSearchResultDoc item,
     OLEditionResult? pickedEdition,
@@ -527,7 +544,9 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     FocusManager.instance.primaryFocus?.unfocus();
     final authors = item.authorName?.join(', ') ?? '';
 
-    // search has no pages and format, the edition page has them
+    // search has no pages, format and description, the edition page and
+    // the work have them
+    final workDescription = _getWorkDescription(item.key);
     final key = item.edition?.key;
     OLEditionResult? edition = pickedEdition;
     try {
@@ -538,6 +557,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       // the book is still added, with the details search returned
     }
     edition ??= item.edition;
+    final description = edition?.description ?? await workDescription;
 
     if (!mounted) return;
 
@@ -549,6 +569,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         pagesMedian: item.medianPages,
         isbn: _getIsbns(item),
         olid: item.key,
+        description: description,
         firstPublishYear: item.firstPublishYear,
         cover: item.coverI,
         heroTag: item.key,
@@ -559,7 +580,6 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
     _saveEdition(
       result: edition!,
-      // same cover as the card shows, the work's only for the matched edition
       cover: edition.key == item.edition?.key
           ? edition.cover ?? item.coverI
           : edition.cover,
@@ -567,6 +587,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       authors: authors,
       firstPublishYear: item.firstPublishYear,
       pagesMedian: item.medianPages,
+      workDescription: description,
       heroTag: item.key,
       editionLine: editionLine,
     );
