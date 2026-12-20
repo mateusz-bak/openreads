@@ -28,6 +28,13 @@ class QuickAddSheet extends StatelessWidget {
   static const double _coverWidth = 64;
   static const double _coverHeight = 96;
 
+  static final Map<BookFormat, String> _formatKeys = {
+    BookFormat.paperback: LocaleKeys.book_format_paperback,
+    BookFormat.hardcover: LocaleKeys.book_format_hardcover,
+    BookFormat.ebook: LocaleKeys.book_format_ebook,
+    BookFormat.audiobook: LocaleKeys.book_format_audiobook,
+  };
+
   @override
   Widget build(BuildContext context) {
     final animDuration = context.motion(AppMotion.medium);
@@ -39,7 +46,9 @@ class QuickAddSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildHeader(context),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            _buildFormats(),
+            const SizedBox(height: 12),
             BookStatusRow(animDuration: animDuration),
             BookRatingBar(animDuration: animDuration),
             _buildDates(context, animDuration),
@@ -123,6 +132,44 @@ class QuickAddSheet extends StatelessWidget {
                 errorWidget: (context, url, error) => noCover,
               ),
             ),
+    );
+  }
+
+  Widget _buildFormats() {
+    return BlocBuilder<EditBookCubit, Book>(
+      buildWhen: (previous, current) =>
+          previous.bookFormat != current.bookFormat,
+      builder: (context, book) {
+        // the column centers rows that are narrower than the sheet
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                for (final format in BookFormat.values) ...[
+                  if (format != BookFormat.values.first)
+                    const SizedBox(width: 6),
+                  ChoiceChip(
+                    label: Text(_formatKeys[format]!.tr()),
+                    selected: book.bookFormat == format,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(cornerRadius),
+                    ),
+                    onSelected: (_) =>
+                        context.read<EditBookCubit>().setBookFormat(format),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
