@@ -11,6 +11,7 @@ export 'book_rating_bar.dart';
 export 'tags_text_field.dart';
 export 'book_type_dropdown.dart';
 export 'reading_row.dart';
+export 'reading_dates.dart';
 export 'keyboard_gap.dart';
 export 'duck_duck_go_alert.dart';
 export 'cupertino_date_picker_bottom_sheet.dart';

@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
+import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/common/no_cover_card.dart';
@@ -13,11 +15,13 @@ class BookCardOLEdition extends StatelessWidget {
     required this.edition,
     required this.onPressed,
     this.selected = false,
+    this.isSaved = false,
   });
 
   final OLEditionResult edition;
   final Function() onPressed;
   final bool selected;
+  final bool isSaved;
 
   static const height = 200.0;
   static const String coverBaseUrl = 'https://covers.openlibrary.org/';
@@ -108,20 +112,53 @@ class BookCardOLEdition extends StatelessWidget {
 
   Widget _buildSelectionOutline(BuildContext context, Widget cover) {
     return Center(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _buildOutlinedCover(context, cover),
+          if (isSaved)
+            Positioned(
+              top: -4,
+              right: -4,
+              child: _buildSavedBadge(context),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOutlinedCover(BuildContext context, Widget cover) {
+    return Container(
+      foregroundDecoration: selected
+          ? BoxDecoration(
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+              borderRadius: BorderRadius.circular(2),
+            )
+          : null,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: cover,
+      ),
+    );
+  }
+
+  Widget _buildSavedBadge(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      label: LocaleKeys.in_your_library.tr(),
       child: Container(
-        foregroundDecoration: selected
-            ? BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(2),
-              )
-            : null,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: cover,
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: colorScheme.primary,
+          shape: BoxShape.circle,
+          border: Border.all(color: colorScheme.surface, width: 2),
         ),
+        child: Icon(Icons.check, size: 12, color: colorScheme.onPrimary),
       ),
     );
   }

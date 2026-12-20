@@ -7,12 +7,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/helpers.dart';
+import 'package:openreads/main.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/open_library_search_bloc/open_library_search_bloc.dart';
 import 'package:openreads/logic/cubit/default_book_status_cubit.dart';
+import 'package:openreads/logic/cubit/current_book_cubit.dart';
 import 'package:openreads/logic/cubit/default_book_tags_cubit.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/ol_edition_result.dart';
@@ -23,6 +26,7 @@ import 'package:openreads/resources/open_library_service.dart';
 import 'package:openreads/ui/add_book_screen/add_book_screen.dart';
 import 'package:openreads/ui/add_book_screen/widgets/widgets.dart';
 import 'package:openreads/ui/barcode_scanner_screen/barcode_scanner_screen.dart';
+import 'package:openreads/ui/book_screen/book_screen.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/common/keyboard_dismissable.dart';
 import 'package:openreads/ui/search_ol_editions_screen/search_ol_editions_screen.dart';
@@ -44,6 +48,8 @@ class SearchOLScreen extends StatefulWidget {
 
 class _SearchOLScreenState extends State<SearchOLScreen>
     with AutomaticKeepAliveClientMixin {
+  static const String coverBaseUrl = 'https://covers.openlibrary.org/';
+
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   int offset = 0;
@@ -55,6 +61,9 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   bool searchActivated = false;
   bool _searchingISBN = false;
   bool _searchingISBNError = false;
+
+  // IDs of added books whose covers are still downloading
+  final Set<int> _coverDownloads = {};
 
   late final _pagingController = PagingController<int, OLSearchResultDoc>(
     fetchPage: (pageKey) => _fetchPage(pageKey),
@@ -72,6 +81,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     List<String>? isbn,
     String? olid,
     String? heroTag,
+    required String editionLine,
   }) {
     final defaultBookFormat = context.read<DefaultBooksFormatCubit>().state;
     final defaultTags = context.read<DefaultBookTagsCubit>().state;
@@ -95,13 +105,18 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
     context.read<EditBookCubit>().setBook(book);
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AddBookScreen(
-          fromOpenLibrary: true,
-          coverOpenLibraryID: cover,
-          work: olid,
-          heroTag: heroTag,
+    _showQuickAddSheet(
+      cover: cover,
+      work: olid,
+      editionLine: editionLine,
+      openForm: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => AddBookScreen(
+            fromOpenLibrary: true,
+            coverOpenLibraryID: cover,
+            work: olid,
+            heroTag: heroTag,
+          ),
         ),
       ),
     );
@@ -115,6 +130,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     int? firstPublishYear,
     int? pagesMedian,
     String? heroTag,
+    // null for ISBN search, it has no card and opens the form
+    String? editionLine,
   }) {
     if (!mounted) return;
 
@@ -149,15 +166,118 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
     context.read<EditBookCubit>().setBook(book);
 
+    openForm() => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => AddBookScreen(
+              fromOpenLibrary: true,
+              fromOpenLibraryEdition: true,
+              work: work,
+              coverOpenLibraryID: cover,
+              heroTag: heroTag,
+            ),
+          ),
+        );
+
+    if (editionLine == null) {
+      openForm();
+      return;
+    }
+
+    _showQuickAddSheet(
+      cover: cover,
+      work: work,
+      editionLine: editionLine,
+      openForm: openForm,
+    );
+  }
+
+  void _showQuickAddSheet({
+    required int? cover,
+    required String? work,
+    required String editionLine,
+    required Function() openForm,
+  }) {
+    // prefills the reading dates for the status
+    final cubit = context.read<EditBookCubit>();
+    cubit.setStatus(cubit.state.status);
+
+    final sheet = QuickAddSheet(
+      coverUrl: cover != null ? '${coverBaseUrl}b/id/$cover-M.jpg' : null,
+      editionLine: editionLine,
+      onAddPressed: () => _quickAddBook(cover),
+      onEditPressed: () {
+        Navigator.of(context).pop();
+        openForm();
+      },
+    );
+
+    if (Platform.isIOS) {
+      showCupertinoModalBottomSheet(
+        context: context,
+        expand: false,
+        builder: (_) => Material(child: sheet),
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => sheet,
+      );
+    }
+  }
+
+  void _quickAddBook(int? cover) async {
+    final cubit = context.read<EditBookCubit>();
+    final reading = cubit.state.readings.firstOrNull;
+
+    if (reading != null && isFinishBeforeStart(reading)) return;
+
+    Navigator.of(context).pop();
+
+    final id = await cubit.addNewBook(null);
+    final book = cubit.state.copyWith(id: id);
+    if (!mounted) return;
+
+    if (cover != null) _downloadCover(book, cover);
+  }
+
+  void _downloadCover(Book book, int cover) async {
+    setState(() => _coverDownloads.add(book.id!));
+
+    try {
+      final isSaved = await bookCubit.downloadCover(
+        book,
+        '${coverBaseUrl}b/id/$cover-L.jpg',
+      );
+
+      isSaved
+          ? await _showCoverInOpenBook(book.id!)
+          : errorSnackBar(LocaleKeys.cover_not_found_in_ol.tr());
+    } catch (error) {
+      errorSnackBar(LocaleKeys.download_failed.tr());
+    }
+
+    if (!mounted) return;
+    setState(() => _coverDownloads.remove(book.id));
+  }
+
+  // the book could be opened from the card before its cover was saved
+  Future<void> _showCoverInOpenBook(int id) async {
+    final currentBookCubit = context.read<CurrentBookCubit>();
+    if (currentBookCubit.state.id != id) return;
+
+    final book = await bookCubit.getBook(id);
+    if (book != null) currentBookCubit.setBook(book);
+  }
+
+  void _openSavedBook(Book book) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.read<CurrentBookCubit>().setBook(book);
+
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => AddBookScreen(
-          fromOpenLibrary: true,
-          fromOpenLibraryEdition: true,
-          work: work,
-          coverOpenLibraryID: cover,
-          heroTag: heroTag,
-        ),
+        builder: (_) => BookScreen(heroTag: 'saved_${book.id}'),
       ),
     );
   }
@@ -402,6 +522,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   Future<void> _onAddResultPressed(
     OLSearchResultDoc item,
     OLEditionResult? pickedEdition,
+    String editionLine,
   ) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final authors = item.authorName?.join(', ') ?? '';
@@ -431,6 +552,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         firstPublishYear: item.firstPublishYear,
         cover: item.coverI,
         heroTag: item.key,
+        editionLine: editionLine,
       );
       return;
     }
@@ -446,6 +568,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       firstPublishYear: item.firstPublishYear,
       pagesMedian: item.medianPages,
       heroTag: item.key,
+      editionLine: editionLine,
     );
   }
 
@@ -584,7 +707,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
                 medianPages: 300,
                 firstPublishYear: 2000,
               ),
-              onAddBookPressed: (_) async {},
+              onAddBookPressed: (_, __) async {},
               onAllEditionsPressed: () {},
             ),
           ),
@@ -593,15 +716,29 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     );
   }
 
-  Builder _buildResultCard(OLSearchResultDoc item) {
-    return Builder(builder: (context) {
-      return BookCardOL(
-        key: ValueKey(item.key),
-        result: item,
-        onAddBookPressed: (edition) => _onAddResultPressed(item, edition),
-        onAllEditionsPressed: () => _onChooseEditionPressed(item),
-      );
-    });
+  Widget _buildResultCard(OLSearchResultDoc item) {
+    final workId = Book.parseOLWorkId(item.key);
+
+    return StreamBuilder<List<Book>>(
+        stream: bookCubit.allBooks,
+        builder: (context, snapshot) {
+          final savedBooks = workId == null
+              ? <Book>[]
+              : (snapshot.data ?? [])
+                  .where((book) => book.olWorkId == workId)
+                  .toList();
+
+          return BookCardOL(
+            key: ValueKey(item.key),
+            result: item,
+            onAddBookPressed: (edition, editionLine) =>
+                _onAddResultPressed(item, edition, editionLine),
+            savedBooks: savedBooks,
+            downloadingCovers: _coverDownloads,
+            onSavedBookPressed: _openSavedBook,
+            onAllEditionsPressed: () => _onChooseEditionPressed(item),
+          );
+        });
   }
 
   Center _buildNoItemsFoundIndicator() {

@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:openreads/core/helpers/helpers.dart';
@@ -108,86 +105,6 @@ class _ReadingRowState extends State<ReadingRow>
         : LocaleKeys.finish_date.tr();
 
     return '$start - $finish';
-  }
-
-  void _showStartDatePicker() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-
-    if (Platform.isIOS) {
-      showCupertinoModalPopup(
-          context: context,
-          builder: (_) {
-            return CupertinoDatePickerBottomSheet(
-              text: LocaleKeys.select_start_date.tr(),
-              initialDate: widget.reading.startDate ?? DateTime.now(),
-              onDateTimeChanged: (value) {
-                context.read<EditBookCubit>().setReadingStartDate(
-                      value,
-                      widget.index,
-                    );
-              },
-            );
-          });
-    } else {
-      final startDate = await showDatePicker(
-        context: context,
-        initialDate: widget.reading.startDate ?? DateTime.now(),
-        firstDate: DateTime(1970),
-        lastDate: DateTime.now(),
-        helpText: LocaleKeys.select_start_date.tr(),
-      );
-
-      if (mounted && startDate != null) {
-        context.read<EditBookCubit>().setReadingStartDate(
-              startDate,
-              widget.index,
-            );
-      }
-    }
-  }
-
-  void _showFinishDatePicker() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-
-    if (Platform.isIOS) {
-      showCupertinoModalPopup(
-          context: context,
-          builder: (_) {
-            return CupertinoDatePickerBottomSheet(
-              text: LocaleKeys.select_finish_date.tr(),
-              initialDate: widget.reading.finishDate ?? DateTime.now(),
-              onDateTimeChanged: (value) {
-                context.read<EditBookCubit>().setReadingFinishDate(
-                      value,
-                      widget.index,
-                    );
-              },
-            );
-          });
-    } else {
-      final finishDate = await showDatePicker(
-        context: context,
-        initialDate: widget.reading.finishDate ?? DateTime.now(),
-        firstDate: DateTime(1970),
-        lastDate: DateTime.now(),
-        helpText: LocaleKeys.select_finish_date.tr(),
-      );
-
-      if (mounted && finishDate != null) {
-        context.read<EditBookCubit>().setReadingFinishDate(
-              finishDate,
-              widget.index,
-            );
-      }
-    }
-  }
-
-  void _clearStartDate() {
-    context.read<EditBookCubit>().setReadingStartDate(null, widget.index);
-  }
-
-  void _clearFinishDate() {
-    context.read<EditBookCubit>().setReadingFinishDate(null, widget.index);
   }
 
   void _changeReadingTime(
@@ -402,39 +319,11 @@ class _ReadingRowState extends State<ReadingRow>
   }
 
   Widget _buildDetails() {
-    final hasError = isFinishBeforeStart(widget.reading);
-
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: SetDateButton(
-                  defaultHeight: 52,
-                  date: widget.reading.startDate,
-                  text: LocaleKeys.start_date.tr(),
-                  onPressed: _showStartDatePicker,
-                  onClearPressed: _clearStartDate,
-                  showClearButton: widget.reading.startDate != null,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SetDateButton(
-                  defaultHeight: 52,
-                  date: widget.reading.finishDate,
-                  text: LocaleKeys.finish_date.tr(),
-                  onPressed: _showFinishDatePicker,
-                  onClearPressed: _clearFinishDate,
-                  showClearButton: widget.reading.finishDate != null,
-                  hasError: hasError,
-                ),
-              ),
-            ],
-          ),
-          if (hasError) _buildError(),
+          ReadingDates(reading: widget.reading, index: widget.index),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -457,22 +346,6 @@ class _ReadingRowState extends State<ReadingRow>
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildError() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          LocaleKeys.finish_date_before_start.tr(),
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(context).colorScheme.error,
-          ),
-        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:openreads/model/book.dart';
 import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
 
@@ -10,6 +11,7 @@ class OLEditionsLanguageRow extends StatelessWidget {
     required this.editions,
     required this.onAllPressed,
     required this.onEditionPressed,
+    this.savedEditionIds = const {},
   });
 
   final String language;
@@ -17,6 +19,7 @@ class OLEditionsLanguageRow extends StatelessWidget {
   final List<OLEditionResult> editions;
   final Function() onAllPressed;
   final Function(OLEditionResult) onEditionPressed;
+  final Set<String> savedEditionIds;
 
   static const _maxEditions = 10;
   static const _cardWidth = 116.0;
@@ -39,6 +42,9 @@ class OLEditionsLanguageRow extends StatelessWidget {
               itemExtent: _cardWidth,
               itemBuilder: (context, index) => BookCardOLEdition(
                 edition: editions[index],
+                isSaved: savedEditionIds.contains(
+                  Book.parseOLEditionId(editions[index].key),
+                ),
                 onPressed: () => onEditionPressed(editions[index]),
               ),
             ),

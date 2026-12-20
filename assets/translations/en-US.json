@@ -333,5 +333,6 @@
     "first_read": "First read",
     "re_read": "Re-read",
     "discard_changes": "Discard changes?",
-    "discard": "Discard"
+    "discard": "Discard",
+    "in_your_library": "In your library"
 }

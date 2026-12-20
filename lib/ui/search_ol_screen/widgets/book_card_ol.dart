@@ -7,6 +7,7 @@ import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
+import 'package:openreads/model/book.dart';
 import 'package:openreads/model/ol_edition_result.dart';
 import 'package:openreads/model/ol_search_result.dart';
 import 'package:openreads/resources/open_library_service.dart';
@@ -23,11 +24,22 @@ class BookCardOL extends StatefulWidget {
     required this.result,
     required this.onAllEditionsPressed,
     required this.onAddBookPressed,
+    this.savedBooks = const [],
+    this.onSavedBookPressed,
+    this.downloadingCovers = const {},
   });
 
   final OLSearchResultDoc result;
   final Function() onAllEditionsPressed;
-  final Future<void> Function(OLEditionResult? edition) onAddBookPressed;
+  final Future<void> Function(
+    OLEditionResult? edition,
+    String editionLine,
+  ) onAddBookPressed;
+  // books of this work in the library
+  final List<Book> savedBooks;
+  final Function(Book book)? onSavedBookPressed;
+  // IDs of the saved books whose covers are still downloading
+  final Set<int> downloadingCovers;
 
   @override
   State<BookCardOL> createState() => _BookCardOLState();
@@ -138,11 +150,35 @@ class _BookCardOLState extends State<BookCardOL>
     }
   }
 
+  Book? _getSavedBook(OLEditionResult? edition) {
+    final editionId = Book.parseOLEditionId(edition?.key);
+
+    return widget.savedBooks
+        .where((book) => book.olEditionId == editionId)
+        .firstOrNull;
+  }
+
+  String _getStatusName(BookStatus status) {
+    switch (status) {
+      case BookStatus.read:
+        return LocaleKeys.book_status_finished.tr();
+      case BookStatus.inProgress:
+        return LocaleKeys.book_status_in_progress.tr();
+      case BookStatus.forLater:
+        return LocaleKeys.book_status_for_later.tr();
+      case BookStatus.unfinished:
+        return LocaleKeys.book_status_unfinished.tr();
+    }
+  }
+
   Future<void> _onAddBookPressed() async {
     if (_isAdding) return;
 
     setState(() => _isAdding = true);
-    await widget.onAddBookPressed(_selectedEdition ?? _fullMatchedEdition);
+    await widget.onAddBookPressed(
+      _selectedEdition ?? _fullMatchedEdition,
+      _editionLine,
+    );
 
     if (!mounted) return;
     setState(() => _isAdding = false);
@@ -265,6 +301,8 @@ class _BookCardOLState extends State<BookCardOL>
                 ],
               ),
             ),
+            if (widget.savedBooks.isNotEmpty && !isSkeleton)
+              _buildSavedBooks(context),
             if (showEditionsBar) _buildEditionsBar(context),
             _buildEditionsSection(context),
           ],
@@ -527,6 +565,18 @@ class _BookCardOLState extends State<BookCardOL>
   }
 
   Widget _buildAddButton(BuildContext context) {
+    final savedBook = _getSavedBook(_edition);
+
+    // a saved edition is not added twice, the button opens it
+    if (savedBook != null) {
+      return FilledButton.tonalIcon(
+        onPressed: () => widget.onSavedBookPressed?.call(savedBook),
+        style: _buildButtonStyle(),
+        icon: _buildSavedIcon(savedBook, 16),
+        label: Text(_getStatusName(savedBook.status)),
+      );
+    }
+
     return FilledButton(
       onPressed: _onAddBookPressed,
       style: _buildButtonStyle(),
@@ -547,6 +597,122 @@ class _BookCardOLState extends State<BookCardOL>
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSavedIcon(Book book, double size) {
+    if (!widget.downloadingCovers.contains(book.id)) {
+      return Icon(Icons.check, size: size);
+    }
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: const CircularProgressIndicator(strokeWidth: 2),
+    );
+  }
+
+  Widget _buildSavedBooks(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Divider(
+            height: 1,
+            color: colorScheme.onSurface.withAlpha(25),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              _sectionInset,
+              10,
+              _sectionInset,
+              4,
+            ),
+            child: Text(
+              LocaleKeys.in_your_library.tr(),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: colorScheme.primary,
+              ),
+            ),
+          ),
+          for (final book in widget.savedBooks) _buildSavedBook(context, book),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSavedBook(BuildContext context, Book book) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final coverFile = book.hasCover ? book.getCoverFile() : null;
+    final line = [
+      book.publisher,
+      book.publicationYear?.toString(),
+    ].nonNulls.join(' · ');
+
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => widget.onSavedBookPressed?.call(book),
+        borderRadius: BorderRadius.circular(cornerRadius),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: _sectionInset,
+            vertical: 6,
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                height: 36,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: coverFile != null
+                      ? Image.file(coverFile, fit: BoxFit.cover)
+                      : ColoredBox(
+                          color: colorScheme.primaryContainer.withAlpha(80),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  line.isNotEmpty ? line : book.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(cornerRadius),
+                ),
+                child: Row(
+                  children: [
+                    _buildSavedIcon(book, 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      _getStatusName(book.status),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -664,6 +830,7 @@ class _BookCardOLState extends State<BookCardOL>
             itemBuilder: (context, index) => BookCardOLEdition(
               edition: editions[index],
               selected: editions[index].key == _edition?.key,
+              isSaved: _getSavedBook(editions[index]) != null,
               onPressed: () => _selectEdition(editions[index]),
             ),
           ),
