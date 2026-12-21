@@ -619,7 +619,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
   void initState() {
     super.initState();
     if (widget.scan) {
-      _startScanner();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startScanner());
     }
   }
 
