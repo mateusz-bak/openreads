@@ -230,6 +230,7 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
 
     if (!isWorkOnly) {
       completedBook.olEditionId ??= Book.parseOLEditionId(work.edition?.key);
+      completedBook.language ??= work.edition?.languageCode;
     }
 
     // an edition without a year can't tell which year was saved
@@ -244,6 +245,7 @@ class _CompleteBookDetailsScreenState extends State<CompleteBookDetailsScreen> {
 
     final isChanged = completedBook.olWorkId != book.olWorkId ||
         completedBook.olEditionId != book.olEditionId ||
+        completedBook.language != book.language ||
         completedBook.originalPublicationYear != book.originalPublicationYear ||
         completedBook.publicationYear != book.publicationYear;
 

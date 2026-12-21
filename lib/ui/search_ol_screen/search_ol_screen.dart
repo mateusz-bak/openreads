@@ -158,6 +158,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
               : null,
       olWorkId: Book.parseOLWorkId(work),
       olEditionId: Book.parseOLEditionId(result.key),
+      language: result.languageCode,
       originalPublicationYear: firstPublishYear,
       publicationYear: int.tryParse(result.year ?? ''),
       bookFormat: result.physicalFormat ?? defaultBookFormat,

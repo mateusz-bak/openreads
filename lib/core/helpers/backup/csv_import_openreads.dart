@@ -122,6 +122,7 @@ class CSVImportOpenreads {
           _getOptionalField(i, csv, 'ol_edition_id') ??
               _getOptionalField(i, csv, 'olid'),
         ),
+        language: _getOptionalField(i, csv, 'language'),
         tags: _getTags(i, csv),
         myReview: _getField(i, csv, 'my_review'),
         notes: _getField(i, csv, 'notes'),
