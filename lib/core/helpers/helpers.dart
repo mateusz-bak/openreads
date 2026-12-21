@@ -304,6 +304,14 @@ bool isAppEditionLanguage(String language, Locale appLocale) =>
 String getEditionLanguageName(String language) =>
     editionLanguages[language]?.fullName ?? LocaleKeys.other_editions.tr();
 
+String getEditionLine(OLEditionResult? edition, int? firstPublishYear) {
+  return [
+    editionLanguages[edition?.languageCode]?.fullName,
+    edition?.publishers?.firstOrNull,
+    edition?.year ?? firstPublishYear?.toString(),
+  ].nonNulls.join(' · ');
+}
+
 // app language first, then the most common ones
 List<String> sortEditionLanguages(
   Iterable<OLEditionResult> editions,

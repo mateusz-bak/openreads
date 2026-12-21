@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
@@ -34,6 +37,28 @@ class QuickAddSheet extends StatelessWidget {
     BookFormat.ebook: LocaleKeys.book_format_ebook,
     BookFormat.audiobook: LocaleKeys.book_format_audiobook,
   };
+
+  // the book to add is in EditBookCubit
+  void show(BuildContext context) {
+    // prefills the reading dates for the status
+    final cubit = context.read<EditBookCubit>();
+    cubit.setStatus(cubit.state.status);
+
+    if (Platform.isIOS) {
+      showCupertinoModalBottomSheet(
+        context: context,
+        expand: false,
+        builder: (_) => Material(child: this),
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => this,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

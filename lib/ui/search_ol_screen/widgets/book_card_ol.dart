@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:openreads/core/constants/edition_languages.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/core/themes/app_motion.dart';
@@ -110,13 +109,7 @@ class _BookCardOLState extends State<BookCardOL>
     return position != null ? '$name #$position' : name;
   }
 
-  String get _editionLine {
-    return [
-      editionLanguages[_edition?.languageCode]?.fullName,
-      _edition?.publishers?.firstOrNull,
-      _edition?.year ?? _work.firstPublishYear?.toString(),
-    ].nonNulls.join(' · ');
-  }
+  String get _editionLine => getEditionLine(_edition, _work.firstPublishYear);
 
   // search has no pages and format, they show once the full edition is loaded
   String get _formatAndPages {

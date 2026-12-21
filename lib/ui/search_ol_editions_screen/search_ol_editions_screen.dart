@@ -19,6 +19,7 @@ import 'package:openreads/ui/add_book_screen/widgets/widgets.dart';
 import 'package:openreads/ui/book_screen/book_screen.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/common/keyboard_dismissable.dart';
+import 'package:openreads/ui/common/quick_add_sheet.dart';
 import 'package:openreads/ui/search_ol_editions_screen/widgets/widgets.dart';
 
 class SearchOLEditionsScreen extends StatefulWidget {
@@ -56,6 +57,8 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
   // smaller books show all editions at once, without language rows
   static const _maxEditionsWithoutRows = 12;
 
+  static const String coverBaseUrl = 'https://covers.openlibrary.org/';
+
   final _searchController = TextEditingController();
   final _editions = <OLEditionResult>[];
   final _languages = <String>[];
@@ -65,6 +68,8 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
   bool _isLoading = true;
   bool _allLoaded = false;
   bool _hasError = false;
+  // used when the edition has no description
+  String? _workDescription;
 
   final _searchTexts = <OLEditionResult, String>{};
 
@@ -97,6 +102,15 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
         _isLoading = false;
         _hasError = true;
       });
+    }
+  }
+
+  Future<void> _loadWorkDescription() async {
+    try {
+      _workDescription =
+          (await OpenLibraryService().getWork(widget.olid)).description;
+    } catch (error) {
+      // the book can still be added without it
     }
   }
 
@@ -220,7 +234,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
       subtitle: result.subtitle,
       author: widget.author,
       pages: result.numberOfPages ?? widget.pagesMedian,
-      description: result.description,
+      description: result.description ?? _workDescription,
       status: widget.status,
       favourite: false,
       isbn: (result.isbn13 != null && result.isbn13!.isNotEmpty)
@@ -245,16 +259,62 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
 
     context.read<EditBookCubit>().setBook(book);
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AddBookScreen(
-          fromOpenLibrary: true,
-          fromOpenLibraryEdition: true,
-          work: result.works?.firstOrNull?.key,
-          coverOpenLibraryID: result.cover,
-        ),
-      ),
-    );
+    QuickAddSheet(
+      coverUrl: result.cover != null
+          ? '${coverBaseUrl}b/id/${result.cover}-M.jpg'
+          : null,
+      editionLine: getEditionLine(result, widget.firstPublishYear),
+      onAddPressed: () => _quickAddBook(result.cover),
+      onEditPressed: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => AddBookScreen(
+              fromOpenLibrary: true,
+              fromOpenLibraryEdition: true,
+              work: result.works?.firstOrNull?.key,
+              coverOpenLibraryID: result.cover,
+            ),
+          ),
+        );
+      },
+    ).show(context);
+  }
+
+  void _quickAddBook(int? cover) async {
+    final cubit = context.read<EditBookCubit>();
+    final reading = cubit.state.readings.firstOrNull;
+
+    if (reading != null && isFinishBeforeStart(reading)) return;
+
+    Navigator.of(context).pop();
+
+    final id = await cubit.addNewBook(null);
+    final book = cubit.state.copyWith(id: id);
+    if (cover == null || !mounted) return;
+
+    final currentBookCubit = context.read<CurrentBookCubit>();
+
+    try {
+      final isSaved = await bookCubit.downloadCover(
+        book,
+        '${coverBaseUrl}b/id/$cover-L.jpg',
+      );
+
+      if (!isSaved) {
+        errorSnackBar(LocaleKeys.cover_not_found_in_ol.tr());
+        return;
+      }
+    } catch (error) {
+      errorSnackBar(LocaleKeys.download_failed.tr());
+      return;
+    }
+
+    // the book could be opened from the tile before its cover was saved
+    if (currentBookCubit.state.id != id) return;
+
+    final savedBook = await bookCubit.getBook(id);
+    if (savedBook != null) currentBookCubit.setBook(savedBook);
   }
 
   @override
@@ -263,6 +323,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
 
     _searchController.addListener(_onSearchChanged);
     _loadEditions();
+    _loadWorkDescription();
   }
 
   @override
