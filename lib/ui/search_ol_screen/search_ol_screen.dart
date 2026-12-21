@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/core/helpers/helpers.dart';
 import 'package:openreads/main.dart';
@@ -29,6 +28,7 @@ import 'package:openreads/ui/barcode_scanner_screen/barcode_scanner_screen.dart'
 import 'package:openreads/ui/book_screen/book_screen.dart';
 import 'package:openreads/ui/common/app_skeletonizer.dart';
 import 'package:openreads/ui/common/keyboard_dismissable.dart';
+import 'package:openreads/ui/common/quick_add_sheet.dart';
 import 'package:openreads/ui/search_ol_editions_screen/search_ol_editions_screen.dart';
 import 'package:openreads/ui/search_ol_screen/widgets/widgets.dart';
 
@@ -201,11 +201,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     required String editionLine,
     required Function() openForm,
   }) {
-    // prefills the reading dates for the status
-    final cubit = context.read<EditBookCubit>();
-    cubit.setStatus(cubit.state.status);
-
-    final sheet = QuickAddSheet(
+    QuickAddSheet(
       coverUrl: cover != null ? '${coverBaseUrl}b/id/$cover-M.jpg' : null,
       editionLine: editionLine,
       onAddPressed: () => _quickAddBook(cover),
@@ -213,22 +209,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         Navigator.of(context).pop();
         openForm();
       },
-    );
-
-    if (Platform.isIOS) {
-      showCupertinoModalBottomSheet(
-        context: context,
-        expand: false,
-        builder: (_) => Material(child: sheet),
-      );
-    } else {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => sheet,
-      );
-    }
+    ).show(context);
   }
 
   void _quickAddBook(int? cover) async {
