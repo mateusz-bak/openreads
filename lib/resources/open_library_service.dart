@@ -52,7 +52,7 @@ class OpenLibraryService {
   // for queries like edition_key:OL7353617M or isbn:9780140328721
   Future<OLSearchResultDoc?> getWorkByQuery(String query) async {
     const fieldsParam =
-        '&fields=key,first_publish_year,editions,editions.key,editions.publish_date';
+        '&fields=key,first_publish_year,editions,editions.key,editions.publish_date,editions.language';
 
     final uri = Uri.parse('$baseUrl/search.json?q=$query$fieldsParam');
 

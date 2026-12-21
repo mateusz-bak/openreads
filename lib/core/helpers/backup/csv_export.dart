@@ -101,6 +101,7 @@ class CSVExport {
         ('isbn'),
         ('ol_work_id'),
         ('ol_edition_id'),
+        ('language'),
         ('tags'),
         ('my_review'),
         ('notes'),
@@ -144,6 +145,7 @@ class CSVExport {
         newRow.add(book.isbn ?? '');
         newRow.add(book.olWorkId ?? '');
         newRow.add(book.olEditionId ?? '');
+        newRow.add(book.language ?? '');
         newRow.add(book.tags ?? '');
         newRow.add(book.myReview ?? '');
         newRow.add(book.notes ?? '');

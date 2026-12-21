@@ -56,6 +56,7 @@ class DatabaseProvider {
             "ol_work_id TEXT, "
             "ol_edition_id TEXT, "
             "original_publication_year INTEGER, "
+            "language TEXT, "
             "tags TEXT, "
             "my_review TEXT, "
             "notes TEXT, "
@@ -151,6 +152,7 @@ class DatabaseProvider {
     "ALTER TABLE booksTable ADD ol_work_id TEXT",
     "ALTER TABLE booksTable ADD ol_edition_id TEXT",
     "ALTER TABLE booksTable ADD original_publication_year INTEGER",
+    "ALTER TABLE booksTable ADD language TEXT",
     "UPDATE booksTable SET olid = UPPER(TRIM(REPLACE(REPLACE(olid, '/works/', ''), '/books/', '')))",
     "UPDATE booksTable SET ol_work_id = olid WHERE olid GLOB 'OL*W'",
     "UPDATE booksTable SET ol_edition_id = olid WHERE olid GLOB 'OL*M'",

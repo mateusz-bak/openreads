@@ -230,6 +230,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
               : null,
       olWorkId: Book.parseOLWorkId(widget.olid),
       olEditionId: Book.parseOLEditionId(result.key),
+      language: result.languageCode,
       publisher: (result.publishers != null && result.publishers!.isNotEmpty)
           ? result.publishers![0]
           : null,
