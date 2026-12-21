@@ -6,6 +6,7 @@ import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
+import 'package:openreads/main.dart';
 import 'package:openreads/model/reading.dart';
 import 'package:openreads/model/reading_time.dart';
 import 'package:openreads/ui/add_book_screen/widgets/reading_time_field.dart';
@@ -96,6 +97,13 @@ class _ReadingRowState extends State<ReadingRow>
   String _getDates() {
     final startDate = widget.reading.startDate;
     final finishDate = widget.reading.finishDate;
+
+    if (startDate != null && finishDate == null) {
+      return '${LocaleKeys.started_on_date.tr()} ${dateFormat.format(startDate)}';
+    }
+    if (startDate == null && finishDate != null) {
+      return '${LocaleKeys.finished_on_date.tr()} ${dateFormat.format(finishDate)}';
+    }
 
     final start = startDate != null
         ? formatDateOrToday(startDate)
