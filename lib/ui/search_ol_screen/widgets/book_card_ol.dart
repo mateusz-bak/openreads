@@ -585,7 +585,11 @@ class _BookCardOLState extends State<BookCardOL>
         children: [
           Opacity(
             opacity: _isAdding ? 0 : 1,
-            child: Text(LocaleKeys.add_book.tr()),
+            child: Text(
+              widget.savedBooks.isNotEmpty
+                  ? LocaleKeys.add_edition.tr()
+                  : LocaleKeys.add_book.tr(),
+            ),
           ),
           if (_isAdding)
             SizedBox(

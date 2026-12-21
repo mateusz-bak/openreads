@@ -334,5 +334,6 @@
     "re_read": "Re-read",
     "discard_changes": "Discard changes?",
     "discard": "Discard",
-    "in_your_library": "In your library"
+    "in_your_library": "In your library",
+    "add_edition": "Add edition"
 }
