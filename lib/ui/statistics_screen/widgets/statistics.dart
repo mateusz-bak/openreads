@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/challenge_bloc/challenge_bloc.dart';
 import 'package:openreads/logic/bloc/stats_bloc/stats_bloc.dart';
@@ -276,7 +277,9 @@ class Statistics extends StatelessWidget {
     return BooksByStatus(
       title: LocaleKeys.all_books_by_status.tr(),
       list: [
-        state.finishedBooks.length,
+        state.finishedBooks
+            .where((book) => book.status == BookStatus.read)
+            .length,
         state.inProgressBooks.length,
         state.forLaterBooks.length,
         state.unfinishedBooks.length,

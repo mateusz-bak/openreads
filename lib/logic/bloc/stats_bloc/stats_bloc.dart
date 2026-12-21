@@ -15,7 +15,10 @@ class StatsBloc extends Bloc<StatsEvent, StatsState> {
   StatsBloc() : super(StatsLoading()) {
     on<StatsLoad>((event, emit) {
       final allBooks = event.books;
-      final finishedBooks = _filterBooksByStatus(allBooks, BookStatus.read);
+      final finishedBooks = [
+        ..._filterBooksByStatus(allBooks, BookStatus.read),
+        ..._getEarlierFinishes(allBooks),
+      ];
 
       if (finishedBooks.isEmpty) {
         emit(StatsError(LocaleKeys.add_books_and_come_back.tr()));
@@ -672,6 +675,27 @@ class StatsBloc extends Bloc<StatsEvent, StatsState> {
     for (var book in books) {
       if (book.status == status) {
         filteredBooks.add(book);
+      }
+    }
+
+    return filteredBooks;
+  }
+
+  // books read again or set for later keep their earlier finishes
+  List<Book> _getEarlierFinishes(List<Book> books) {
+    final filteredBooks = List<Book>.empty(growable: true);
+
+    for (var book in books) {
+      if (book.status != BookStatus.inProgress &&
+          book.status != BookStatus.forLater) {
+        continue;
+      }
+
+      final finishedReadings =
+          book.readings.where((reading) => reading.finishDate != null).toList();
+
+      if (finishedReadings.isNotEmpty) {
+        filteredBooks.add(book.copyWith(readings: finishedReadings));
       }
     }
 
