@@ -339,4 +339,5 @@ abstract class LocaleKeys {
   static const discard_changes = 'discard_changes';
   static const discard = 'discard';
   static const in_your_library = 'in_your_library';
+  static const add_edition = 'add_edition';
 }
