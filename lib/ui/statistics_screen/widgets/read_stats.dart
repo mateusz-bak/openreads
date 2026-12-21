@@ -16,6 +16,7 @@ class ReadStats extends StatelessWidget {
     this.secondValue,
     this.iconData,
     this.book,
+    this.onPressed,
   });
 
   final String title;
@@ -23,6 +24,7 @@ class ReadStats extends StatelessWidget {
   final String? secondValue;
   final IconData? iconData;
   final Book? book;
+  final Function()? onPressed;
 
   onTap(BuildContext context, int heroKey) {
     context.read<CurrentBookCubit>().setBook(book!);
@@ -43,7 +45,7 @@ class ReadStats extends StatelessWidget {
       borderRadius: BorderRadius.circular(cornerRadius),
       onTap: book != null && book!.id != null
           ? () => onTap(context, heroKey)
-          : null,
+          : onPressed,
       child: Card.filled(
         child: Padding(
           padding: const EdgeInsets.all(15),

@@ -7,10 +7,12 @@ import 'package:openreads/core/constants/enums/enums.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/challenge_bloc/challenge_bloc.dart';
 import 'package:openreads/logic/bloc/stats_bloc/stats_bloc.dart';
+import 'package:openreads/main.dart';
 
 import 'package:openreads/model/book.dart';
 import 'package:openreads/model/book_read_stat.dart';
 import 'package:openreads/model/yearly_challenge.dart';
+import 'package:openreads/ui/similiar_books_screen/similiar_books_screen.dart';
 import 'package:openreads/ui/statistics_screen/widgets/widgets.dart';
 import 'package:openreads/ui/year_summary_screen/year_summary_screen.dart';
 
@@ -96,6 +98,58 @@ class Statistics extends StatelessWidget {
     }
 
     return book;
+  }
+
+  bool _isFinishedIn(Book book, int? year, int? month) {
+    return book.readings.any((reading) {
+      final finishDate = reading.finishDate;
+      if (finishDate == null) return false;
+
+      return (year == null || finishDate.year == year) &&
+          (month == null || finishDate.month == month);
+    });
+  }
+
+  void _openBooks(BuildContext context, String title, List<Book> books) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SimiliarBooksScreen(
+          title: title,
+          books: books.map((book) => _getSavedBook(book)!).toList(),
+        ),
+      ),
+    );
+  }
+
+  void _openMonthBooks(BuildContext context, int? year, int month) {
+    final date = DateTime(year ?? DateTime.now().year, month + 1);
+    final title = year != null
+        ? DateFormat.yMMMM(dateFormat.locale).format(date)
+        : DateFormat.LLLL(dateFormat.locale).format(date);
+
+    _openBooks(
+      context,
+      title,
+      state.finishedBooks
+          .where((book) => _isFinishedIn(book, year, month + 1))
+          .toList(),
+    );
+  }
+
+  void _openYearBooks(BuildContext context, int? year) {
+    if (year == null) {
+      _openBooks(context, LocaleKeys.finished_books.tr(), state.finishedBooks);
+      return;
+    }
+
+    _openBooks(
+      context,
+      '$year',
+      state.finishedBooks
+          .where((book) => _isFinishedIn(book, year, null))
+          .toList(),
+    );
   }
 
   @override
@@ -350,6 +404,7 @@ class Statistics extends StatelessWidget {
       listEbooks: finishedBooksByMonthEbooks,
       listAudiobooks: finishedBooksByMonthAudiobooks,
       theme: Theme.of(context),
+      onMonthTap: (month) => _openMonthBooks(context, year, month),
     );
   }
 
@@ -397,6 +452,7 @@ class Statistics extends StatelessWidget {
       listEbooks: finishedPagesByMonthEbooks,
       listAudiobooks: finishedPagesByMonthAudiobooks,
       theme: Theme.of(context),
+      onMonthTap: (month) => _openMonthBooks(context, year, month),
     );
   }
 
@@ -409,6 +465,7 @@ class Statistics extends StatelessWidget {
       return ReadStats(
         title: LocaleKeys.finished_books.tr(),
         value: state.finishedBooksAll.toString(),
+        onPressed: () => _openYearBooks(context, year),
       );
     }
 
@@ -417,6 +474,7 @@ class Statistics extends StatelessWidget {
         return ReadStats(
           title: LocaleKeys.finished_books.tr(),
           value: bookReadStat.values.reduce((a, b) => a + b).toString(),
+          onPressed: () => _openYearBooks(context, year),
         );
       }
     }

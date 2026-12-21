@@ -14,11 +14,16 @@ class SimiliarBooksScreen extends StatefulWidget {
     this.tag,
     this.author,
     this.publisher,
+    this.title,
+    this.books,
   });
 
   final String? tag;
   final String? author;
   final String? publisher;
+
+  final String? title;
+  final List<Book>? books;
 
   @override
   State<SimiliarBooksScreen> createState() => _SimiliarBooksScreenState();
@@ -43,6 +48,17 @@ class _SimiliarBooksScreenState extends State<SimiliarBooksScreen> {
       appBar: AppBar(
         title: Row(
           children: [
+            if (widget.title != null)
+              Flexible(
+                child: Text(
+                  widget.title!,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             widget.tag != null
                 ? const SizedBox()
                 : widget.author != null
@@ -84,45 +100,51 @@ class _SimiliarBooksScreenState extends State<SimiliarBooksScreen> {
           ],
         ),
       ),
-      body: StreamBuilder(
-          stream: widget.tag != null
-              ? bookCubit.booksWithSameTag
-              : widget.author != null
-                  ? bookCubit.booksWithSameAuthor
-                  : bookCubit.booksWithSamePublisher,
-          builder: (context, AsyncSnapshot<List<Book>?> snapshot) {
-            if (snapshot.hasData) {
-              return BlocBuilder<DisplayCubit, DisplayState>(
-                builder: (context, displayState) {
-                  if (displayState.type == DisplayType.grid ||
-                      displayState.type == DisplayType.detailedGrid) {
-                    return BooksGrid(
-                      books: snapshot.data!,
-                      listNumber: 6,
-                      allBooksCount: snapshot.data!.length,
-                      gridType: displayState.type,
-                      gridSize: displayState.gridSize,
-                      titleOverCover: displayState.showTitleOverCover,
-                    );
-                  }
-
-                  return BooksList(
-                    books: snapshot.data!,
-                    listNumber: 6,
-                    selectedTag: widget.tag,
+      body: widget.books != null
+          ? _buildBooks(widget.books!)
+          : StreamBuilder(
+              stream: widget.tag != null
+                  ? bookCubit.booksWithSameTag
+                  : widget.author != null
+                      ? bookCubit.booksWithSameAuthor
+                      : bookCubit.booksWithSamePublisher,
+              builder: (context, AsyncSnapshot<List<Book>?> snapshot) {
+                if (snapshot.hasData) {
+                  return _buildBooks(snapshot.data!);
+                } else if (snapshot.hasError) {
+                  return Text(
+                    snapshot.error.toString(),
                   );
-                },
-              );
-            } else if (snapshot.hasError) {
-              return Text(
-                snapshot.error.toString(),
-              );
-            } else {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
-          }),
+                } else {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+              }),
+    );
+  }
+
+  Widget _buildBooks(List<Book> books) {
+    return BlocBuilder<DisplayCubit, DisplayState>(
+      builder: (context, displayState) {
+        if (displayState.type == DisplayType.grid ||
+            displayState.type == DisplayType.detailedGrid) {
+          return BooksGrid(
+            books: books,
+            listNumber: 6,
+            allBooksCount: books.length,
+            gridType: displayState.type,
+            gridSize: displayState.gridSize,
+            titleOverCover: displayState.showTitleOverCover,
+          );
+        }
+
+        return BooksList(
+          books: books,
+          listNumber: 6,
+          selectedTag: widget.tag,
+        );
+      },
     );
   }
 
