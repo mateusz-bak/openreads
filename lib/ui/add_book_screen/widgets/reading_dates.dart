@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:openreads/core/helpers/helpers.dart';
+import 'package:openreads/core/themes/app_motion.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/reading.dart';
@@ -109,37 +110,62 @@ class _ReadingDatesState extends State<ReadingDates> {
 
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: SetDateButton(
-                defaultHeight: 52,
-                date: reading?.startDate,
-                text: LocaleKeys.start_date.tr(),
-                onPressed: _showStartDatePicker,
-                onClearPressed: () => _setStartDate(null),
-                showClearButton: reading?.startDate != null,
-              ),
-            ),
-            if (widget.showFinishDate) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: SetDateButton(
-                  defaultHeight: 52,
-                  date: reading?.finishDate,
-                  text: LocaleKeys.finish_date.tr(),
-                  onPressed: _showFinishDatePicker,
-                  onClearPressed: () => _setFinishDate(null),
-                  showClearButton: reading?.finishDate != null,
-                  hasError: hasError,
-                ),
-              ),
-            ],
-          ],
-        ),
+        _buildDateFields(reading, hasError),
         if (hasError) _buildError(),
       ],
     );
+  }
+
+  Widget _buildDateFields(Reading? reading, bool hasError) {
+    final startField = SetDateButton(
+      defaultHeight: 52,
+      date: reading?.startDate,
+      text: LocaleKeys.start_date.tr(),
+      onPressed: _showStartDatePicker,
+      onClearPressed: () => _setStartDate(null),
+      showClearButton: reading?.startDate != null,
+    );
+    final finishField = SetDateButton(
+      defaultHeight: 52,
+      date: reading?.finishDate,
+      text: LocaleKeys.finish_date.tr(),
+      onPressed: _showFinishDatePicker,
+      onClearPressed: () => _setFinishDate(null),
+      showClearButton: reading?.finishDate != null,
+      hasError: hasError,
+    );
+
+    return LayoutBuilder(builder: (context, constraints) {
+      const gap = 8.0;
+      final halfWidth = (constraints.maxWidth - gap) / 2;
+
+      return TweenAnimationBuilder<double>(
+        tween: Tween(end: widget.showFinishDate ? 1 : 0),
+        duration: context.motion(AppMotion.medium),
+        curve: AppMotion.standard,
+        builder: (context, t, _) {
+          return Row(
+            children: [
+              Expanded(child: startField),
+              if (t > 0)
+                ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    widthFactor: t,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: gap),
+                      child: SizedBox(
+                        width: halfWidth,
+                        child: Opacity(opacity: t, child: finishField),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    });
   }
 
   Widget _buildError() {

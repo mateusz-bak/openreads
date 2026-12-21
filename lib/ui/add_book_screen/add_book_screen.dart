@@ -845,23 +845,45 @@ class _AddBookScreenState extends State<AddBookScreen> {
         ),
         BlocBuilder<EditBookCubit, Book>(
           builder: (context, state) {
-            return Column(
-              children: [
-                ...state.readings.asMap().entries.map(
-                  (entry) {
-                    return ReadingRow(
-                      key: ObjectKey(entry.value),
-                      index: entry.key,
-                      count: state.readings.length,
-                      reading: entry.value,
-                      growIn: !_readingsOnOpen.contains(entry.value),
-                      showErrorRequest: entry.key == _firstWrongReading
-                          ? _readingErrorRequest
-                          : 0,
-                    );
-                  },
-                ),
-              ],
+            final isEmpty = state.readings.isEmpty;
+
+            return AnimatedSwitcher(
+              duration: context.motion(AppMotion.medium),
+              switchInCurve: AppMotion.standard,
+              switchOutCurve: AppMotion.standard,
+              transitionBuilder: (child, animation) {
+                final isLeaving = child.key != ValueKey(isEmpty);
+                final progress =
+                    isLeaving ? animation : kAlwaysCompleteAnimation;
+
+                return FadeTransition(
+                  opacity: progress,
+                  child: SizeTransition(
+                    sizeFactor: progress,
+                    alignment: Alignment.topCenter,
+                    child: IgnorePointer(ignoring: isLeaving, child: child),
+                  ),
+                );
+              },
+              child: Column(
+                key: ValueKey(isEmpty),
+                children: [
+                  ...state.readings.asMap().entries.map(
+                    (entry) {
+                      return ReadingRow(
+                        key: ObjectKey(entry.value),
+                        index: entry.key,
+                        count: state.readings.length,
+                        reading: entry.value,
+                        growIn: !_readingsOnOpen.contains(entry.value),
+                        showErrorRequest: entry.key == _firstWrongReading
+                            ? _readingErrorRequest
+                            : 0,
+                      );
+                    },
+                  ),
+                ],
+              ),
             );
           },
         ),

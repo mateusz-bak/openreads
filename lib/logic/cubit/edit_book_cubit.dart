@@ -44,29 +44,33 @@ class EditBookCubit extends Cubit<Book> {
 
   void _setDefaultReading(List<Reading> readings, BookStatus status) {
     final oldReading = _defaultReading;
-    _defaultReading = null;
-
-    if (oldReading != null &&
+    final isUntouched = oldReading != null &&
         readings.contains(oldReading) &&
-        oldReading.toString() == _defaultReadingSnapshot) {
-      readings.remove(oldReading);
-    }
-
-    if (readings.isNotEmpty) return;
+        oldReading.toString() == _defaultReadingSnapshot;
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final Reading reading;
+    final isRead = status == BookStatus.read;
 
-    if (status == BookStatus.read) {
-      reading = Reading(finishDate: today);
-    } else if (status == BookStatus.inProgress) {
-      reading = Reading(startDate: today);
-    } else {
+    if (!isRead && status != BookStatus.inProgress) {
+      if (isUntouched) readings.remove(oldReading);
+      _defaultReading = null;
       return;
     }
 
-    readings.add(reading);
+    final Reading reading;
+    if (isUntouched) {
+      reading = oldReading;
+    } else if (readings.isEmpty) {
+      reading = Reading();
+      readings.add(reading);
+    } else {
+      _defaultReading = null;
+      return;
+    }
+
+    reading.startDate = isRead ? null : today;
+    reading.finishDate = isRead ? today : null;
     _defaultReading = reading;
     _defaultReadingSnapshot = reading.toString();
   }
