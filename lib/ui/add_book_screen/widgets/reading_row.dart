@@ -135,6 +135,7 @@ class _ReadingRowState extends State<ReadingRow>
     super.didChangeDependencies();
 
     _growController.duration = context.motion(_moveDuration);
+    _growController.reverseDuration = context.motion(AppMotion.medium);
     if (widget.growIn && _growController.value == 0) _growController.forward();
   }
 
