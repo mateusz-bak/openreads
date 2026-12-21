@@ -6,8 +6,8 @@ import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/ui/statistics_screen/widgets/widgets.dart';
 import 'package:collection/collection.dart';
 
-class ReadStatsByMonth extends StatelessWidget {
-  ReadStatsByMonth({
+class ReadStatsByMonth extends StatefulWidget {
+  const ReadStatsByMonth({
     super.key,
     required this.listPaperbackBooks,
     required this.listHardcoverBooks,
@@ -15,6 +15,7 @@ class ReadStatsByMonth extends StatelessWidget {
     required this.listAudiobooks,
     required this.title,
     required this.theme,
+    this.onMonthTap,
   });
 
   final List<int> listPaperbackBooks;
@@ -23,6 +24,14 @@ class ReadStatsByMonth extends StatelessWidget {
   final List<int> listAudiobooks;
   final String title;
   final ThemeData theme;
+  final Function(int month)? onMonthTap;
+
+  @override
+  State<ReadStatsByMonth> createState() => _ReadStatsByMonthState();
+}
+
+class _ReadStatsByMonthState extends State<ReadStatsByMonth> {
+  int? _touchedMonth;
 
   final List<String> listOfMonthsShort = [
     LocaleKeys.january_short.tr(),
@@ -38,6 +47,26 @@ class ReadStatsByMonth extends StatelessWidget {
     LocaleKeys.november_short.tr(),
     LocaleKeys.december_short.tr(),
   ];
+
+  int _getMonthTotal(int month) {
+    return widget.listPaperbackBooks[month] +
+        widget.listHardcoverBooks[month] +
+        widget.listEbooks[month] +
+        widget.listAudiobooks[month];
+  }
+
+  void _onTouch(FlTouchEvent event, BarTouchResponse? response) {
+    final month = response?.spot?.touchedBarGroupIndex;
+    final hasBooks = month != null && _getMonthTotal(month) > 0;
+
+    if (event is FlTapUpEvent && hasBooks) widget.onMonthTap!(month);
+
+    final touchedMonth =
+        event.isInterestedForInteractions && hasBooks ? month : null;
+    if (touchedMonth != _touchedMonth) {
+      setState(() => _touchedMonth = touchedMonth);
+    }
+  }
 
   FlTitlesData get titlesData => FlTitlesData(
         show: true,
@@ -135,59 +164,63 @@ class ReadStatsByMonth extends StatelessWidget {
           x: i,
           barRods: [
             BarChartRodData(
-              toY: (listPaperbackBooks[i] +
-                      listHardcoverBooks[i] +
-                      listEbooks[i] +
-                      listAudiobooks[i])
+              toY: (widget.listPaperbackBooks[i] +
+                      widget.listHardcoverBooks[i] +
+                      widget.listEbooks[i] +
+                      widget.listAudiobooks[i])
                   .toDouble(),
               width: 15,
               backDrawRodData: BackgroundBarChartRodData(
                   show: true,
                   toY: calculateMaxY(),
-                  color: theme.colorScheme.surfaceContainerHigh),
-              color: theme.colorScheme.primary,
+                  color: i == _touchedMonth
+                      ? widget.theme.colorScheme.outlineVariant
+                      : widget.theme.colorScheme.surfaceContainerHigh),
+              color: widget.theme.colorScheme.primary,
               borderRadius: BorderRadius.circular(5),
               rodStackItems: [
-                listPaperbackBooks[i] != 0
+                widget.listPaperbackBooks[i] != 0
                     ? BarChartRodStackItem(
                         0,
-                        (listPaperbackBooks[i] + listHardcoverBooks[i])
+                        (widget.listPaperbackBooks[i] +
+                                widget.listHardcoverBooks[i])
                             .toDouble(),
-                        theme.colorScheme.primaryContainer,
+                        widget.theme.colorScheme.primaryContainer,
                       )
                     : BarChartRodStackItem(0, 0, Colors.transparent),
-                listEbooks[i] != 0
+                widget.listEbooks[i] != 0
                     ? BarChartRodStackItem(
-                        (listPaperbackBooks[i] + listHardcoverBooks[i])
+                        (widget.listPaperbackBooks[i] +
+                                widget.listHardcoverBooks[i])
                             .toDouble(),
-                        (listPaperbackBooks[i] +
-                                listHardcoverBooks[i] +
-                                listEbooks[i])
+                        (widget.listPaperbackBooks[i] +
+                                widget.listHardcoverBooks[i] +
+                                widget.listEbooks[i])
                             .toDouble(),
-                        theme.colorScheme.secondaryContainer,
+                        widget.theme.colorScheme.secondaryContainer,
                       )
                     : BarChartRodStackItem(0, 0, Colors.transparent),
-                listAudiobooks[i] != 0
+                widget.listAudiobooks[i] != 0
                     ? BarChartRodStackItem(
-                        (listPaperbackBooks[i] +
-                                listHardcoverBooks[i] +
-                                listEbooks[i])
+                        (widget.listPaperbackBooks[i] +
+                                widget.listHardcoverBooks[i] +
+                                widget.listEbooks[i])
                             .toDouble(),
-                        (listPaperbackBooks[i] +
-                                listHardcoverBooks[i] +
-                                listEbooks[i] +
-                                listAudiobooks[i])
+                        (widget.listPaperbackBooks[i] +
+                                widget.listHardcoverBooks[i] +
+                                widget.listEbooks[i] +
+                                widget.listAudiobooks[i])
                             .toDouble(),
-                        theme.colorScheme.tertiaryContainer,
+                        widget.theme.colorScheme.tertiaryContainer,
                       )
                     : BarChartRodStackItem(0, 0, Colors.transparent),
               ],
             )
           ],
-          showingTooltipIndicators: ((listPaperbackBooks[i] +
-                      listHardcoverBooks[i] +
-                      listEbooks[i] +
-                      listAudiobooks[i]) >
+          showingTooltipIndicators: ((widget.listPaperbackBooks[i] +
+                      widget.listHardcoverBooks[i] +
+                      widget.listEbooks[i] +
+                      widget.listAudiobooks[i]) >
                   0)
               ? [0]
               : [1],
@@ -202,15 +235,15 @@ class ReadStatsByMonth extends StatelessWidget {
     int maxBooksInMonth = 0;
 
     for (var i = 0; i < 12; i++) {
-      if ((listPaperbackBooks[i] +
-              listHardcoverBooks[i] +
-              listEbooks[i] +
-              listAudiobooks[i]) >
+      if ((widget.listPaperbackBooks[i] +
+              widget.listHardcoverBooks[i] +
+              widget.listEbooks[i] +
+              widget.listAudiobooks[i]) >
           maxBooksInMonth) {
-        maxBooksInMonth = (listPaperbackBooks[i] +
-            listHardcoverBooks[i] +
-            listEbooks[i] +
-            listAudiobooks[i]);
+        maxBooksInMonth = (widget.listPaperbackBooks[i] +
+            widget.listHardcoverBooks[i] +
+            widget.listEbooks[i] +
+            widget.listAudiobooks[i]);
       }
     }
 
@@ -226,7 +259,7 @@ class ReadStatsByMonth extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              title,
+              widget.title,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -238,7 +271,13 @@ class ReadStatsByMonth extends StatelessWidget {
               child: BarChart(
                 BarChartData(
                   barTouchData: BarTouchData(
-                    enabled: false,
+                    enabled: widget.onMonthTap != null,
+                    handleBuiltInTouches: false,
+                    allowTouchBarBackDraw: true,
+                    touchExtraThreshold: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                    ),
+                    touchCallback: _onTouch,
                     touchTooltipData: BarTouchTooltipData(
                       getTooltipColor: (_) => Colors.transparent,
                       tooltipPadding: EdgeInsets.zero,
@@ -282,21 +321,22 @@ class ReadStatsByMonth extends StatelessWidget {
               children: [
                 const SizedBox(height: 5),
                 ChartLegendElement(
-                  color: theme.colorScheme.tertiaryContainer,
+                  color: widget.theme.colorScheme.tertiaryContainer,
                   text: LocaleKeys.book_format_audiobook_plural.tr(),
-                  number: listAudiobooks.sum,
+                  number: widget.listAudiobooks.sum,
                 ),
                 const SizedBox(height: 5),
                 ChartLegendElement(
-                  color: theme.colorScheme.secondaryContainer,
+                  color: widget.theme.colorScheme.secondaryContainer,
                   text: LocaleKeys.book_format_ebook_plural.tr(),
-                  number: listEbooks.sum,
+                  number: widget.listEbooks.sum,
                 ),
                 const SizedBox(height: 5),
                 ChartLegendElement(
-                  color: theme.colorScheme.primaryContainer,
+                  color: widget.theme.colorScheme.primaryContainer,
                   text: LocaleKeys.book_format_paper_plural.tr(),
-                  number: listPaperbackBooks.sum + listHardcoverBooks.sum,
+                  number: widget.listPaperbackBooks.sum +
+                      widget.listHardcoverBooks.sum,
                 ),
               ],
             ),
