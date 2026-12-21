@@ -8,6 +8,7 @@ import 'package:openreads/core/themes/app_theme.dart';
 import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/cubit/edit_book_cubit.dart';
 import 'package:openreads/model/book.dart';
+import 'package:openreads/ui/add_book_screen/widgets/book_status_icon.dart';
 
 class BookStatusRow extends StatelessWidget {
   const BookStatusRow({
@@ -98,13 +99,10 @@ class BookStatusRow extends StatelessWidget {
         child: FractionallySizedBox(
           widthFactor: 1 / _statuses.length,
           heightFactor: 1,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(cornerRadius / 2),
-              ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: BorderRadius.circular(cornerRadius),
             ),
           ),
         ),
@@ -117,40 +115,45 @@ class BookStatusRow extends StatelessWidget {
 
     return Semantics(
       selected: isSelected,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: InkWell(
-          onTap: () => _setStatus(context, _statuses[index]),
-          borderRadius: BorderRadius.circular(cornerRadius / 2),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: TweenAnimationBuilder<Color?>(
-              tween: ColorTween(
-                end: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
-              ),
-              duration: animDuration,
-              curve: AppMotion.standard,
-              builder: (context, color, _) {
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(_icons[index], size: 22, color: color),
-                    const SizedBox(height: 4),
-                    Text(
-                      _labels[index].tr(),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 14 / 12,
-                        color: color,
-                      ),
-                    ),
-                  ],
-                );
-              },
+      child: InkWell(
+        onTap: () => _setStatus(context, _statuses[index]),
+        borderRadius: BorderRadius.circular(cornerRadius),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(
+              end: isSelected
+                  ? colorScheme.onPrimary
+                  : colorScheme.onSurfaceVariant.withAlpha(170),
             ),
+            duration: animDuration,
+            curve: AppMotion.standard,
+            builder: (context, color, _) {
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  BookStatusIcon(
+                    status: _statuses[index],
+                    icon: _icons[index],
+                    color: color,
+                    isSelected: isSelected,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _labels[index].tr(),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 14 / 12,
+                      fontWeight: isSelected ? FontWeight.bold : null,
+                      color: color,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

@@ -7,6 +7,7 @@ export 'book_form_summary.dart';
 export 'form_group.dart';
 export 'cover_skeleton.dart';
 export 'book_status_row.dart';
+export 'book_status_icon.dart';
 export 'book_rating_bar.dart';
 export 'tags_text_field.dart';
 export 'book_type_dropdown.dart';
