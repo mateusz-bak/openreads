@@ -8,6 +8,7 @@ import 'package:openreads/generated/locale_keys.g.dart';
 import 'package:openreads/logic/bloc/challenge_bloc/challenge_bloc.dart';
 import 'package:openreads/logic/bloc/stats_bloc/stats_bloc.dart';
 
+import 'package:openreads/model/book.dart';
 import 'package:openreads/model/book_read_stat.dart';
 import 'package:openreads/model/yearly_challenge.dart';
 import 'package:openreads/ui/statistics_screen/widgets/widgets.dart';
@@ -80,6 +81,21 @@ class Statistics extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // re-read books in the stats keep only their finished readings,
+  // open the saved book so editing it keeps all readings
+  Book? _getSavedBook(Book? book) {
+    if (book == null) return null;
+
+    for (final savedBook in [
+      ...state.inProgressBooks,
+      ...state.forLaterBooks,
+    ]) {
+      if (savedBook.id == book.id) return savedBook;
+    }
+
+    return book;
   }
 
   @override
@@ -498,7 +514,7 @@ class Statistics extends StatelessWidget {
           value: bookYearlyStat.title.toString(),
           secondValue:
               '${bookYearlyStat.value} ${LocaleKeys.pages_lowercase.tr()}',
-          book: bookYearlyStat.book,
+          book: _getSavedBook(bookYearlyStat.book),
         );
       }
     }
@@ -519,7 +535,7 @@ class Statistics extends StatelessWidget {
           secondValue: (bookYearlyStat.value != '')
               ? '${bookYearlyStat.value} ${LocaleKeys.pages_lowercase.tr()}'
               : '',
-          book: bookYearlyStat.book,
+          book: _getSavedBook(bookYearlyStat.book),
         );
       }
     }
@@ -538,7 +554,7 @@ class Statistics extends StatelessWidget {
           title: LocaleKeys.fastest_book.tr(),
           value: bookYearlyStat.title.toString(),
           secondValue: bookYearlyStat.value,
-          book: bookYearlyStat.book,
+          book: _getSavedBook(bookYearlyStat.book),
         );
       }
     }
@@ -557,7 +573,7 @@ class Statistics extends StatelessWidget {
           title: LocaleKeys.slowest_book.tr(),
           value: bookYearlyStat.title.toString(),
           secondValue: bookYearlyStat.value,
-          book: bookYearlyStat.book,
+          book: _getSavedBook(bookYearlyStat.book),
         );
       }
     }
