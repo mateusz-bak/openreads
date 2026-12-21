@@ -135,8 +135,8 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     int? pagesMedian,
     String? workDescription,
     String? heroTag,
-    String? editionLine,
-    bool isWorkSaved = false,
+    required String editionLine,
+    required bool isWorkSaved,
   }) {
     if (!mounted) return;
 
@@ -173,29 +173,22 @@ class _SearchOLScreenState extends State<SearchOLScreen>
 
     context.read<EditBookCubit>().setBook(book);
 
-    openForm() => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => AddBookScreen(
-              fromOpenLibrary: true,
-              fromOpenLibraryEdition: true,
-              work: work,
-              coverOpenLibraryID: cover,
-              heroTag: heroTag,
-            ),
-          ),
-        );
-
-    if (editionLine == null) {
-      openForm();
-      return;
-    }
-
     _showQuickAddSheet(
       cover: cover,
       work: work,
       editionLine: editionLine,
       isWorkSaved: isWorkSaved,
-      openForm: openForm,
+      openForm: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => AddBookScreen(
+            fromOpenLibrary: true,
+            fromOpenLibraryEdition: true,
+            work: work,
+            coverOpenLibraryID: cover,
+            heroTag: heroTag,
+          ),
+        ),
+      ),
     );
   }
 
@@ -378,15 +371,30 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         searchActivated = false;
       });
 
+      final editionId = Book.parseOLEditionId(edition.key);
+      final workId = Book.parseOLWorkId(workKey);
+      final books = await bookCubit.allBooks.first;
+      if (!mounted) return;
+
+      final savedBook = books
+          .where((book) => editionId != null && book.olEditionId == editionId)
+          .firstOrNull;
+      if (savedBook != null) {
+        _openSavedBook(savedBook);
+        return;
+      }
+
       _saveEdition(
         result: edition,
         cover: edition.cover,
-        work: edition.works != null && edition.works!.isNotEmpty
-            ? edition.works![0].key
-            : null,
+        work: workKey,
         authors: authors.join(', '),
         firstPublishYear: firstPublishYear,
         workDescription: workDescription,
+        editionLine: getEditionLine(edition, firstPublishYear),
+        isWorkSaved: books.any(
+          (book) => workId != null && book.olWorkId == workId,
+        ),
       );
     } else {
       setState(() {
