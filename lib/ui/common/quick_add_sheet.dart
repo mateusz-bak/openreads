@@ -19,12 +19,14 @@ class QuickAddSheet extends StatelessWidget {
     super.key,
     required this.coverUrl,
     required this.editionLine,
+    this.isWorkSaved = false,
     required this.onAddPressed,
     required this.onEditPressed,
   });
 
   final String? coverUrl;
   final String editionLine;
+  final bool isWorkSaved;
   final Function() onAddPressed;
   final Function() onEditPressed;
 
@@ -73,7 +75,7 @@ class QuickAddSheet extends StatelessWidget {
             _buildHeader(context),
             const SizedBox(height: 16),
             _buildFormats(),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             BookStatusRow(animDuration: animDuration),
             BookRatingBar(animDuration: animDuration),
             _buildDates(context, animDuration),
@@ -88,7 +90,7 @@ class QuickAddSheet extends StatelessWidget {
     final book = context.read<EditBookCubit>().state;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -218,11 +220,9 @@ class QuickAddSheet extends StatelessWidget {
               ? Padding(
                   key: const ValueKey('dates'),
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(cornerRadius),
-                    ),
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(cornerRadius),
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: ReadingDates(
@@ -245,30 +245,31 @@ class QuickAddSheet extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+      padding: const EdgeInsets.fromLTRB(10, 20, 10, 20),
       child: Row(
         children: [
-          Expanded(
-            flex: 10,
-            child: TextButton(
-              onPressed: onEditPressed,
-              style: TextButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: shape,
-              ),
-              child: Text(LocaleKeys.edit_book.tr()),
+          FilledButton.tonal(
+            onPressed: onEditPressed,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              shape: shape,
             ),
+            child: Text(LocaleKeys.edit_book.tr()),
           ),
           const SizedBox(width: 10),
           Expanded(
-            flex: 19,
             child: FilledButton(
               onPressed: onAddPressed,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
                 shape: shape,
               ),
-              child: Text(LocaleKeys.add_book.tr()),
+              child: Text(
+                isWorkSaved
+                    ? LocaleKeys.add_edition.tr()
+                    : LocaleKeys.add_book.tr(),
+              ),
             ),
           ),
         ],

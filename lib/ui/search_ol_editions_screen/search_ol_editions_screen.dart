@@ -207,7 +207,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
         savedBooks.where((book) => book.olEditionId == editionId).firstOrNull;
 
     if (savedBook == null) {
-      _saveEdition(edition);
+      _saveEdition(edition, savedBooks.isNotEmpty);
       return;
     }
 
@@ -221,7 +221,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
     );
   }
 
-  void _saveEdition(OLEditionResult result) {
+  void _saveEdition(OLEditionResult result, bool isWorkSaved) {
     FocusManager.instance.primaryFocus?.unfocus();
 
     final defaultBookFormat = context.read<DefaultBooksFormatCubit>().state;
@@ -264,6 +264,7 @@ class _SearchOLEditionsScreenState extends State<SearchOLEditionsScreen> {
           ? '${coverBaseUrl}b/id/${result.cover}-M.jpg'
           : null,
       editionLine: getEditionLine(result, widget.firstPublishYear),
+      isWorkSaved: isWorkSaved,
       onAddPressed: () => _quickAddBook(result.cover),
       onEditPressed: () {
         Navigator.of(context).pop();

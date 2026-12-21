@@ -83,6 +83,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     String? description,
     String? heroTag,
     required String editionLine,
+    required bool isWorkSaved,
   }) {
     final defaultBookFormat = context.read<DefaultBooksFormatCubit>().state;
     final defaultTags = context.read<DefaultBookTagsCubit>().state;
@@ -111,6 +112,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       cover: cover,
       work: olid,
       editionLine: editionLine,
+      isWorkSaved: isWorkSaved,
       openForm: () => Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => AddBookScreen(
@@ -134,6 +136,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     String? workDescription,
     String? heroTag,
     String? editionLine,
+    bool isWorkSaved = false,
   }) {
     if (!mounted) return;
 
@@ -191,6 +194,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       cover: cover,
       work: work,
       editionLine: editionLine,
+      isWorkSaved: isWorkSaved,
       openForm: openForm,
     );
   }
@@ -199,11 +203,13 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     required int? cover,
     required String? work,
     required String editionLine,
+    required bool isWorkSaved,
     required Function() openForm,
   }) {
     QuickAddSheet(
       coverUrl: cover != null ? '${coverBaseUrl}b/id/$cover-M.jpg' : null,
       editionLine: editionLine,
+      isWorkSaved: isWorkSaved,
       onAddPressed: () => _quickAddBook(cover),
       onEditPressed: () {
         Navigator.of(context).pop();
@@ -522,6 +528,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
     OLSearchResultDoc item,
     OLEditionResult? pickedEdition,
     String editionLine,
+    bool isWorkSaved,
   ) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final authors = item.authorName?.join(', ') ?? '';
@@ -556,6 +563,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         cover: item.coverI,
         heroTag: item.key,
         editionLine: editionLine,
+        isWorkSaved: isWorkSaved,
       );
       return;
     }
@@ -572,6 +580,7 @@ class _SearchOLScreenState extends State<SearchOLScreen>
       workDescription: description,
       heroTag: item.key,
       editionLine: editionLine,
+      isWorkSaved: isWorkSaved,
     );
   }
 
@@ -734,8 +743,12 @@ class _SearchOLScreenState extends State<SearchOLScreen>
           return BookCardOL(
             key: ValueKey(item.key),
             result: item,
-            onAddBookPressed: (edition, editionLine) =>
-                _onAddResultPressed(item, edition, editionLine),
+            onAddBookPressed: (edition, editionLine) => _onAddResultPressed(
+              item,
+              edition,
+              editionLine,
+              savedBooks.isNotEmpty,
+            ),
             savedBooks: savedBooks,
             downloadingCovers: _coverDownloads,
             onSavedBookPressed: _openSavedBook,
