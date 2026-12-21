@@ -410,8 +410,14 @@ class Book {
         return 1;
       } else if (a.finishDate != null && b.finishDate != null) {
         return b.finishDate!.compareTo(a.finishDate!);
-      } else {
+      } else if (a.startDate == null && b.startDate != null) {
+        return 1;
+      } else if (a.startDate != null && b.startDate == null) {
+        return -1;
+      } else if (a.startDate != null && b.startDate != null) {
         return b.startDate!.compareTo(a.startDate!);
+      } else {
+        return 0;
       }
     });
 
