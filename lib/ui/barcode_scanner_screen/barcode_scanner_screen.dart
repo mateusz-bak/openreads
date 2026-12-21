@@ -61,6 +61,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         showGallery: false,
         showToggleCamera: false,
         cropPercent: 0.8,
+        tryHarder: true,
+        scanDelay: const Duration(milliseconds: 300),
         scanDelaySuccess: Duration.zero,
       ),
     );
