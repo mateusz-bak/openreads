@@ -13,6 +13,7 @@ permissions:
 jobs:
   revert_release:
     name: Revert manually published release
+    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-26.04
     steps:
     - name: Revert release to draft
