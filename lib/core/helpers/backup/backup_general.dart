@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:filesystem_picker/filesystem_picker.dart';
+import 'package:html/parser.dart' as html;
 import 'package:openreads/core/helpers/cross_platform/alert_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:openreads/logic/cubit/complete_book_details_card_cubit.dart';
@@ -154,6 +155,16 @@ class BackupGeneral {
     }
 
     return null;
+  }
+
+  // removes HTML tags and decodes entities like &amp;,
+  // line breaks and paragraphs become new lines
+  static String cleanHtml(String text) {
+    final withNewLines = text
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'</(p|div)>', caseSensitive: false), '\n');
+
+    return html.parseFragment(withNewLines).text?.trim() ?? text;
   }
 
   static void _openMissingCovers(BuildContext context, List<int> bookIDs) {
