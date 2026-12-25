@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:csv/csv.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:html/parser.dart' as html;
 import 'package:openreads/core/constants/enums/enums.dart';
 
 import 'package:openreads/core/helpers/backup/backup.dart';
@@ -131,25 +130,15 @@ class CSVImportStoryGraph {
     return index != -1 ? csv[i][index].toString().trim() : '';
   }
 
-  // removes HTML tags and decodes entities like &amp;,
-  // line breaks and paragraphs become new lines
-  static String _cleanHtml(String text) {
-    final withNewLines = text
-        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
-        .replaceAll(RegExp(r'</(p|div)>', caseSensitive: false), '\n');
-
-    return html.parseFragment(withNewLines).text?.trim() ?? text;
-  }
-
   static String _getTitle(int i, List<List<dynamic>> csv) {
-    return _cleanHtml(_getField(i, csv, 'Title'));
+    return BackupGeneral.cleanHtml(_getField(i, csv, 'Title'));
   }
 
   static String _getAuthor(int i, List<List<dynamic>> csv) {
     // Example Authors fields:
     // Frank Herbert
     // Terry Pratchett, Neil Gaiman
-    return _cleanHtml(_getField(i, csv, 'Authors'));
+    return BackupGeneral.cleanHtml(_getField(i, csv, 'Authors'));
   }
 
   static String? _getISBN(int i, List<List<dynamic>> csv) {
@@ -179,7 +168,7 @@ class CSVImportStoryGraph {
     // Example Review fields:
     // <div>Wonderful book.</div>
     // characters &amp; some descriptions
-    final myReview = _cleanHtml(_getField(i, csv, 'Review'));
+    final myReview = BackupGeneral.cleanHtml(_getField(i, csv, 'Review'));
 
     return myReview.isNotEmpty ? myReview : null;
   }
