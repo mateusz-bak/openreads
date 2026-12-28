@@ -30,6 +30,7 @@ final supportedLocales = [
   AppLanguage('ქართული', const Locale('ka', 'GE')),
   AppLanguage('limba română', const Locale('ro', 'RO')),
   AppLanguage('മലയാളം', const Locale('ml')),
+  AppLanguage('Bahasa Melayu', const Locale('ms')),
   AppLanguage('မြန်မာစကား', const Locale('my')),
   AppLanguage('नेपाली', const Locale('ne')),
   AppLanguage('Nederlands', const Locale('nl', 'NL')),
