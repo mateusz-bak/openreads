@@ -658,40 +658,55 @@ class _SearchOLScreenState extends State<SearchOLScreen>
         body: Column(
           children: [
             _buildSearchField(context),
-            _buildSearchTypeChips(),
-            _buildDivider(),
-            _buildNumberOfResults(),
-            (searchActivated)
-                ? Expanded(
-                    child: _searchingISBN
-                        ? _buildFirstPageProgressIndicator(context)
-                        : _searchingISBNError
-                            ? _buildNoItemsFoundIndicator()
-                            : _buildSearchResults(),
-                  )
-                : const SizedBox.shrink(),
+            Expanded(
+              child: Scrollbar(
+                controller: _scrollController,
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          _buildSearchTypeChips(),
+                          _buildDivider(),
+                          _buildNumberOfResults(),
+                        ],
+                      ),
+                    ),
+                    if (searchActivated)
+                      _searchingISBN
+                          ? SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: _buildFirstPageProgressIndicator(context),
+                            )
+                          : _searchingISBNError
+                              ? SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: _buildNoItemsFoundIndicator(),
+                                )
+                              : _buildSearchResults(),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Scrollbar _buildSearchResults() {
-    return Scrollbar(
-      controller: _scrollController,
-      child: PagingListener(
-        controller: _pagingController,
-        builder: (context, state, fetchNextPage) =>
-            PagedListView<int, OLSearchResultDoc>(
-          scrollController: _scrollController,
-          state: state,
-          fetchNextPage: fetchNextPage,
-          builderDelegate: PagedChildBuilderDelegate<OLSearchResultDoc>(
-            firstPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(5),
-            newPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(1),
-            noItemsFoundIndicatorBuilder: (_) => _buildNoItemsFoundIndicator(),
-            itemBuilder: (context, item, index) => _buildResultCard(item),
-          ),
+  Widget _buildSearchResults() {
+    return PagingListener(
+      controller: _pagingController,
+      builder: (context, state, fetchNextPage) =>
+          PagedSliverList<int, OLSearchResultDoc>(
+        state: state,
+        fetchNextPage: fetchNextPage,
+        builderDelegate: PagedChildBuilderDelegate<OLSearchResultDoc>(
+          firstPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(5),
+          newPageProgressIndicatorBuilder: (_) => _buildResultsSkeleton(1),
+          noItemsFoundIndicatorBuilder: (_) => _buildNoItemsFoundIndicator(),
+          itemBuilder: (context, item, index) => _buildResultCard(item),
         ),
       ),
     );

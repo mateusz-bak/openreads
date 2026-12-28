@@ -346,34 +346,47 @@ class _ReadingGoalCardState extends State<ReadingGoalCard> {
           ),
         ],
         const SizedBox(height: 15),
-        Row(
-          children: [
-            Expanded(
-              flex: 10,
-              child: FilledButton.tonal(
-                onPressed: _stopEditing,
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(cornerRadius),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 10,
+                child: FilledButton.tonal(
+                  onPressed: _stopEditing,
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(cornerRadius),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      LocaleKeys.cancel.tr(),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
-                child: Center(child: Text(LocaleKeys.cancel.tr())),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 19,
-              child: FilledButton(
-                onPressed: _saveGoal,
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(cornerRadius),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 19,
+                child: FilledButton(
+                  onPressed: _saveGoal,
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(cornerRadius),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      LocaleKeys.save.tr(),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
-                child: Center(child: Text(LocaleKeys.save.tr())),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

@@ -106,14 +106,17 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Row(
-          children: [
-            _buildStatusBox(context),
-            SizedBox(width: (widget.showChangeStatus) ? 20 : 0),
-            (widget.showChangeStatus)
-                ? _buildChangeStatusButton(context)
-                : const SizedBox(),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildStatusBox(context),
+              SizedBox(width: (widget.showChangeStatus) ? 20 : 0),
+              (widget.showChangeStatus)
+                  ? _buildChangeStatusButton(context)
+                  : const SizedBox(),
+            ],
+          ),
         ),
         SizedBox(height: _hasReadingDates() ? 10 : 0),
         _generateHowManyTimesRead(context),
@@ -159,13 +162,17 @@ class _BookStatusDetailState extends State<BookStatusDetail> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  widget.statusText,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                Flexible(
+                  child: Text(
+                    widget.statusText,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ],

@@ -151,8 +151,15 @@ class BookScreenAppBar extends StatelessWidget implements PreferredSizeWidget {
       builder: (context, state) {
         final themeMode = (state as SetThemeState).themeMode;
 
+        final scaffoldColor = Theme.of(context).scaffoldBackgroundColor;
+
         return AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.scrolledUnder) &&
+                    context.read<CurrentBookCubit>().state.hasCover != true
+                ? scaffoldColor
+                : Colors.transparent,
+          ),
           scrolledUnderElevation: 0,
           systemOverlayStyle: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,

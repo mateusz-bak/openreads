@@ -127,9 +127,11 @@ class DisplayScreen extends StatelessWidget {
             },
           ),
           const SizedBox(width: 10),
-          Text(
-            LocaleKeys.show_number_of_books.tr(),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          Expanded(
+            child: Text(
+              LocaleKeys.show_number_of_books.tr(),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -148,9 +150,11 @@ class DisplayScreen extends StatelessWidget {
             },
           ),
           const SizedBox(width: 10),
-          Text(
-            LocaleKeys.show_book_format.tr(),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          Expanded(
+            child: Text(
+              LocaleKeys.show_book_format.tr(),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -171,9 +175,11 @@ class DisplayScreen extends StatelessWidget {
             },
           ),
           const SizedBox(width: 10),
-          Text(
-            LocaleKeys.show_sort_attributes.tr(),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          Expanded(
+            child: Text(
+              LocaleKeys.show_sort_attributes.tr(),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -194,9 +200,11 @@ class DisplayScreen extends StatelessWidget {
             },
           ),
           const SizedBox(width: 10),
-          Text(
-            LocaleKeys.display_tags.tr(),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          Expanded(
+            child: Text(
+              LocaleKeys.display_tags.tr(),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -210,11 +218,13 @@ class DisplayScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                LocaleKeys.grid_size.tr(),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+              Flexible(
+                child: Text(
+                  LocaleKeys.grid_size.tr(),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               Text(
@@ -258,9 +268,11 @@ class DisplayScreen extends StatelessWidget {
             },
           ),
           const SizedBox(width: 10),
-          Text(
-            LocaleKeys.show_title_over_cover.tr(),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          Expanded(
+            child: Text(
+              LocaleKeys.show_title_over_cover.tr(),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

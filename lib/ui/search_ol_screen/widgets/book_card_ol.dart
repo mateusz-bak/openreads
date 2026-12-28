@@ -582,6 +582,7 @@ class _BookCardOLState extends State<BookCardOL>
               widget.savedBooks.isNotEmpty
                   ? LocaleKeys.add_edition.tr()
                   : LocaleKeys.add_book.tr(),
+              textAlign: TextAlign.center,
             ),
           ),
           if (_isAdding)
