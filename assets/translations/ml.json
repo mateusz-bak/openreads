@@ -1,1 +1,7 @@
-{}
+{
+    "books_finished": "തീർന്നത്",
+    "books_in_progress": "തുടർന്ന്കൊണ്ടിരിക്കുന്നത്",
+    "books_for_later": "പിന്നീട്",
+    "books_unfinished": "തീർക്കാത്തത്",
+    "book_status_finished": "തീർന്നത്"
+}
