@@ -38,7 +38,7 @@
     "enter_subtitle": "Aggiungi un sottotitolo",
     "enter_author": "Aggiungi un autore",
     "enter_pages": "Numero di pagine",
-    "enter_publication_year": "Anno di pubblicazione",
+    "enter_publication_year": "Anno dell'edizione",
     "enter_description": "Inserisci la descrizione",
     "isbn": "ISBN",
     "open_library_ID": "Open Library ID",
@@ -307,5 +307,10 @@
     "books_lowercase": "libri",
     "reading_goal_change_warning": "Il tuo obiettivo attuale verrà cambiato",
     "cover_search_error": "Caricamento delle copertine fallito. La ricerca online potrebbe essere limitata per qualche minuto. Per piacere, riprova più tardi.",
-    "try_again": "Riprova"
+    "try_again": "Riprova",
+    "csv_not_valid": "Questo file CSV non corrisponde all'importazione selezionata",
+    "what_to_read_next": "Cosa leggere dopo?",
+    "discard": "Scarta",
+    "in_your_library": "Nella tua biblioteca",
+    "add_edition": "Aggiungi edizione"
 }
