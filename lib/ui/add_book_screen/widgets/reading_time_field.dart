@@ -63,26 +63,20 @@ class _BookReadingTimeField extends State<BookReadingTimeField> {
                   horizontal: 12,
                   vertical: 10,
                 ),
-                child: Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      FittedBox(
-                        child: Text(
-                          formattedText,
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: widget.readingTime != null
-                                ? null
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                          ),
-                        ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      formattedText,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: widget.readingTime != null
+                            ? null
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

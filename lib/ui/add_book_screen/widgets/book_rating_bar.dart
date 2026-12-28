@@ -65,7 +65,8 @@ class BookRatingBar extends StatelessWidget {
 
     return LayoutBuilder(builder: (context, constraints) {
       if (constraints.maxWidth - 20 - starsWidth < labelWidth) {
-        return Padding(
+        return Container(
+          width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

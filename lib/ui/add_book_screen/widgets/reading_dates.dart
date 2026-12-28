@@ -144,24 +144,27 @@ class _ReadingDatesState extends State<ReadingDates> {
         duration: context.motion(AppMotion.medium),
         curve: AppMotion.standard,
         builder: (context, t, _) {
-          return Row(
-            children: [
-              Expanded(child: startField),
-              if (t > 0)
-                ClipRect(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    widthFactor: t,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: gap),
-                      child: SizedBox(
-                        width: halfWidth,
-                        child: Opacity(opacity: t, child: finishField),
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: startField),
+                if (t > 0)
+                  ClipRect(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      widthFactor: t,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(start: gap),
+                        child: SizedBox(
+                          width: halfWidth,
+                          child: Opacity(opacity: t, child: finishField),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           );
         },
       );

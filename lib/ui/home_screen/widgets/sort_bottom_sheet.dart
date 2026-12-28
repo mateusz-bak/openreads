@@ -363,39 +363,45 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-              child: BlocBuilder<BookListsOrderCubit, List<BookStatus>>(
-                builder: (context, bookStatusList) {
-                  return BlocBuilder<BooksTabIndexCubit, int>(
-                    builder: (context, tabIndex) {
-                      switch (bookStatusList[tabIndex]) {
-                        case BookStatus.read:
-                          return BlocBuilder<SortFinishedBooksBloc, SortState>(
-                            builder: (context, state) =>
-                                _buildBody(BookStatus.read, state),
-                          );
-                        case BookStatus.inProgress:
-                          return BlocBuilder<SortInProgressBooksBloc,
-                              SortState>(
-                            builder: (context, state) =>
-                                _buildBody(BookStatus.inProgress, state),
-                          );
-                        case BookStatus.forLater:
-                          return BlocBuilder<SortForLaterBooksBloc, SortState>(
-                            builder: (context, state) =>
-                                _buildBody(BookStatus.forLater, state),
-                          );
-                        case BookStatus.unfinished:
-                          return BlocBuilder<SortUnfinishedBooksBloc,
-                              SortState>(
-                            builder: (context, state) =>
-                                _buildBody(BookStatus.unfinished, state),
-                          );
-                      }
+            Flexible(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                  child: BlocBuilder<BookListsOrderCubit, List<BookStatus>>(
+                    builder: (context, bookStatusList) {
+                      return BlocBuilder<BooksTabIndexCubit, int>(
+                        builder: (context, tabIndex) {
+                          switch (bookStatusList[tabIndex]) {
+                            case BookStatus.read:
+                              return BlocBuilder<SortFinishedBooksBloc,
+                                  SortState>(
+                                builder: (context, state) =>
+                                    _buildBody(BookStatus.read, state),
+                              );
+                            case BookStatus.inProgress:
+                              return BlocBuilder<SortInProgressBooksBloc,
+                                  SortState>(
+                                builder: (context, state) =>
+                                    _buildBody(BookStatus.inProgress, state),
+                              );
+                            case BookStatus.forLater:
+                              return BlocBuilder<SortForLaterBooksBloc,
+                                  SortState>(
+                                builder: (context, state) =>
+                                    _buildBody(BookStatus.forLater, state),
+                              );
+                            case BookStatus.unfinished:
+                              return BlocBuilder<SortUnfinishedBooksBloc,
+                                  SortState>(
+                                builder: (context, state) =>
+                                    _buildBody(BookStatus.unfinished, state),
+                              );
+                          }
+                        },
+                      );
                     },
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ],

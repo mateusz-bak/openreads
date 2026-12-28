@@ -122,6 +122,7 @@ class BookCardList extends StatelessWidget {
       children: [
         Text(
           LocaleKeys.first_published.tr(),
+          textAlign: TextAlign.end,
           style: const TextStyle(fontSize: 12),
         ),
         Text(
@@ -149,15 +150,18 @@ class BookCardList extends StatelessWidget {
       children: [
         Text(
           label,
+          textAlign: TextAlign.end,
           style: const TextStyle(fontSize: 12),
         ),
         includeTime
             ? Text(
                 '${dateFormat.format(date)} ${date.hour}:${date.minute.toString().padLeft(2, '0')}',
+                textAlign: TextAlign.end,
                 style: timeTextStyle,
               )
             : Text(
                 dateFormat.format(date),
+                textAlign: TextAlign.end,
                 style: timeTextStyle,
               ),
       ],
@@ -362,7 +366,8 @@ class BookCardList extends StatelessWidget {
               book.status == BookStatus.read
                   ? _buildRating(context)
                   : const SizedBox(),
-              _buildSortAttribute(),
+              const SizedBox(width: 10),
+              Flexible(child: _buildSortAttribute()),
             ],
           ),
           _buildTags(context),

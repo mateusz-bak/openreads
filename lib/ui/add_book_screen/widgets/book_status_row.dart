@@ -119,7 +119,7 @@ class BookStatusRow extends StatelessWidget {
         onTap: () => _setStatus(context, _statuses[index]),
         borderRadius: BorderRadius.circular(cornerRadius),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
           child: TweenAnimationBuilder<Color?>(
             tween: ColorTween(
               end: isSelected
@@ -130,7 +130,7 @@ class BookStatusRow extends StatelessWidget {
             curve: AppMotion.standard,
             builder: (context, color, _) {
               return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   BookStatusIcon(
                     status: _statuses[index],

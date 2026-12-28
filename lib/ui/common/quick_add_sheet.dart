@@ -269,6 +269,7 @@ class QuickAddSheet extends StatelessWidget {
                 isWorkSaved
                     ? LocaleKeys.add_edition.tr()
                     : LocaleKeys.add_book.tr(),
+                textAlign: TextAlign.center,
               ),
             ),
           ),
