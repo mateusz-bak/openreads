@@ -1,0 +1,8 @@
+- Quick add: add books from OL search without full editing form
+- Faster Open Library search with editions in user's language
+- Redesigned edit form with clearer status and a reading timeline
+- New finish book sheet with a rating and what to read next
+- Tappable statistics charts, re-reads counted in stats
+- Sort by first published year
+- New animations and books list/grid display preview
+- Fixed layouts with large text, missing covers download, barcode scanning, crash in OL search
