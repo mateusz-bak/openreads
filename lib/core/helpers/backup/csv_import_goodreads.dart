@@ -28,7 +28,7 @@ class CSVImportGoodreads {
       final csvBytes = await File(csvPath).readAsBytes();
 
       // ignore: use_build_context_synchronously
-      final books = await _parseCSV(context, csvBytes);
+      final books = await parseCSV(context, csvBytes);
       final importedBooksIDs = await bookCubit.importAdditionalBooks(books);
 
       // ignore: use_build_context_synchronously
@@ -47,7 +47,7 @@ class CSVImportGoodreads {
       if (csvBytes == null) return;
 
       // ignore: use_build_context_synchronously
-      final books = await _parseCSV(context, csvBytes);
+      final books = await parseCSV(context, csvBytes);
       final importedBooksIDs = await bookCubit.importAdditionalBooks(books);
 
       // ignore: use_build_context_synchronously
@@ -60,7 +60,8 @@ class CSVImportGoodreads {
     }
   }
 
-  static Future<List<Book>> _parseCSV(
+  @visibleForTesting
+  static Future<List<Book>> parseCSV(
     BuildContext context,
     Uint8List csvBytes,
   ) async {
@@ -309,7 +310,10 @@ class CSVImportGoodreads {
     // Example My Review fields:
     // https://example.com/some_url
     // Lorem ipsum dolor sit amet
-    final myReview = csv[i][headers.indexOf('My Review')].toString();
+    // Lorem ipsum<br/><br/>dolor <i>sit</i> amet
+    final myReview = BackupGeneral.cleanHtml(
+      csv[i][headers.indexOf('My Review')].toString(),
+    );
 
     return myReview.isNotEmpty ? myReview : null;
   }
