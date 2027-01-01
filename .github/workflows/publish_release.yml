@@ -127,7 +127,7 @@ jobs:
           mv "build/app/outputs/flutter-apk/app-x86_64-release.apk" "build/app/outputs/flutter-apk/openreads-${{ needs.publish_github_release.outputs.tag }}-x86_64-release.apk"
 
       - name: Attach apk files
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ needs.publish_github_release.outputs.tag }}
           files: |
@@ -167,7 +167,7 @@ jobs:
           tar -czf "openreads-${{ needs.publish_github_release.outputs.tag }}-linux-x64.tar.gz" -C build/linux/x64/release openreads
 
       - name: Attach Linux bundle
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ needs.publish_github_release.outputs.tag }}
           files: openreads-${{ needs.publish_github_release.outputs.tag }}-linux-x64.tar.gz
